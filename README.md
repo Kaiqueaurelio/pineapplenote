@@ -1,48 +1,75 @@
-# Pineapple Note: AI Study Assistant
+# Pineapple Note
 
-Criar o novo aplicativo Pineapple Note utilizando o logo e as diretrizes de identidade visual anexadas:
+[![CI](https://github.com/Kaiqueaurelio/pineapplenote/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaiqueaurelio/pineapplenote/actions/workflows/ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-React-3178C6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Edge%20Functions-3FCF8E?logo=supabase&logoColor=white)
 
-Plataforma de estudo com IA que transforma aulas, áudios, vídeos e documentos em materiais de estudo organizados.
-Nome oficial: Pineapple Note (nome curto: Pineapple).
-Slogan principal: "Sua aula. Organizada pela IA."
-Utilize o logo da imagem anexada em destaque no cabeçalho, favicon e interface.
+**Sua aula. Organizada pela IA.** Pineapple Note é um aplicativo de estudos para organizar materiais por assunto e conversar sobre cada material com apoio de uma função de IA executada no servidor.
 
-This project was built with [Lovable](https://lovable.dev).
+[Aplicativo publicado](https://pineapplenote.vercel.app)
 
-**Live app**: https://pineapplenote.vercel.app
+## Como o projeto funciona
 
-## Build with Lovable
-
-Continue desenvolvendo este projeto no [Lovable editor](https://lovable.dev/projects/ec59cb23-61a3-425c-9d11-f604ee058f6f).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-O deploy de produção é publicado em `pineapplenote.vercel.app`.
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```mermaid
+flowchart LR
+    Student[Estudante] --> App[Aplicativo web]
+    App --> DB[Supabase]
+    App --> Chat[Edge Function study-chat]
+    Chat --> Gemini[Provedor Gemini]
 ```
 
-## Configuração do chat com IA
+A função study-chat mantém a chave do provedor fora do navegador e exige autenticação. A disponibilidade do chat depende da configuração do Supabase e da chave Gemini no ambiente de execução.
 
-O chat de cada material é executado no servidor pela Edge Function `study-chat`.
-Isso mantém a chave do provedor de IA fora do navegador e preserva o isolamento entre estudantes.
+## Tecnologias
 
-Para concluir a publicação no Supabase:
+- React 19, TypeScript e TanStack Start/Router
+- Supabase para dados e funções de servidor
+- Drizzle para migrações do chat
+- Vite e Bun para desenvolvimento e build
+- Tailwind CSS e componentes Radix UI
 
-1. Aplique `drizzle/migrations/0006_material_chat_messages.sql` no projeto correto.
-2. Publique `supabase/functions/study-chat/index.ts` com verificação de JWT ativa.
-3. Em **Edge Functions → Secrets**, crie `GEMINI_API_KEY` com uma chave Gemini nova e ativa. Opcionalmente, defina `GEMINI_MODEL` (o padrão é `gemini-2.5-flash`).
-4. Confirme que a tabela `material_chat_messages` está com RLS ativado e que a função responde apenas a usuários autenticados.
+## Executar localmente
 
-Para desenvolvimento local, copie `supabase/functions/.env.example` para
-`supabase/functions/.env` e preencha a chave apenas na sua máquina. Esse arquivo é ignorado pelo Git.
+Requisitos: Bun instalado.
+
+```bash
+git clone https://github.com/Kaiqueaurelio/pineapplenote.git
+cd pineapplenote
+bun install
+bun run dev
+```
+
+A configuração local deve seguir o arquivo .env.example. Não inclua chaves reais no Git.
+
+### Configurar o chat
+
+1. Aplique a migração drizzle/migrations/0006_material_chat_messages.sql no projeto Supabase correto.
+2. Publique supabase/functions/study-chat/index.ts com validação JWT ativa.
+3. Configure GEMINI_API_KEY em Edge Functions → Secrets. GEMINI_MODEL é opcional; o padrão documentado no código é gemini-2.5-flash.
+4. Confirme RLS na tabela material_chat_messages e valide que a função atende somente usuários autenticados.
+
+Para desenvolvimento local da Edge Function, use supabase/functions/.env.example como referência e mantenha as credenciais em um arquivo ignorado pelo Git.
+
+## Verificações disponíveis
+
+```bash
+bun run lint
+bun run build
+```
+
+O workflow do GitHub Actions também executa verificações de CI em alterações no repositório.
+
+## Estrutura principal
+
+```text
+src/                         Aplicação React e rotas
+supabase/functions/study-chat/ Chat de material executado no servidor
+drizzle/migrations/          Migrações do banco de dados
+docs/                        Documentação do projeto
+.github/workflows/           Automação de CI
+```
+
+## Escopo atual
+
+A integração de chat depende de credenciais e configuração válidas no Supabase. Recursos de processamento de áudio, vídeo e documentos só devem ser considerados disponíveis quando estiverem implementados e configurados no código desta versão.
+
