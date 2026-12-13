@@ -17,11 +17,13 @@ import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAskRouteImport } from './routes/_authenticated/ask'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/exam'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedStudyRouteImport } from './routes/_authenticated/study'
+import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
 import { Route as AuthenticatedChatMaterialIdRouteImport } from './routes/_authenticated/chat/$materialId'
 import { Route as AuthenticatedEditorMaterialIdRouteImport } from './routes/_authenticated/editor/$materialId'
 import { Route as AuthenticatedGamesMaterialIdRouteImport } from './routes/_authenticated/games/$materialId'
@@ -68,6 +70,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAskRoute = AuthenticatedAskRouteImport.update({
+  id: '/ask',
+  path: '/ask',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -91,6 +98,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
 const AuthenticatedStudyRoute = AuthenticatedStudyRouteImport.update({
   id: '/study',
   path: '/study',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSupportRoute = AuthenticatedSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedChatMaterialIdRoute =
@@ -138,11 +150,13 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/ask': typeof AuthenticatedAskRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/exam': typeof AuthenticatedExamRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/study': typeof AuthenticatedStudyRoute
+  '/support': typeof AuthenticatedSupportRoute
   '/chat/$materialId': typeof AuthenticatedChatMaterialIdRoute
   '/editor/$materialId': typeof AuthenticatedEditorMaterialIdRoute
   '/games/$materialId': typeof AuthenticatedGamesMaterialIdRoute
@@ -158,11 +172,13 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/ask': typeof AuthenticatedAskRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/exam': typeof AuthenticatedExamRoute
   '/library': typeof AuthenticatedLibraryRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/study': typeof AuthenticatedStudyRoute
+  '/support': typeof AuthenticatedSupportRoute
   '/chat/$materialId': typeof AuthenticatedChatMaterialIdRoute
   '/editor/$materialId': typeof AuthenticatedEditorMaterialIdRoute
   '/games/$materialId': typeof AuthenticatedGamesMaterialIdRoute
@@ -180,11 +196,13 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/ask': typeof AuthenticatedAskRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/exam': typeof AuthenticatedExamRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/study': typeof AuthenticatedStudyRoute
+  '/_authenticated/support': typeof AuthenticatedSupportRoute
   '/_authenticated/chat/$materialId': typeof AuthenticatedChatMaterialIdRoute
   '/_authenticated/editor/$materialId': typeof AuthenticatedEditorMaterialIdRoute
   '/_authenticated/games/$materialId': typeof AuthenticatedGamesMaterialIdRoute
@@ -202,11 +220,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/termos'
     | '/admin'
+    | '/ask'
     | '/dashboard'
     | '/exam'
     | '/library'
     | '/settings'
     | '/study'
+    | '/support'
     | '/chat/$materialId'
     | '/editor/$materialId'
     | '/games/$materialId'
@@ -222,11 +242,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/termos'
     | '/admin'
+    | '/ask'
     | '/dashboard'
     | '/exam'
     | '/library'
     | '/settings'
     | '/study'
+    | '/support'
     | '/chat/$materialId'
     | '/editor/$materialId'
     | '/games/$materialId'
@@ -243,11 +265,13 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/termos'
     | '/_authenticated/admin'
+    | '/_authenticated/ask'
     | '/_authenticated/dashboard'
     | '/_authenticated/exam'
     | '/_authenticated/library'
     | '/_authenticated/settings'
     | '/_authenticated/study'
+    | '/_authenticated/support'
     | '/_authenticated/chat/$materialId'
     | '/_authenticated/editor/$materialId'
     | '/_authenticated/games/$materialId'
@@ -324,6 +348,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/ask': {
+      id: '/_authenticated/ask'
+      path: '/ask'
+      fullPath: '/ask'
+      preLoaderRoute: typeof AuthenticatedAskRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -357,6 +388,13 @@ declare module '@tanstack/react-router' {
       path: '/study'
       fullPath: '/study'
       preLoaderRoute: typeof AuthenticatedStudyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/support': {
+      id: '/_authenticated/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof AuthenticatedSupportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/chat/$materialId': {
@@ -406,11 +444,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAskRoute: typeof AuthenticatedAskRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedExamRoute: typeof AuthenticatedExamRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStudyRoute: typeof AuthenticatedStudyRoute
+  AuthenticatedSupportRoute: typeof AuthenticatedSupportRoute
   AuthenticatedChatMaterialIdRoute: typeof AuthenticatedChatMaterialIdRoute
   AuthenticatedEditorMaterialIdRoute: typeof AuthenticatedEditorMaterialIdRoute
   AuthenticatedGamesMaterialIdRoute: typeof AuthenticatedGamesMaterialIdRoute
@@ -421,11 +461,13 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAskRoute: AuthenticatedAskRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedExamRoute: AuthenticatedExamRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStudyRoute: AuthenticatedStudyRoute,
+  AuthenticatedSupportRoute: AuthenticatedSupportRoute,
   AuthenticatedChatMaterialIdRoute: AuthenticatedChatMaterialIdRoute,
   AuthenticatedEditorMaterialIdRoute: AuthenticatedEditorMaterialIdRoute,
   AuthenticatedGamesMaterialIdRoute: AuthenticatedGamesMaterialIdRoute,
