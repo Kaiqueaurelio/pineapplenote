@@ -19,7 +19,6 @@ import {
   Loader2,
   Menu,
   Mic2,
-  Sparkles,
   Play,
   Plus,
   Search,
@@ -111,7 +110,7 @@ function Index() {
     setNoteFlow("menu");
   };
   const [sourceUrl, setSourceUrl] = useState("");
-  const MAX_FILE_SIZE = 500 * 1024 * 1024;
+  const MAX_FILE_SIZE = 200 * 1024 * 1024;
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [uploadingMaterial, setUploadingMaterial] = useState(false);
@@ -382,17 +381,20 @@ function Index() {
     try {
       setSelectedFile(null);
       if (fileRef.current) fileRef.current.value = "";
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+      });
       const mimeType = getRecordingMimeType();
-      const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
-        : new MediaRecorder(stream);
+      const recorder = new MediaRecorder(stream, {
+        ...(mimeType ? { mimeType } : {}),
+        audioBitsPerSecond: 32_000,
+      });
       recordingChunksRef.current = [];
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) recordingChunksRef.current.push(event.data);
       };
       recorder.onstop = () => {
-        const type = recorder.mimeType || "audio/webm";
+        const type = (recorder.mimeType || "audio/webm").split(";")[0];
         const extension = type.includes("mp4") ? "m4a" : "webm";
         const blob = new Blob(recordingChunksRef.current, { type });
         if (blob.size === 0) {
@@ -482,17 +484,21 @@ function Index() {
   function handleFileSelection(file: File | null) {
     if (!file) return;
     if (file.size > MAX_FILE_SIZE) {
-      toast.error("O arquivo é maior que 500 MB. Escolha um arquivo menor.");
+      toast.error("O arquivo é maior que 200 MB. Escolha um arquivo menor.");
       if (fileRef.current) fileRef.current.value = "";
       return;
     }
     const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
     const documentExtensions = ["pdf", "doc", "docx", "ppt", "pptx", "txt", "md"];
+    const audioExtensions = ["mp3", "m4a", "wav", "ogg", "opus", "webm", "aac", "flac", "amr"];
+    const videoExtensions = ["mp4", "mov", "webm", "mkv", "avi"];
     const validType =
       selectedType === "Enviar vídeo"
-        ? file.type.startsWith("video/")
+        ? file.type.startsWith("video/") || videoExtensions.includes(extension)
         : selectedType === "Gravar áudio"
-          ? file.type.startsWith("audio/") || file.type.startsWith("video/")
+          ? file.type.startsWith("audio/") ||
+            file.type.startsWith("video/") ||
+            audioExtensions.includes(extension)
           : documentExtensions.includes(extension);
     if (!validType) {
       toast.error(
@@ -649,7 +655,7 @@ function Index() {
 
   return (
     <div className="min-h-[100dvh] overflow-x-clip bg-background pb-[calc(9rem+env(safe-area-inset-bottom))] text-foreground md:pb-0">
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-background">
         <div className="mx-auto grid h-16 max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-1.5 px-3 sm:h-[72px] sm:flex sm:gap-4 sm:px-6 lg:h-[76px] lg:px-8">
           <Button
             variant="ghost"
@@ -1237,7 +1243,7 @@ function Index() {
       </div>
 
       <div className="fixed inset-x-3 bottom-[max(5.25rem,calc(env(safe-area-inset-bottom)+4.5rem))] z-20 md:hidden">
-        <div className="flex min-h-12 items-center rounded-2xl border border-border bg-card/95 p-1.5 shadow-soft backdrop-blur-xl">
+        <div className="flex min-h-12 items-center rounded-2xl border border-border bg-card p-1.5 shadow-soft">
           <Search className="ml-2 text-muted-foreground" size={18} />
           <input
             value={search}
@@ -1252,7 +1258,7 @@ function Index() {
       <AppBottomNav onCreate={() => openNewNote("menu")} />
 
       {newNoteOpen && (
-        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/20 backdrop-blur-md sm:items-center">
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/20 sm:items-center">
           <div className="relative flex max-h-[96dvh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-[34px] bg-[#f2f2f7] text-black shadow-2xl sm:max-h-[900px] sm:rounded-[34px]">
             <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-[#b8b8be] sm:hidden" />
             <div className="flex items-center justify-center px-5 pb-4 pt-5">
@@ -1289,7 +1295,7 @@ function Index() {
                   { label: "Link da web", icon: Link2, action: () => setNoteFlow("link") },
                   {
                     label: loadingDemo ? "Preparando aula exemplo…" : "Experimentar aula exemplo",
-                    icon: Sparkles,
+                    icon: BookOpen,
                     action: () => void openDemoLesson(),
                   },
                 ].map((item) => (
