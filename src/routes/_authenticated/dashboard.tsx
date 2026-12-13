@@ -887,7 +887,7 @@ function Index() {
       )}
 
       <section id="novo-material" className="mt-6 scroll-mt-24">
-        <h1 className="text-2xl font-semibold tracking-tight">Nova nota</h1>
+        <h1 className="coco-title w-fit text-2xl font-bold tracking-tight">Nova nota</h1>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {creationCards.map((card) => (
             <button
@@ -975,7 +975,7 @@ function Index() {
 
       <section id="materiais" className="mt-10 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold tracking-tight">Minhas notas</h2>
+          <h2 className="coco-title w-fit text-xl font-bold tracking-tight">Minhas notas</h2>
           <div className="flex max-w-full flex-wrap items-center gap-2">
             <div className="relative min-w-0">
               <button
@@ -1156,7 +1156,7 @@ function Index() {
 
       <form
         onSubmit={askNotes}
-        className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-3xl items-center gap-2 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] md:bottom-6 md:left-[6.5rem] lg:left-[15rem]"
+        className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-3xl items-center gap-2 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] md:bottom-6 md:left-[6.5rem]"
       >
         <input
           value={chatQuestion}
