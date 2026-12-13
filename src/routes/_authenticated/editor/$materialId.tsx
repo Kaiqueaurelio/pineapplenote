@@ -85,49 +85,71 @@ function EditorPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground">
+    <div className="min-h-[100dvh] overflow-x-clip bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border/70 bg-background">
-        <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
+        <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
           <Button
             variant="ghost"
             size="icon"
+            className="h-11 w-11 shrink-0"
             onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
             aria-label="Voltar"
           >
             <ArrowLeft size={21} />
           </Button>
-          <h1 className="flex-1 text-lg font-black">Editar nota</h1>
-          <Button onClick={() => void save()} disabled={saving || !loaded}>
+          <h1 className="min-w-0 flex-1 truncate text-lg font-black">Editar nota</h1>
+          <Button
+            className="min-h-11 shrink-0 px-3 sm:px-4"
+            onClick={() => void save()}
+            disabled={saving || !loaded}
+          >
             <Save size={17} />
             {saving ? "Salvando…" : loaded ? "Salvar" : "Carregando…"}
           </Button>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-6">
-        <section className="rounded-3xl border border-border bg-card p-5 shadow-card">
-          <label className="text-sm font-bold">Título</label>
+      <main className="mx-auto w-full max-w-3xl space-y-4 px-3 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:px-4">
+        <section className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5">
+          <label htmlFor="editor-title" className="text-sm font-bold">
+            Título
+          </label>
           <input
+            id="editor-title"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            className="mt-2 h-12 w-full rounded-2xl border border-border bg-background px-4 font-bold outline-none focus:border-primary"
+            className="mt-2 h-12 w-full max-w-full rounded-2xl border border-border bg-background px-4 text-base font-bold outline-none focus:border-primary"
           />
         </section>
-        <section className="rounded-3xl border border-border bg-card p-5 shadow-card">
-          <label className="text-sm font-bold">Resumo</label>
+        <section className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5">
+          <label htmlFor="editor-summary" className="text-sm font-bold">
+            Resumo
+          </label>
           <Textarea
+            id="editor-summary"
             value={summary}
             onChange={(event) => setSummary(event.target.value)}
-            className="mt-2 min-h-56 rounded-2xl"
+            className="mt-2 min-h-48 w-full max-w-full rounded-2xl text-base sm:min-h-56 md:text-sm"
           />
         </section>
-        <section className="rounded-3xl border border-border bg-card p-5 shadow-card">
-          <label className="text-sm font-bold">Transcrição</label>
+        <section className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5">
+          <label htmlFor="editor-transcript" className="text-sm font-bold">
+            Transcrição
+          </label>
           <Textarea
+            id="editor-transcript"
             value={transcript}
             onChange={(event) => setTranscript(event.target.value)}
-            className="mt-2 min-h-[420px] rounded-2xl"
+            className="mt-2 min-h-[320px] w-full max-w-full rounded-2xl text-base sm:min-h-[420px] md:text-sm"
           />
         </section>
+        <Button
+          className="min-h-12 w-full rounded-2xl"
+          onClick={() => void save()}
+          disabled={saving || !loaded}
+        >
+          <Save size={17} />
+          {saving ? "Salvando…" : loaded ? "Salvar alterações" : "Carregando…"}
+        </Button>
       </main>
     </div>
   );

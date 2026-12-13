@@ -38,18 +38,20 @@ export function AppShell({
   return (
     <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
       <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-[#F3F4F8]">
-        <div className="mx-auto flex h-16 max-w-[1344px] items-center gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1344px] items-center gap-2 px-4 sm:gap-3 sm:px-6">
           <a
             href="/dashboard"
-            className="mr-auto flex items-center gap-2.5"
+            className="mr-auto flex min-w-0 items-center gap-2.5"
             aria-label="Pineapple Note — início"
           >
             <img
               src="/pineapple-note-app-icon.png"
               alt=""
-              className="h-10 w-10 rounded-full object-cover"
+              className="h-9 w-9 shrink-0 rounded-full object-cover sm:h-10 sm:w-10"
             />
-            <span className="text-[17px] font-bold tracking-tight">Pineapple Note</span>
+            <span className="truncate text-[15px] font-bold tracking-tight sm:text-[17px]">
+              Pineapple Note
+            </span>
           </a>
           {topAction ?? (
             <button
@@ -57,7 +59,7 @@ export function AppShell({
               onClick={() =>
                 onCreate ? onCreate() : void navigate({ to: "/dashboard", search: { novo: true } })
               }
-              className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 text-sm font-semibold text-white transition hover:opacity-90 sm:px-5"
             >
               <Plus size={17} /> Nova nota
             </button>
@@ -66,7 +68,7 @@ export function AppShell({
       </header>
 
       <div className="mx-auto flex w-full max-w-[1344px] items-start">
-        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[220px] shrink-0 flex-col gap-1 px-4 py-6 lg:flex">
+        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[84px] shrink-0 flex-col gap-1 px-2 py-6 md:flex lg:w-[220px] lg:px-4">
           <nav className="space-y-1" aria-label="Navegação principal">
             {sideItems.map((item) => {
               const isActive = item.id === active;
@@ -75,8 +77,10 @@ export function AppShell({
                   key={item.id}
                   type="button"
                   aria-current={isActive ? "page" : undefined}
+                  aria-label={item.label}
+                  title={item.label}
                   onClick={() => void navigate({ to: item.to })}
-                  className={`flex w-full items-center gap-3 rounded-2xl px-2 py-1.5 text-left text-[15px] transition hover:bg-white ${
+                  className={`flex w-full items-center justify-center gap-3 rounded-2xl px-1 py-1.5 text-left text-[15px] transition hover:bg-white lg:justify-start lg:px-2 ${
                     isActive ? "font-semibold text-[#111827]" : "font-medium text-[#374151]"
                   }`}
                 >
@@ -89,14 +93,16 @@ export function AppShell({
                   >
                     <item.icon size={21} strokeWidth={isActive ? 2.3 : 2} />
                   </span>
-                  {item.label}
+                  <span className="hidden lg:inline">{item.label}</span>
                 </button>
               );
             })}
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 pb-44 pt-6 sm:px-6 lg:pb-36 lg:pt-8">{children}</main>
+        <main className="w-full min-w-0 flex-1 px-4 pb-44 pt-6 sm:px-6 md:pb-36 lg:pt-8">
+          {children}
+        </main>
       </div>
 
       <AppBottomNav {...(onCreate ? { onCreate } : {})} />

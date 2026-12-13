@@ -243,25 +243,25 @@ function PodcastPage() {
     );
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground">
+    <div className="min-h-[100dvh] overflow-x-clip bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border/70 bg-background">
-        <div className="mx-auto flex h-16 max-w-4xl items-center gap-3 px-4 sm:h-[72px] sm:px-6">
+        <div className="mx-auto flex h-16 w-full max-w-4xl items-center gap-2 px-3 sm:h-[72px] sm:gap-3 sm:px-6">
           <button
             type="button"
             onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card shadow-card"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-card shadow-card"
             aria-label="Voltar"
           >
             <ArrowLeft size={20} />
           </button>
-          <h1 className="flex-1 text-center text-lg font-black">Podcast</h1>
-          <div className="w-11" />
+          <h1 className="min-w-0 flex-1 truncate text-center text-lg font-black">Podcast</h1>
+          <div className="w-11 shrink-0" />
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 pb-24 pt-8 sm:px-6 sm:pt-12">
+      <main className="mx-auto w-full max-w-4xl px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-8 sm:px-6 sm:pt-12">
         <p className="text-lg font-black text-brand-violet sm:text-xl">Criar um novo podcast</p>
-        <h2 className="mt-1 text-3xl font-black tracking-tight sm:text-5xl">
+        <h2 className="mt-1 break-words text-[28px] font-black leading-tight tracking-tight sm:text-5xl">
           Escolha sua voz ou estilo
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground">
@@ -269,28 +269,28 @@ function PodcastPage() {
           Pineapple Note.
         </p>
 
-        <section className="mt-10">
+        <section className="mt-8 sm:mt-10">
           <h3 className="text-2xl font-black">Podcast</h3>
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4">
             {voices.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setVoice(item)}
-                className={`overflow-hidden rounded-3xl border bg-card text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-soft ${voice.id === item.id ? "border-brand-violet ring-2 ring-brand-violet/25" : "border-border"}`}
+                className={`min-w-0 overflow-hidden rounded-3xl border bg-card text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-soft ${voice.id === item.id ? "border-brand-violet ring-2 ring-brand-violet/25" : "border-border"}`}
               >
                 <div
                   className="flex aspect-[4/3] items-center justify-center"
                   style={{ background: item.bg }}
                 >
-                  <span className="text-7xl" aria-hidden="true">
+                  <span className="text-5xl sm:text-7xl" aria-hidden="true">
                     {item.emoji}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 p-4">
-                  <div>
-                    <p className="font-black">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">{item.tone}</p>
+                <div className="flex items-center justify-between gap-2 p-3 sm:p-4">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-black sm:text-base">{item.name}</p>
+                    <p className="break-words text-xs text-muted-foreground">{item.tone}</p>
                   </div>
                   <span
                     role="button"
@@ -310,7 +310,7 @@ function PodcastPage() {
                       sample.pitch = item.pitch;
                       window.speechSynthesis.speak(sample);
                     }}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#111827] text-white transition hover:opacity-85"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#111827] text-white transition hover:opacity-85"
                   >
                     <Play size={15} fill="currentColor" />
                   </span>
@@ -320,12 +320,12 @@ function PodcastPage() {
           </div>
         </section>
 
-        <section className="mt-10">
+        <section className="mt-8 sm:mt-10">
           <h3 className="text-2xl font-black">Formato do episódio</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             Ouça suas notas como um podcast, no formato que combina com o seu momento.
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {formats.map((item) => (
               <button
                 key={item.id}
@@ -335,7 +335,7 @@ function PodcastPage() {
                   setFormat(item);
                   localStorage.setItem(`pineapple-podcast-format-${materialId}`, item.id);
                 }}
-                className={`overflow-hidden rounded-3xl border bg-card text-left shadow-card transition hover:-translate-y-0.5 ${
+                className={`min-w-0 overflow-hidden rounded-3xl border bg-card text-left shadow-card transition hover:-translate-y-0.5 ${
                   format.id === item.id
                     ? "border-brand-violet ring-2 ring-brand-violet/25"
                     : "border-border"
@@ -345,23 +345,25 @@ function PodcastPage() {
                   className="flex aspect-[4/3] items-center justify-center"
                   style={{ background: item.bg }}
                 >
-                  <span className="text-6xl" aria-hidden="true">
+                  <span className="text-5xl sm:text-6xl" aria-hidden="true">
                     {item.emoji}
                   </span>
                 </div>
-                <p className="p-4 font-black">{item.name}</p>
+                <p className="break-words p-3 text-sm font-black sm:p-4 sm:text-base">
+                  {item.name}
+                </p>
               </button>
             ))}
           </div>
         </section>
 
-        <section className="mt-10 rounded-3xl border border-border bg-card p-5 shadow-card sm:p-7">
+        <section className="mt-8 min-w-0 rounded-3xl border border-border bg-card p-4 shadow-card sm:mt-10 sm:p-7">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-soft text-brand-violet">
               <Users size={21} />
             </div>
-            <div>
-              <p className="font-black">Duas vozes {twoVoices ? "· ativado" : ""}</p>
+            <div className="min-w-0">
+              <p className="break-words font-black">Duas vozes {twoVoices ? "· ativado" : ""}</p>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">
                 Modo de conversa para transformar a revisão em um diálogo entre dois apresentadores.
               </p>
@@ -371,14 +373,14 @@ function PodcastPage() {
             type="button"
             onClick={() => setTwoVoices((value) => !value)}
             aria-pressed={twoVoices}
-            className="mt-5 w-full rounded-2xl border border-border bg-secondary p-5 text-left transition hover:border-brand-violet/30"
+            className="mt-5 min-h-11 w-full rounded-2xl border border-border bg-secondary p-4 text-left transition hover:border-brand-violet/30 sm:p-5"
           >
-            <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-violet text-brand-violet-foreground">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-violet text-brand-violet-foreground sm:h-14 sm:w-14">
                 <Volume2 size={23} />
               </div>
-              <div>
-                <p className="font-extrabold">Conversa de estudo</p>
+              <div className="min-w-0">
+                <p className="break-words font-extrabold">Conversa de estudo</p>
                 <p className="text-xs text-muted-foreground">
                   Duas perspectivas sobre o mesmo conteúdo
                 </p>
@@ -387,20 +389,20 @@ function PodcastPage() {
           </button>
         </section>
 
-        <section className="mt-10 rounded-3xl border border-border bg-card p-5 shadow-card sm:p-7">
+        <section className="mt-8 min-w-0 rounded-3xl border border-border bg-card p-4 shadow-card sm:mt-10 sm:p-7">
           <p className="text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">
             Prévia
           </p>
-          <h3 className="mt-2 text-xl font-black">{material.title}</h3>
-          <p className="mt-3 max-h-44 overflow-y-auto whitespace-pre-line text-sm leading-7 text-muted-foreground">
+          <h3 className="mt-2 break-words text-xl font-black">{material.title}</h3>
+          <p className="mt-3 max-h-44 overflow-y-auto whitespace-pre-line break-words text-sm leading-7 text-muted-foreground [overflow-wrap:anywhere]">
             {script || "Processe o material para gerar o roteiro do podcast."}
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 sm:gap-3 lg:flex lg:flex-wrap">
             <button
               type="button"
               onClick={() => void generatePodcast()}
               disabled={generating}
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-brand-violet/30 bg-violet-soft px-5 font-extrabold text-brand-violet"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-brand-violet/30 bg-violet-soft px-4 py-3 text-center font-extrabold text-brand-violet lg:w-auto lg:px-5"
             >
               <Users size={18} /> {generating ? "Gerando roteiro…" : "Gerar roteiro"}
             </button>
@@ -408,7 +410,7 @@ function PodcastPage() {
               type="button"
               onClick={() => void generateAudio()}
               disabled={audioGenerating}
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-foreground px-5 font-extrabold text-background"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-foreground px-4 py-3 text-center font-extrabold text-background lg:w-auto lg:px-5"
             >
               <Volume2 size={18} /> {audioGenerating ? "Gerando áudio…" : "Gerar áudio com IA"}
             </button>
@@ -423,7 +425,7 @@ function PodcastPage() {
                     }
                   : speak
               }
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-brand-violet px-5 font-extrabold text-brand-violet-foreground"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-violet px-4 py-3 text-center font-extrabold text-brand-violet-foreground lg:w-auto lg:px-5"
             >
               {speaking ? <Pause size={18} /> : <Play size={18} fill="currentColor" />}
               {speaking ? "Pausar" : "Reproduzir podcast"}
@@ -431,7 +433,7 @@ function PodcastPage() {
             <button
               type="button"
               onClick={stop}
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-border px-5 font-bold"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border px-4 py-3 text-center font-bold lg:w-auto lg:px-5"
             >
               <RotateCcw size={17} /> Parar
             </button>
@@ -439,7 +441,7 @@ function PodcastPage() {
           {audioUrl && (
             <div className="mt-6 rounded-2xl border border-border bg-secondary p-4">
               <p className="mb-3 text-sm font-black">Podcast gerado</p>
-              <audio controls className="w-full" src={audioUrl}>
+              <audio controls className="w-full max-w-full" src={audioUrl}>
                 Seu navegador não suporta áudio.
               </audio>
             </div>

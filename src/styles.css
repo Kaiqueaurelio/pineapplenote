@@ -260,7 +260,7 @@ body,
     font-family: var(--font-sans);
     letter-spacing: 0;
     min-width: 320px;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
   }
@@ -427,11 +427,13 @@ body,
 }
 
 @media (max-width: 767px) {
-  input,
+  /* 16px evita o zoom automático do iOS ao focar; !important porque as
+     utilidades text-sm/text-[15px] dos campos venceriam a regra de elemento. */
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
   textarea,
   select {
     min-height: 44px;
-    font-size: 16px;
+    font-size: 16px !important;
   }
 
   button:not([data-icon-button]),

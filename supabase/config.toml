@@ -1,1 +1,9 @@
 project_id = "ygjyivznyagouhovdhsq"
+[auth]
+site_url = "https://pineapplenote.vercel.app"
+additional_redirect_urls = [
+  "https://pineapplenote.vercel.app/**",
+  "https://*.lovable.app/**",
+  "http://localhost:3000/**",
+  "http://localhost:5173/**",
+]

@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, KeyRound, Loader2 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { z } from "zod";
@@ -25,19 +25,92 @@ export const Route = createFileRoute("/reset-password")({
 function ResetPasswordPage() {
   const navigate = useNavigate();
   const [recoveryReady, setRecoveryReady] = useState(false);
+  const [checkingLink, setCheckingLink] = useState(true);
+  const [linkError, setLinkError] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const hash = new URLSearchParams(window.location.hash.slice(1));
-    setRecoveryReady(hash.get("type") === "recovery");
+    let cancelled = false;
     const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setRecoveryReady(true);
+      if (event === "PASSWORD_RECOVERY" && !cancelled) {
+        setRecoveryReady(true);
+        setCheckingLink(false);
+      }
     });
-    // A normal authenticated session is not enough to authorize a password reset.
-    // Supabase emits PASSWORD_RECOVERY after the recovery link establishes the reset session.
-    return () => data.subscription.unsubscribe();
+
+    async function establishRecoverySession() {
+      const query = new URLSearchParams(window.location.search);
+      const hash = new URLSearchParams(window.location.hash.slice(1));
+      const linkProblem =
+        query.get("error_description") ??
+        hash.get("error_description") ??
+        query.get("error") ??
+        hash.get("error");
+      if (linkProblem) {
+        if (!cancelled) {
+          setLinkError(
+            "Este link de recuperação expirou ou já foi usado. Peça um novo link para criar sua senha.",
+          );
+          setCheckingLink(false);
+        }
+        return;
+      }
+
+      try {
+        // PKCE link: ?code=...
+        const code = query.get("code");
+        if (code) {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          if (exchangeError) throw exchangeError;
+          if (!cancelled) setRecoveryReady(true);
+          return;
+        }
+        // Token hash link: ?token_hash=...&type=recovery
+        const tokenHash = query.get("token_hash");
+        if (tokenHash) {
+          const { error: verifyError } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: "recovery",
+          });
+          if (verifyError) throw verifyError;
+          if (!cancelled) setRecoveryReady(true);
+          return;
+        }
+        // Implicit link: #access_token=...&type=recovery (detectSessionInUrl
+        // establishes the session; PASSWORD_RECOVERY fires via the listener).
+        if (hash.get("type") === "recovery" && hash.get("access_token")) {
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (!cancelled && sessionData.session) setRecoveryReady(true);
+          return;
+        }
+        // Already-established recovery session (e.g. page reload after the
+        // link was consumed): a session plus recovery marker in storage is
+        // not distinguishable, so only accept when tokens were present.
+        if (!cancelled) {
+          setLinkError(
+            "Abra esta página pelo link enviado ao seu e-mail. Se o link expirou, peça um novo.",
+          );
+        }
+      } catch {
+        if (!cancelled) {
+          setLinkError(
+            "Este link de recuperação expirou ou já foi usado. Peça um novo link para criar sua senha.",
+          );
+        }
+      } finally {
+        if (!cancelled) setCheckingLink(false);
+        // Clean tokens from the URL bar without losing the recovery session.
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+    }
+
+    void establishRecoverySession();
+    return () => {
+      cancelled = true;
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -86,13 +159,25 @@ function ResetPasswordPage() {
             <p className="mt-2 text-sm text-muted-foreground">
               Escolha uma senha forte e diferente das anteriores.
             </p>
-            {!recoveryReady && (
-              <p
+            {checkingLink && (
+              <p className="mt-5 flex items-center gap-2 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+                <Loader2 className="animate-spin" size={16} /> Validando seu link de recuperação…
+              </p>
+            )}
+            {!checkingLink && !recoveryReady && (
+              <div
                 role="alert"
                 className="mt-5 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
               >
-                Abra esta página pelo link enviado ao seu e-mail.
-              </p>
+                <p>{linkError || "Abra esta página pelo link enviado ao seu e-mail."}</p>
+                <Link
+                  to="/auth"
+                  search={{ mode: "login" }}
+                  className="mt-2 inline-flex min-h-10 items-center font-semibold underline"
+                >
+                  Pedir um novo link
+                </Link>
+              </div>
             )}
             {error && (
               <p role="alert" className="mt-5 text-sm text-destructive">
@@ -126,7 +211,11 @@ function ResetPasswordPage() {
                   className="h-12 text-base"
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={!recoveryReady || pending}>
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={!recoveryReady || pending || checkingLink}
+              >
                 {pending && <Loader2 className="animate-spin" size={17} />}Salvar nova senha
               </Button>
             </form>

@@ -7,11 +7,11 @@ export const Route = createFileRoute("/termos")({
 
 function TermsPage() {
   return (
-    <main className="min-h-screen bg-[#f4f1e9] px-5 py-10 text-[#191815] sm:px-9">
-      <div className="mx-auto max-w-3xl">
+    <main className="min-h-screen overflow-x-clip bg-[#f4f1e9] px-4 py-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-[#191815] sm:px-9 sm:py-10">
+      <div className="mx-auto w-full min-w-0 max-w-3xl">
         <Link
           to="/"
-          className="flex w-fit items-center gap-2.5"
+          className="flex min-h-11 w-fit items-center gap-2.5"
           aria-label="Pineapple Note — início"
         >
           <img
@@ -22,7 +22,9 @@ function TermsPage() {
           <span className="text-base font-bold tracking-[-0.03em]">Pineapple Note</span>
         </Link>
 
-        <h1 className="mt-10 text-4xl font-bold tracking-tight">Termos de Uso</h1>
+        <h1 className="mt-8 break-words text-3xl font-bold tracking-tight sm:mt-10 sm:text-4xl">
+          Termos de Uso
+        </h1>
         <p className="mt-2 text-sm text-[#77746d]">
           Pineapple Note, desenvolvido pela Decode Analytics. Última atualização: 13 de dezembro de
           2026.

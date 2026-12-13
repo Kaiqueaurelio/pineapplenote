@@ -4,13 +4,16 @@ import {
   ChevronRight,
   CircleHelp,
   FileText,
+  KeyRound,
   Languages,
   Library,
+  Loader2,
   LogOut,
   Mic2,
   Shield,
+  X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/app-shell";
@@ -45,7 +48,7 @@ function Row({
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-[68px] w-full items-center gap-4 border-b border-[#E5E7EB] px-5 text-left transition last:border-b-0 hover:bg-[#F9FAFB] ${
+      className={`flex min-h-[68px] w-full items-center gap-3 border-b border-[#E5E7EB] px-4 py-3 text-left transition last:border-b-0 hover:bg-[#F9FAFB] sm:gap-4 sm:px-5 ${
         danger ? "text-[#DC2626]" : "text-[#111827]"
       }`}
     >
@@ -53,8 +56,8 @@ function Row({
         <Icon size={20} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium">{label}</span>
-        {detail && <span className="block truncate text-[13px] text-[#6B7280]">{detail}</span>}
+        <span className="block break-words text-[15px] font-medium">{label}</span>
+        {detail && <span className="block break-words text-[13px] text-[#6B7280]">{detail}</span>}
       </span>
       <ChevronRight className="shrink-0 text-[#9CA3AF]" size={19} />
     </button>
@@ -78,11 +81,11 @@ function Toggle({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex min-h-[68px] w-full items-center gap-4 border-b border-[#E5E7EB] px-5 text-left transition last:border-b-0 hover:bg-[#F9FAFB]"
+      className="flex min-h-[68px] w-full items-center gap-3 border-b border-[#E5E7EB] px-4 py-3 text-left transition last:border-b-0 hover:bg-[#F9FAFB] sm:gap-4 sm:px-5"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium">{label}</span>
-        <span className="block text-[13px] text-[#6B7280]">{detail}</span>
+        <span className="block break-words text-[15px] font-medium">{label}</span>
+        <span className="block break-words text-[13px] text-[#6B7280]">{detail}</span>
       </span>
       <span
         className={`relative h-8 w-14 shrink-0 rounded-full transition ${
@@ -106,6 +109,11 @@ function SettingsPage() {
   const [notesCount, setNotesCount] = useState<number | null>(null);
   const [language, setLanguage] = useState(() => defaultLanguage(user.id));
   const [prefs, setPrefs] = useState(() => recordingPrefs(user.id));
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
   const [notifications, setNotifications] = useState(
     () =>
       localStorage.getItem("pineapple-notifications") === "on" &&
@@ -161,6 +169,79 @@ function SettingsPage() {
     navigate({ to: "/auth", replace: true });
   }
 
+  function openPasswordDialog() {
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordOpen(true);
+  }
+
+  function closePasswordDialog() {
+    if (changingPassword) return;
+    setPasswordOpen(false);
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+  }
+
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (changingPassword) return;
+    if (!user.email) {
+      toast.error("Sua conta não tem e-mail para confirmar a senha atual.");
+      return;
+    }
+    if (!currentPassword) {
+      toast.error("Digite sua senha atual.");
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast.error("A nova senha precisa ter pelo menos 8 caracteres.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("A confirmação não confere com a nova senha.");
+      return;
+    }
+    if (newPassword === currentPassword) {
+      toast.error("A nova senha precisa ser diferente da atual.");
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword,
+      });
+      if (reauthError) {
+        toast.error(
+          reauthError.message.toLowerCase().includes("invalid")
+            ? "Senha atual incorreta. Confira e tente de novo."
+            : "Não foi possível confirmar sua senha atual. Tente novamente.",
+        );
+        return;
+      }
+      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+      if (updateError) {
+        toast.error(
+          updateError.message.toLowerCase().includes("password")
+            ? "Não foi possível trocar a senha. Use pelo menos 8 caracteres e tente de novo."
+            : "Não foi possível trocar a senha agora. Tente novamente.",
+        );
+        return;
+      }
+      setPasswordOpen(false);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success("Senha alterada com sucesso.");
+    } catch {
+      toast.error("Não foi possível trocar a senha. Verifique sua conexão e tente de novo.");
+    } finally {
+      setChangingPassword(false);
+    }
+  }
+
   const updatePrefs = (patch: Partial<typeof prefs>) => {
     const next = { ...prefs, ...patch };
     setPrefs(next);
@@ -169,21 +250,21 @@ function SettingsPage() {
 
   return (
     <AppShell active="configuracoes">
-      <h1 className="text-2xl font-semibold tracking-tight">Configurações</h1>
+      <h1 className="break-words text-2xl font-semibold tracking-tight">Configurações</h1>
 
-      <section className="mt-6 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-2xl">
+      <section className="mt-6 min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-6">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-2xl sm:h-14 sm:w-14">
             🍍
           </span>
-          <div className="min-w-0">
-            <p className="truncate text-lg font-semibold">
+          <div className="min-w-0 flex-1">
+            <p className="break-words text-lg font-semibold">
               {displayName ||
                 (typeof user.user_metadata["full_name"] === "string"
                   ? user.user_metadata["full_name"]
                   : "Sua conta")}
             </p>
-            <p className="truncate text-sm text-[#6B7280]">{user.email}</p>
+            <p className="break-all text-sm text-[#6B7280]">{user.email}</p>
             <p className="mt-0.5 text-[13px] text-[#6B7280]">
               {notesCount === null
                 ? "Carregando suas notas…"
@@ -199,7 +280,7 @@ function SettingsPage() {
         Notas
       </h2>
       <section className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
-        <div className="flex min-h-[68px] items-center gap-4 border-b border-[#E5E7EB] px-5">
+        <div className="flex min-h-[68px] flex-wrap items-center gap-3 border-b border-[#E5E7EB] px-4 py-3 sm:gap-4 sm:px-5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8]">
             <Languages size={20} />
           </span>
@@ -215,7 +296,7 @@ function SettingsPage() {
               setDefaultLanguage(user.id, event.target.value);
               toast.success("Idioma padrão salvo neste aparelho.");
             }}
-            className="h-11 max-w-[46%] shrink-0 rounded-full border border-[#E5E7EB] bg-[#F3F4F8] px-3 text-sm font-medium outline-none focus:border-[#A855F7]"
+            className="h-11 w-full min-w-0 rounded-full border border-[#E5E7EB] bg-[#F3F4F8] px-3 text-base font-medium outline-none focus:border-[#A855F7] sm:w-auto sm:max-w-[46%] sm:shrink-0 sm:text-sm"
           >
             {NOTE_LANGUAGES.map((item) => (
               <option key={item.value} value={item.value}>
@@ -281,12 +362,121 @@ function SettingsPage() {
           label="Política de Privacidade"
           onClick={() => navigate({ to: "/privacidade" })}
         />
+        <Row
+          icon={KeyRound}
+          label="Alterar senha"
+          detail="Troque a senha da sua conta"
+          onClick={openPasswordDialog}
+        />
         <Row icon={LogOut} label="Sair" danger onClick={() => void signOut()} />
       </section>
 
       <p className="mt-8 text-center text-xs text-[#9CA3AF]">
         Pineapple Note · Desenvolvido pela Decode Analytics
       </p>
+
+      {passwordOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="change-password-title"
+          onClick={closePasswordDialog}
+        >
+          <form
+            onSubmit={(event) => void changePassword(event)}
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-3xl sm:p-6 sm:pb-6"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 id="change-password-title" className="break-words text-xl font-semibold">
+                  Alterar senha
+                </h2>
+                <p className="mt-1 break-words text-sm leading-6 text-[#6B7280]">
+                  Confirme sua senha atual e escolha uma nova senha com pelo menos 8 caracteres.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closePasswordDialog}
+                disabled={changingPassword}
+                aria-label="Fechar"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] transition hover:bg-[#F9FAFB] disabled:opacity-50"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="current-password" className="text-sm font-semibold">
+                  Senha atual
+                </label>
+                <input
+                  id="current-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={currentPassword}
+                  onChange={(event) => setCurrentPassword(event.target.value)}
+                  disabled={changingPassword}
+                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] disabled:opacity-60"
+                />
+              </div>
+              <div>
+                <label htmlFor="new-password" className="text-sm font-semibold">
+                  Nova senha
+                </label>
+                <input
+                  id="new-password"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  disabled={changingPassword}
+                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] disabled:opacity-60"
+                />
+                <p className="mt-1 text-xs text-[#6B7280]">Pelo menos 8 caracteres.</p>
+              </div>
+              <div>
+                <label htmlFor="confirm-password" className="text-sm font-semibold">
+                  Confirmar nova senha
+                </label>
+                <input
+                  id="confirm-password"
+                  type="password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  disabled={changingPassword}
+                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] disabled:opacity-60"
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={closePasswordDialog}
+                disabled={changingPassword}
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-5 text-sm font-semibold transition hover:bg-[#F9FAFB] disabled:opacity-50 sm:w-auto"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={changingPassword}
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50 sm:w-auto"
+              >
+                {changingPassword && <Loader2 className="animate-spin" size={17} />}
+                {changingPassword ? "Alterando…" : "Alterar senha"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </AppShell>
   );
 }

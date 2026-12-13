@@ -385,7 +385,7 @@ function AdminPage() {
             <ArrowUpRight className="rotate-[225deg]" size={20} />
           </Button>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-brand-violet">
+            <p className="truncate text-[11px] font-black uppercase tracking-[0.16em] text-brand-violet">
               Decode Analytics · Pineapple Note
             </p>
             <h1 className="truncate text-lg font-black sm:text-xl">Central de Administração</h1>
@@ -408,7 +408,7 @@ function AdminPage() {
       <div className="mx-auto flex max-w-[1480px] flex-col lg:flex-row">
         <aside className="border-b border-border bg-background lg:sticky lg:top-[72px] lg:h-[calc(100dvh-72px)] lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
           <nav
-            className="flex gap-1 overflow-x-auto p-3 lg:block lg:space-y-1 lg:p-5"
+            className="flex gap-1 overflow-x-auto p-3 [scrollbar-width:none] lg:block lg:space-y-1 lg:overflow-visible lg:p-5"
             aria-label="Administração"
           >
             {tabs.map(({ id, label, icon: Icon }) => (
@@ -416,7 +416,7 @@ function AdminPage() {
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className={`flex h-11 w-full items-center gap-3 rounded-xl px-4 text-sm font-bold transition ${tab === id ? "bg-violet-soft text-brand-violet" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
+                className={`flex h-11 w-auto shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-bold transition lg:w-full lg:gap-3 ${tab === id ? "bg-violet-soft text-brand-violet" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}
               >
                 <Icon size={19} /> {label}
               </button>
@@ -438,11 +438,11 @@ function AdminPage() {
           </div>
         </aside>
 
-        <section className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+        <section className="min-w-0 flex-1 p-3 sm:p-6 lg:p-8">
           <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-sm font-bold text-green-strong">Governança da plataforma</p>
-              <h2 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">
+              <h2 className="mt-1 break-words text-[28px] font-black leading-tight tracking-tight sm:text-4xl">
                 Olá, {adminName.split(" ")[0]}.
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
@@ -468,7 +468,7 @@ function AdminPage() {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             {[
               {
                 label: "Usuários",
@@ -499,18 +499,22 @@ function AdminPage() {
             ].map(({ label, value, icon: Icon, tone }) => (
               <article
                 key={label}
-                className="rounded-2xl border border-border bg-card p-5 shadow-card"
+                className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5"
               >
                 <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone}`}>
                   <Icon size={21} />
                 </div>
-                <p className="mt-5 text-3xl font-black">{loading ? "—" : value}</p>
-                <p className="mt-1 text-sm font-medium text-muted-foreground">{label}</p>
+                <p className="mt-4 break-words text-2xl font-black sm:mt-5 sm:text-3xl">
+                  {loading ? "—" : value}
+                </p>
+                <p className="mt-1 break-words text-sm font-medium text-muted-foreground">
+                  {label}
+                </p>
               </article>
             ))}
           </div>
 
-          <section className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
             {[
               ["Usuários", "Gerenciar contas e permissões", () => setTab("users"), Users],
               ["Materiais", "Buscar, revisar e remover", () => setTab("materials"), BookOpen],
@@ -523,7 +527,7 @@ function AdminPage() {
                   key={String(label)}
                   type="button"
                   onClick={action as () => void}
-                  className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:bg-secondary/50"
+                  className="flex min-h-16 min-w-0 items-center gap-2 rounded-2xl border border-border bg-card p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:bg-secondary/50 sm:gap-3 sm:p-4"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary">
                     <Icon size={18} />
@@ -542,9 +546,9 @@ function AdminPage() {
 
           {tab === "overview" && (
             <div className="mt-6 grid min-w-0 gap-6 xl:grid-cols-[1.3fr_.7fr]">
-              <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+              <section className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                 <div className="flex items-center justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-brand-violet">
                       Saúde
                     </p>
@@ -552,7 +556,7 @@ function AdminPage() {
                   </div>
                   <Activity className="text-muted-foreground" size={20} />
                 </div>
-                <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
                   {[
                     {
                       label: "Prontos",
@@ -573,14 +577,17 @@ function AdminPage() {
                       tone: "text-destructive bg-destructive/10",
                     },
                   ].map(({ label, value, icon: Icon, tone }) => (
-                    <div key={label} className="rounded-2xl border border-border p-4">
+                    <div
+                      key={label}
+                      className="min-w-0 rounded-2xl border border-border p-3 sm:p-4"
+                    >
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-xl ${tone}`}
                       >
                         <Icon size={19} />
                       </div>
                       <p className="mt-4 text-2xl font-black">{value}</p>
-                      <p className="text-xs font-bold text-muted-foreground">{label}</p>
+                      <p className="break-words text-xs font-bold text-muted-foreground">{label}</p>
                     </div>
                   ))}
                 </div>
@@ -603,9 +610,9 @@ function AdminPage() {
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+              <section className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                 <div className="flex items-center gap-3">
-                  <Database className="text-brand-violet" size={20} />
+                  <Database className="shrink-0 text-brand-violet" size={20} />
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-brand-violet">
                       Fontes
@@ -619,9 +626,9 @@ function AdminPage() {
                     .map(([source, count]) => (
                       <div
                         key={source}
-                        className="flex items-center justify-between rounded-xl bg-secondary px-4 py-3"
+                        className="flex items-center justify-between gap-3 rounded-xl bg-secondary px-4 py-3"
                       >
-                        <span className="font-bold capitalize">{source}</span>
+                        <span className="min-w-0 break-words font-bold capitalize">{source}</span>
                         <span className="rounded-full bg-card px-2.5 py-1 text-xs font-black">
                           {count}
                         </span>
@@ -633,15 +640,19 @@ function AdminPage() {
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-border bg-card p-5 shadow-card xl:col-span-2 sm:p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
+              <section className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6 xl:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-brand-violet">
                       Atividade recente
                     </p>
                     <h3 className="mt-1 text-xl font-black">Últimos materiais criados</h3>
                   </div>
-                  <Button variant="outline" onClick={() => setTab("materials")}>
+                  <Button
+                    variant="outline"
+                    className="min-h-11 shrink-0"
+                    onClick={() => setTab("materials")}
+                  >
                     Ver todos
                   </Button>
                 </div>
@@ -663,12 +674,12 @@ function AdminPage() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <strong className="block truncate text-sm">{material.title}</strong>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="block truncate text-xs text-muted-foreground">
                           {new Date(material.created_at).toLocaleString("pt-BR")} ·{" "}
                           {material.source_type}
                         </span>
                       </span>
-                      <span className="text-xs font-black capitalize text-muted-foreground">
+                      <span className="shrink-0 text-xs font-black capitalize text-muted-foreground">
                         {material.status}
                       </span>
                     </button>
@@ -685,8 +696,8 @@ function AdminPage() {
 
           {tab === "users" && (
             <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-              <div className="border-b border-border p-5 sm:p-6">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="border-b border-border p-4 sm:p-6">
+                <div className="flex flex-col gap-4 xl:flex-row xl:flex-wrap xl:items-center xl:justify-between">
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-brand-violet">
                       Gestão de acesso
@@ -699,8 +710,8 @@ function AdminPage() {
                   <Button variant="outline" className="min-h-11" onClick={exportUsers}>
                     <Download size={16} /> Exportar CSV
                   </Button>
-                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                    <div className="relative">
+                  <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    <div className="relative w-full min-w-0 sm:w-auto">
                       <Search
                         className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                         size={17}
@@ -709,19 +720,19 @@ function AdminPage() {
                         value={userSearch}
                         onChange={(event) => setUserSearch(event.target.value)}
                         placeholder="Buscar pessoa, instituição..."
-                        className="pl-9 sm:w-72"
+                        className="min-w-0 pl-9 text-base sm:w-72 md:text-sm"
                       />
                     </div>
                     <Input
                       value={profileSearch}
                       onChange={(event) => setProfileSearch(event.target.value)}
                       placeholder="ID do usuário..."
-                      className="sm:w-44"
+                      className="min-w-0 text-base sm:w-44 md:text-sm"
                     />
                     <select
                       value={institutionFilter}
                       onChange={(event) => setInstitutionFilter(event.target.value)}
-                      className="h-10 rounded-md border border-border bg-background px-3 text-sm"
+                      className="h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 text-base sm:w-auto sm:text-sm"
                     >
                       <option value="all">Instituições</option>
                       {institutions.map((item) => (
@@ -733,7 +744,7 @@ function AdminPage() {
                     <select
                       value={courseFilter}
                       onChange={(event) => setCourseFilter(event.target.value)}
-                      className="h-10 rounded-md border border-border bg-background px-3 text-sm"
+                      className="h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 text-base sm:w-auto sm:text-sm"
                     >
                       <option value="all">Cursos</option>
                       {courses.map((item) => (
@@ -745,7 +756,7 @@ function AdminPage() {
                     <select
                       value={roleFilter}
                       onChange={(event) => setRoleFilter(event.target.value)}
-                      className="h-10 rounded-md border border-border bg-background px-3 text-sm"
+                      className="h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 text-base sm:w-auto sm:text-sm"
                     >
                       <option value="all">Todos</option>
                       <option value="user">Estudantes</option>
@@ -755,7 +766,7 @@ function AdminPage() {
                 </div>
               </div>
               <div className="hidden overflow-x-auto lg:block">
-                <table className="w-full text-left text-sm">
+                <table className="w-full min-w-[760px] text-left text-sm">
                   <thead className="bg-secondary text-muted-foreground">
                     <tr>
                       <th className="p-4">Perfil</th>
@@ -775,7 +786,7 @@ function AdminPage() {
                         <td className="p-4">
                           <div className="flex items-center gap-3">
                             <span
-                              className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-black ${profile.role === "admin" ? "bg-violet-soft text-brand-violet" : "bg-green-soft text-green-strong"}`}
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-black ${profile.role === "admin" ? "bg-violet-soft text-brand-violet" : "bg-green-soft text-green-strong"}`}
                             >
                               {(profile.display_name || "PN").slice(0, 2).toUpperCase()}
                             </span>
@@ -800,6 +811,7 @@ function AdminPage() {
                           <Button
                             variant="outline"
                             size="sm"
+                            className="min-h-10 shrink-0"
                             onClick={() => setSelectedUser(profile)}
                           >
                             <UserCog size={15} /> Alterar
@@ -847,8 +859,8 @@ function AdminPage() {
 
           {tab === "materials" && (
             <section className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-              <div className="border-b border-border p-5 sm:p-6">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="border-b border-border p-4 sm:p-6">
+                <div className="flex flex-col gap-4 xl:flex-row xl:flex-wrap xl:items-center xl:justify-between">
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-brand-violet">
                       Conteúdo
@@ -872,8 +884,8 @@ function AdminPage() {
                       </Button>
                     )}
                   </div>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <div className="relative">
+                  <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
+                    <div className="relative w-full min-w-0 sm:w-auto">
                       <Search
                         className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                         size={17}
@@ -882,13 +894,13 @@ function AdminPage() {
                         value={materialSearch}
                         onChange={(event) => setMaterialSearch(event.target.value)}
                         placeholder="Buscar material..."
-                        className="pl-9 sm:w-64"
+                        className="min-w-0 pl-9 text-base sm:w-64 md:text-sm"
                       />
                     </div>
                     <select
                       value={materialSourceFilter}
                       onChange={(event) => setMaterialSourceFilter(event.target.value)}
-                      className="h-10 rounded-md border border-border bg-background px-3 text-sm"
+                      className="h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 text-base sm:w-auto sm:text-sm"
                     >
                       <option value="all">Todas as fontes</option>
                       {Array.from(new Set(materials.map((item) => item.source_type))).map(
@@ -902,7 +914,7 @@ function AdminPage() {
                     <select
                       value={statusFilter}
                       onChange={(event) => setStatusFilter(event.target.value)}
-                      className="h-10 rounded-md border border-border bg-background px-3 text-sm"
+                      className="h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 text-base sm:w-auto sm:text-sm"
                     >
                       <option value="all">Todos os status</option>
                       <option value="ready">Prontos</option>
@@ -917,7 +929,7 @@ function AdminPage() {
                 {filteredMaterials.map((material) => (
                   <div
                     key={material.id}
-                    className="flex w-full items-center gap-3 p-4 text-left hover:bg-secondary/35 sm:gap-4 sm:p-5"
+                    className="flex w-full min-w-0 items-center gap-2 p-3 text-left hover:bg-secondary/35 sm:gap-4 sm:p-5"
                   >
                     <input
                       type="checkbox"
@@ -930,7 +942,7 @@ function AdminPage() {
                             : current.filter((id) => id !== material.id),
                         )
                       }
-                      className="h-5 w-5 shrink-0 accent-[var(--primary)]"
+                      className="h-6 w-6 shrink-0 accent-[var(--primary)]"
                     />
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary">
                       <FileText size={19} />
@@ -946,7 +958,7 @@ function AdminPage() {
                       className="min-w-0 flex-1 text-left"
                     >
                       <strong className="block truncate">{material.title}</strong>
-                      <span className="mt-1 block text-xs text-muted-foreground">
+                      <span className="mt-1 block truncate text-xs text-muted-foreground">
                         {material.source_type} ·{" "}
                         {new Date(material.created_at).toLocaleString("pt-BR")}
                       </span>
@@ -962,11 +974,10 @@ function AdminPage() {
                         event.stopPropagation();
                         setConfirmDelete(material);
                       }}
-                      className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       aria-label="Excluir material"
                     >
                       <Trash2 size={17} />
-                      <ArrowUpRight size={17} className="shrink-0 text-muted-foreground" />
                     </button>
                   </div>
                 ))}
@@ -981,7 +992,7 @@ function AdminPage() {
 
           {tab === "operations" && (
             <section className="mt-6 grid gap-6 xl:grid-cols-2">
-              <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+              <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                 <div className="flex items-center gap-3">
                   <ServerCog className="text-brand-violet" size={21} />
                   <div>
@@ -1004,20 +1015,20 @@ function AdminPage() {
                   ].map(([name, service, state]) => (
                     <div
                       key={name}
-                      className="flex items-center justify-between rounded-xl border border-border p-4"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-4"
                     >
                       <div>
                         <p className="font-black">{name}</p>
                         <p className="text-xs text-muted-foreground">{service}</p>
                       </div>
-                      <span className="rounded-full bg-green-soft px-3 py-1 text-xs font-black text-green-strong">
+                      <span className="shrink-0 rounded-full bg-green-soft px-3 py-1 text-right text-xs font-black text-green-strong">
                         {state}
                       </span>
                     </div>
                   ))}
                 </div>
               </article>
-              <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+              <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                 <div className="flex items-center gap-3">
                   <BarChart3 className="text-green-strong" size={21} />
                   <div>
@@ -1072,7 +1083,7 @@ function AdminPage() {
                   </div>
                 </div>
               </article>
-              <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6 xl:col-span-2">
+              <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6 xl:col-span-2">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-destructive">
@@ -1091,7 +1102,10 @@ function AdminPage() {
                   {materials
                     .filter((m) => m.status === "failed")
                     .map((material) => (
-                      <div key={material.id} className="flex flex-wrap items-center gap-3 py-3">
+                      <div
+                        key={material.id}
+                        className="flex flex-wrap items-center gap-2 py-3 sm:gap-3"
+                      >
                         <FileText size={18} className="shrink-0 text-muted-foreground" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-bold">{material.title}</p>
@@ -1102,7 +1116,7 @@ function AdminPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="min-h-10"
+                          className="min-h-11"
                           onClick={() => void retryMaterial(material)}
                           disabled={busyMaterialId === material.id}
                         >
@@ -1142,7 +1156,7 @@ function AdminPage() {
 
           {tab === "reports" && (
             <section className="mt-6 space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 {[
                   ["Materiais por usuário", averageMaterialsPerUser, BookOpen],
                   ["Usuários com conteúdo", activeMaterialOwners, Users],
@@ -1155,12 +1169,12 @@ function AdminPage() {
                   return (
                     <article
                       key={String(label)}
-                      className="rounded-2xl border border-border bg-card p-5 shadow-card"
+                      className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5"
                     >
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary">
                         <Icon size={18} />
                       </div>
-                      <p className="mt-4 text-2xl font-black">{String(value)}</p>
+                      <p className="mt-4 break-words text-2xl font-black">{String(value)}</p>
                       <p className="mt-1 text-xs font-bold text-muted-foreground">
                         {String(label)}
                       </p>
@@ -1169,7 +1183,7 @@ function AdminPage() {
                 })}
               </div>
               <div className="grid gap-6 xl:grid-cols-2">
-                <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+                <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                   <div className="flex items-center gap-3">
                     <TrendingUp className="text-brand-violet" size={21} />
                     <div>
@@ -1179,7 +1193,7 @@ function AdminPage() {
                       <h3 className="text-xl font-black">Materiais por mês</h3>
                     </div>
                   </div>
-                  <div className="mt-7 grid grid-cols-6 items-end gap-2">
+                  <div className="mt-7 grid grid-cols-6 items-end gap-1.5 sm:gap-2">
                     {monthlyMaterials.map((item) => {
                       const max = Math.max(...monthlyMaterials.map((row) => row.count), 1);
                       return (
@@ -1203,7 +1217,7 @@ function AdminPage() {
                     })}
                   </div>
                 </article>
-                <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+                <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                   <div className="flex items-center gap-3">
                     <Database className="text-green-strong" size={21} />
                     <div>
@@ -1217,7 +1231,7 @@ function AdminPage() {
                     {sourceRows.map(([source, count]) => (
                       <div key={source}>
                         <div className="mb-1 flex justify-between text-sm font-bold">
-                          <span className="capitalize">{source}</span>
+                          <span className="min-w-0 break-words capitalize">{source}</span>
                           <span>{count}</span>
                         </div>
                         <div className="h-2 rounded-full bg-secondary">
@@ -1236,7 +1250,7 @@ function AdminPage() {
                   </div>
                 </article>
               </div>
-              <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+              <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.14em] text-brand-violet">
@@ -1247,17 +1261,25 @@ function AdminPage() {
                       Baixe os dados que já estão disponíveis para auditoria e análise.
                     </p>
                   </div>
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button className="min-h-11" variant="outline" onClick={exportUsers}>
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                    <Button
+                      className="min-h-11 w-full sm:w-auto"
+                      variant="outline"
+                      onClick={exportUsers}
+                    >
                       <Download size={16} /> Usuários CSV
                     </Button>
-                    <Button className="min-h-11" variant="outline" onClick={exportMaterials}>
+                    <Button
+                      className="min-h-11 w-full sm:w-auto"
+                      variant="outline"
+                      onClick={exportMaterials}
+                    >
                       <Download size={16} /> Materiais CSV
                     </Button>
                   </div>
                 </div>
               </article>
-              <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+              <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                 <div className="flex items-center gap-3">
                   <Users className="text-brand-violet" size={21} />
                   <div>
@@ -1273,7 +1295,7 @@ function AdminPage() {
                       key={profile.user_id}
                       type="button"
                       onClick={() => setSelectedUser(profile)}
-                      className="min-h-14 rounded-xl bg-secondary p-3 text-left"
+                      className="min-h-14 min-w-0 rounded-xl bg-secondary p-3 text-left"
                     >
                       <strong className="block truncate text-sm">
                         {profile.display_name || "Perfil sem nome"}
@@ -1291,7 +1313,7 @@ function AdminPage() {
 
           {tab === "settings" && (
             <section className="mt-6 grid gap-6 xl:grid-cols-2">
-              <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+              <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                 <div className="flex items-center gap-3">
                   <Settings2 className="text-brand-violet" size={21} />
                   <div>
@@ -1301,8 +1323,8 @@ function AdminPage() {
                     <h3 className="text-xl font-black">Preferências administrativas</h3>
                   </div>
                 </div>
-                <label className="mt-6 flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-border p-4">
-                  <span>
+                <label className="mt-6 flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-2xl border border-border p-4">
+                  <span className="min-w-0">
                     <strong className="block">Atualização automática</strong>
                     <span className="text-xs text-muted-foreground">
                       Atualiza os indicadores a cada 30 segundos.
@@ -1312,6 +1334,7 @@ function AdminPage() {
                     type="checkbox"
                     checked={autoRefresh}
                     onChange={(event) => setAutoRefresh(event.target.checked)}
+                    className="h-6 w-6 shrink-0 accent-[var(--primary)]"
                   />
                 </label>
                 <div className="mt-3 rounded-2xl bg-secondary p-4 text-sm">
@@ -1321,7 +1344,7 @@ function AdminPage() {
                   </p>
                 </div>
               </article>
-              <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+              <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                 <div className="flex items-center gap-3">
                   <ShieldCheck className="text-green-strong" size={21} />
                   <div>
@@ -1351,9 +1374,9 @@ function AdminPage() {
 
           {tab === "access" && (
             <section className="mt-6 grid gap-6 xl:grid-cols-[1fr_1fr]">
-              <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+              <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-soft text-brand-violet">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-soft text-brand-violet">
                     <Globe2 size={20} />
                   </div>
                   <div>
@@ -1368,9 +1391,15 @@ function AdminPage() {
                     <Label htmlFor="domain" className="sr-only">
                       Novo domínio
                     </Label>
-                    <Input id="domain" name="domain" placeholder="ex.: usp.br" maxLength={120} />
+                    <Input
+                      id="domain"
+                      name="domain"
+                      placeholder="ex.: usp.br"
+                      maxLength={120}
+                      className="min-w-0 text-base md:text-sm"
+                    />
                   </div>
-                  <Button type="submit" disabled={saving}>
+                  <Button type="submit" className="min-h-11 w-full sm:w-auto" disabled={saving}>
                     Autorizar
                   </Button>
                 </form>
@@ -1378,13 +1407,13 @@ function AdminPage() {
                   {domains.map((domain) => (
                     <div
                       key={domain}
-                      className="flex items-center justify-between rounded-xl border border-border bg-secondary px-3 py-2.5"
+                      className="flex items-center justify-between gap-2 rounded-xl border border-border bg-secondary px-3 py-2"
                     >
-                      <span className="text-sm font-bold">*.{domain}</span>
+                      <span className="min-w-0 truncate text-sm font-bold">*.{domain}</span>
                       <button
                         type="button"
                         onClick={() => void removeDomain(domain)}
-                        className="rounded-lg px-2 py-1 text-sm font-black text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-black text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       >
                         Remover
                       </button>
@@ -1395,9 +1424,9 @@ function AdminPage() {
                   )}
                 </div>
               </article>
-              <article className="rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+              <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-6">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-soft text-green-strong">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-soft text-green-strong">
                     <Database size={20} />
                   </div>
                   <div>
@@ -1408,22 +1437,22 @@ function AdminPage() {
                   </div>
                 </div>
                 <div className="mt-6 space-y-3">
-                  <div className="flex justify-between rounded-xl bg-secondary p-4">
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-secondary p-4">
                     <span className="font-bold">Taxa de sucesso</span>
                     <strong>
                       {materials.length ? Math.round((readyMaterials / materials.length) * 100) : 0}
                       %
                     </strong>
                   </div>
-                  <div className="flex justify-between rounded-xl bg-secondary p-4">
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-secondary p-4">
                     <span className="font-bold">Fila atual</span>
                     <strong>{processingMaterials}</strong>
                   </div>
-                  <div className="flex justify-between rounded-xl bg-secondary p-4">
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-secondary p-4">
                     <span className="font-bold">Domínios autorizados</span>
                     <strong>{domains.length}</strong>
                   </div>
-                  <div className="flex justify-between rounded-xl bg-secondary p-4">
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-secondary p-4">
                     <span className="font-bold">Última atualização</span>
                     <strong>
                       {lastUpdated
@@ -1442,20 +1471,20 @@ function AdminPage() {
       </div>
       {selectedUser && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/30 p-0 sm:items-center sm:p-4">
-          <div className="w-full max-w-lg rounded-t-[28px] border border-border bg-background p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-soft sm:rounded-3xl sm:p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
+          <div className="max-h-[calc(100dvh-1rem)] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-border bg-background p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-soft sm:rounded-3xl sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
                 <p className="text-xs font-black uppercase tracking-[0.14em] text-brand-violet">
                   Perfil administrativo
                 </p>
-                <h2 className="mt-1 text-2xl font-black">
+                <h2 className="mt-1 break-words text-2xl font-black">
                   {selectedUser.display_name || "Sem nome"}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedUser(null)}
-                className="h-9 w-9 rounded-full border border-border"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border"
               >
                 ×
               </button>
@@ -1468,17 +1497,22 @@ function AdminPage() {
                 ["Função", selectedUser.role === "admin" ? "Administrador" : "Estudante"],
                 ["Criado", new Date(selectedUser.created_at).toLocaleString("pt-BR")],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-xl bg-secondary p-4">
-                  <p className="text-xs font-bold text-muted-foreground">{label}</p>
+                <div key={label} className="min-w-0 rounded-xl bg-secondary p-4">
+                  <p className="break-words text-xs font-bold text-muted-foreground">{label}</p>
                   <p className="mt-1 break-all text-sm font-black">{value}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setSelectedUser(null)}>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                variant="outline"
+                className="min-h-11 w-full sm:w-auto"
+                onClick={() => setSelectedUser(null)}
+              >
                 Fechar
               </Button>
               <Button
+                className="min-h-11 w-full sm:w-auto"
                 onClick={() => {
                   setSelectedUser(null);
                   void toggleRole(selectedUser);
@@ -1491,21 +1525,29 @@ function AdminPage() {
         </div>
       )}
       {confirmDelete && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/30 p-4">
-          <div className="w-full max-w-md rounded-t-[28px] border border-border bg-background p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-soft sm:rounded-3xl sm:p-6">
+        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/30 p-0 sm:items-center sm:p-4">
+          <div className="max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-t-[28px] border border-border bg-background p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-soft sm:rounded-3xl sm:p-6">
             <p className="text-xs font-black uppercase tracking-[0.14em] text-destructive">
               Ação administrativa
             </p>
-            <h2 className="mt-2 text-2xl font-black">Excluir material?</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            <h2 className="mt-2 break-words text-2xl font-black">Excluir material?</h2>
+            <p className="mt-2 break-words text-sm leading-6 text-muted-foreground">
               “{confirmDelete.title}” será removido. Essa ação não deve ser usada para corrigir
               problemas de processamento sem necessidade.
             </p>
-            <div className="mt-6 flex gap-2 justify-end">
-              <Button variant="outline" onClick={() => setConfirmDelete(null)}>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                variant="outline"
+                className="min-h-11 w-full sm:w-auto"
+                onClick={() => setConfirmDelete(null)}
+              >
                 Cancelar
               </Button>
-              <Button variant="destructive" onClick={() => void deleteMaterial(confirmDelete)}>
+              <Button
+                variant="destructive"
+                className="min-h-11 w-full sm:w-auto"
+                onClick={() => void deleteMaterial(confirmDelete)}
+              >
                 Excluir
               </Button>
             </div>

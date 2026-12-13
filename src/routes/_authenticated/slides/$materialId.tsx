@@ -194,23 +194,27 @@ function SlidesPage() {
     );
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground">
+    <div className="min-h-[100dvh] overflow-x-clip bg-background text-foreground">
       <header className="sticky top-0 z-20 border-b border-border/70 bg-background">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:h-[72px] sm:px-6">
+        <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-3 sm:px-6">
           <button
             type="button"
             onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
-            className="flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 shadow-card"
+            className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3 shadow-card sm:px-4"
+            aria-label="Voltar para a nota"
           >
-            <ArrowLeft size={18} /> Voltar
+            <ArrowLeft size={18} /> <span className="hidden sm:inline">Voltar</span>
           </button>
-          <h1 className="text-lg font-black">Criar slides</h1>
-          <div className="flex gap-2">
+          <h1 className="min-w-0 flex-1 truncate text-center text-base font-black sm:text-lg">
+            Criar slides
+          </h1>
+          <div className="flex shrink-0 gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={printDeck}
               disabled={generating || !slides.length}
-              className="flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 font-black disabled:opacity-50"
+              className="flex h-11 items-center gap-2 rounded-full border border-border bg-card px-3 font-black disabled:opacity-50 sm:px-4"
+              aria-label="Exportar PDF"
             >
               <Printer size={17} /> <span className="hidden sm:inline">PDF</span>
             </button>
@@ -218,30 +222,33 @@ function SlidesPage() {
               type="button"
               onClick={downloadOutline}
               disabled={generating || !slides.length}
-              className="flex h-11 items-center gap-2 rounded-full bg-brand-violet disabled:opacity-50 px-5 font-black text-brand-violet-foreground"
+              className="flex h-11 items-center gap-2 rounded-full bg-brand-violet px-3 font-black text-brand-violet-foreground disabled:opacity-50 sm:px-5"
+              aria-label="Exportar apresentação"
             >
-              <Download size={17} /> Exportar
+              <Download size={17} /> <span className="hidden min-[420px]:inline">Exportar</span>
             </button>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 pb-20 pt-7 sm:px-6 sm:pt-10">
-        <h2 className="text-3xl font-black tracking-tight sm:text-5xl">Escolha um estilo</h2>
+      <main className="mx-auto w-full max-w-5xl px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-7 sm:px-6 sm:pt-10">
+        <h2 className="break-words text-[28px] font-black leading-tight tracking-tight sm:text-5xl">
+          Escolha um estilo
+        </h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
           O Pineapple monta a estrutura da apresentação a partir do seu material.
         </p>
-        <section className="mt-8 grid gap-4 sm:grid-cols-2">
+        <section className="mt-8 grid min-w-0 gap-3 sm:grid-cols-2 sm:gap-4">
           {styles.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setStyle(item)}
-              className={`rounded-3xl border p-3 text-left shadow-card transition ${style.id === item.id ? "border-brand-violet ring-2 ring-brand-violet/25" : "border-border"}`}
+              className={`min-w-0 rounded-3xl border p-3 text-left shadow-card transition ${style.id === item.id ? "border-brand-violet ring-2 ring-brand-violet/25" : "border-border"}`}
             >
               <div
-                className={`flex aspect-[3/2] items-center justify-center rounded-2xl p-6 ${item.classes}`}
+                className={`flex aspect-[3/2] items-center justify-center rounded-2xl p-4 sm:p-6 ${item.classes}`}
               >
-                <div className="w-full max-w-xs">
+                <div className="w-full min-w-0 max-w-xs">
                   <p className="text-sm font-black opacity-70">PINEAPPLE NOTE</p>
                   <div className="mt-3 h-5 w-3/4 rounded bg-foreground/10" />
                   <div className="mt-2 h-3 w-full rounded bg-foreground/10" />
@@ -250,13 +257,13 @@ function SlidesPage() {
               </div>
               <div className="flex items-start gap-3 p-3">
                 <span
-                  className={`mt-1 flex h-6 w-6 items-center justify-center rounded-full border ${style.id === item.id ? "border-brand-violet bg-brand-violet text-brand-violet-foreground" : "border-border"}`}
+                  className={`mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${style.id === item.id ? "border-brand-violet bg-brand-violet text-brand-violet-foreground" : "border-border"}`}
                 >
                   {style.id === item.id && <Check size={14} />}
                 </span>
-                <span>
-                  <strong>{item.name}</strong>
-                  <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                <span className="min-w-0">
+                  <strong className="break-words">{item.name}</strong>
+                  <span className="mt-1 block break-words text-xs leading-5 text-muted-foreground">
                     {item.description}
                   </span>
                 </span>
@@ -272,61 +279,61 @@ function SlidesPage() {
           value={instructions}
           onChange={(event) => setInstructions(event.target.value)}
           placeholder="Ex.: use exemplos práticos, destaque fórmulas e deixe o último slide para revisão."
-          className="mt-2 min-h-28 w-full rounded-2xl border border-border bg-card p-4 text-sm outline-none focus:border-primary"
+          className="mt-2 min-h-28 w-full max-w-full rounded-2xl border border-border bg-card p-4 text-base outline-none focus:border-primary sm:text-sm"
         />
         <button
           type="button"
           onClick={() => void generate()}
           disabled={generating}
-          className="mt-4 min-h-12 w-full rounded-2xl bg-brand-violet px-5 font-black text-brand-violet-foreground"
+          className="mt-4 min-h-12 w-full rounded-2xl bg-brand-violet px-4 py-3 font-black text-brand-violet-foreground sm:px-5"
         >
           {generating ? "Gerando apresentação…" : "Gerar apresentação"}
         </button>
 
-        <section className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-card sm:p-8">
+        <section className="mt-8 min-w-0 rounded-3xl border border-border bg-card p-4 shadow-card sm:mt-10 sm:p-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-soft text-brand-violet">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-soft text-brand-violet">
               <Presentation size={20} />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-black uppercase tracking-[0.16em] text-muted-foreground">
                 Prévia
               </p>
-              <h3 className="font-black">{material.title}</h3>
+              <h3 className="break-words font-black">{material.title}</h3>
             </div>
           </div>
           {slides.length ? (
             <div className="mt-6">
               <div
-                className="flex min-h-[340px] flex-col rounded-3xl p-6 transition-colors sm:p-10"
+                className="flex min-h-[300px] min-w-0 flex-col rounded-3xl p-5 transition-colors sm:min-h-[340px] sm:p-10"
                 style={{ background: style.bg, color: style.text }}
               >
                 <p className="text-sm font-bold" style={{ color: style.accent }}>
                   🍍 Slide {slideIndex + 1} de {slides.length}
                 </p>
-                <h4 className="mt-3 text-3xl font-black leading-tight">
+                <h4 className="mt-3 break-words text-2xl font-black leading-tight [overflow-wrap:anywhere] sm:text-3xl">
                   {slides[slideIndex]?.title}
                 </h4>
-                <p className="mt-4 flex-1 whitespace-pre-line text-base leading-7">
+                <p className="mt-4 flex-1 whitespace-pre-line break-words text-base leading-7 [overflow-wrap:anywhere]">
                   {slides[slideIndex]?.body}
                 </p>
                 <p
-                  className="mt-5 rounded-2xl p-4 font-bold"
+                  className="mt-5 break-words rounded-2xl p-4 font-bold [overflow-wrap:anywhere]"
                   style={{ background: style.panel, borderLeft: `6px solid ${style.accent}` }}
                 >
                   {slides[slideIndex]?.takeaway}
                 </p>
               </div>
-              <div className="mt-4 flex items-center justify-between gap-3">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                 <button
                   type="button"
                   disabled={slideIndex === 0}
                   onClick={() => setSlideIndex((value) => value - 1)}
-                  className="inline-flex h-11 items-center gap-1 rounded-full border border-border bg-card px-4 font-bold disabled:opacity-40"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-border bg-card px-3 font-bold disabled:opacity-40 sm:px-4"
                 >
                   <ChevronLeft size={17} /> Anterior
                 </button>
-                <div className="flex flex-wrap justify-center gap-1.5">
+                <div className="order-first flex w-full flex-wrap justify-center gap-1.5 sm:order-none sm:w-auto sm:flex-1">
                   {slides.map((slide, index) => (
                     <button
                       key={index}
@@ -334,7 +341,7 @@ function SlidesPage() {
                       aria-label={`Ir para o slide ${index + 1}: ${slide.title}`}
                       aria-current={index === slideIndex}
                       onClick={() => setSlideIndex(index)}
-                      className={`h-9 min-w-9 rounded-full px-2 text-sm font-bold transition ${
+                      className={`h-11 min-w-11 rounded-full px-2 text-sm font-bold transition ${
                         index === slideIndex
                           ? "bg-brand-violet text-brand-violet-foreground"
                           : "bg-secondary text-muted-foreground hover:bg-violet-soft"
@@ -348,7 +355,7 @@ function SlidesPage() {
                   type="button"
                   disabled={slideIndex >= slides.length - 1}
                   onClick={() => setSlideIndex((value) => value + 1)}
-                  className="inline-flex h-11 items-center gap-1 rounded-full bg-brand-violet px-4 font-bold text-brand-violet-foreground disabled:opacity-40"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-brand-violet px-3 font-bold text-brand-violet-foreground disabled:opacity-40 sm:px-4"
                 >
                   Próximo <ChevronRight size={17} />
                 </button>
@@ -356,14 +363,14 @@ function SlidesPage() {
             </div>
           ) : (
             <div
-              className="mt-6 rounded-3xl p-6 sm:p-8"
+              className="mt-6 min-w-0 rounded-3xl p-5 sm:p-8"
               style={{ background: style.bg, color: style.text }}
             >
               <p className="text-sm font-bold" style={{ color: style.accent }}>
                 🍍 Prévia do estilo
               </p>
-              <h4 className="mt-2 text-2xl font-black">{material.title}</h4>
-              <p className="mt-3 line-clamp-4 leading-7">
+              <h4 className="mt-2 break-words text-2xl font-black">{material.title}</h4>
+              <p className="mt-3 line-clamp-4 break-words leading-7 [overflow-wrap:anywhere]">
                 {output?.summary ?? "Gere a apresentação para criar os slides."}
               </p>
             </div>

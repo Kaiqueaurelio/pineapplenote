@@ -172,28 +172,34 @@ function LandingPage() {
       className="min-h-screen overflow-x-hidden bg-[#F3F4F8] text-[#111827] selection:bg-[#EDE9FE] selection:text-[#111827]"
     >
       <header className="sticky top-0 z-50 border-b border-[#111827]/[0.06] bg-[#F3F4F8]">
-        <nav className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-9 lg:px-14">
-          <Link to="/" className="flex items-center gap-2.5" aria-label="Pineapple Note — início">
+        <nav className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 sm:h-[76px] sm:px-9 lg:px-14">
+          <Link
+            to="/"
+            className="flex min-w-0 items-center gap-2.5"
+            aria-label="Pineapple Note — início"
+          >
             <img
               src="/pineapple-note-app-icon.png"
               alt=""
-              className="h-10 w-10 rounded-full object-cover"
+              className="h-9 w-9 shrink-0 rounded-full object-cover sm:h-10 sm:w-10"
             />
-            <span className="text-[17px] font-bold tracking-[-0.04em]">Pineapple Note</span>
+            <span className="truncate text-[15px] font-bold tracking-[-0.04em] sm:text-[17px]">
+              Pineapple Note
+            </span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               to="/auth"
               search={{ mode: "login" }}
-              className="hidden rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-[#ECEEF2] sm:inline-flex"
+              className="hidden min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-[#ECEEF2] sm:inline-flex"
             >
               Entrar
             </Link>
             <Link
               to="/auth"
               search={{ mode: "signup" }}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
+              className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 text-sm font-semibold text-white transition hover:opacity-90 sm:px-5"
             >
               Criar conta <ArrowRight size={15} />
             </Link>
@@ -202,9 +208,9 @@ function LandingPage() {
       </header>
 
       <main>
-        <section className="mx-auto grid min-h-[calc(100svh-76px)] max-w-[1440px] items-center gap-8 px-5 pb-14 pt-8 sm:px-9 sm:pb-20 sm:pt-12 lg:grid-cols-[1.06fr_.94fr] lg:gap-10 lg:px-14 lg:py-12">
-          <div className="relative z-10 max-w-[670px]">
-            <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-medium text-[#6B7280] sm:text-sm">
+        <section className="mx-auto grid max-w-[1440px] items-center gap-8 px-4 pb-14 pt-6 sm:px-9 sm:pb-20 sm:pt-12 lg:min-h-[calc(100svh-76px)] lg:grid-cols-[1.06fr_.94fr] lg:gap-10 lg:px-14 lg:py-12">
+          <div className="relative z-10 min-w-0 max-w-[670px]">
+            <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-medium text-[#6B7280] sm:mb-8 sm:text-sm">
               <span className="inline-flex items-center gap-1.5">
                 <Check size={14} className="text-[#A855F7]" /> Áudios
               </span>
@@ -222,7 +228,7 @@ function LandingPage() {
             <p className="mb-3 text-sm font-semibold tracking-wide text-[#6B7280] sm:text-base">
               Seu assistente de estudos
             </p>
-            <h1 className="max-w-[680px] text-[clamp(3.5rem,7.35vw,7.25rem)] font-medium leading-[.88] tracking-[-0.075em]">
+            <h1 className="max-w-[680px] text-[clamp(2.75rem,13vw,4.5rem)] font-medium leading-[.95] tracking-[-0.05em] sm:leading-[.88] lg:text-[clamp(4.5rem,7.35vw,7.25rem)] lg:tracking-[-0.075em]">
               Nunca mais
               <br />
               anote tudo.
@@ -236,21 +242,21 @@ function LandingPage() {
               <Link
                 to="/auth"
                 search={{ mode: "signup" }}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 text-sm font-semibold text-white transition hover:opacity-90"
+                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 text-sm font-semibold text-white transition hover:opacity-90"
               >
                 Criar conta <ArrowRight size={16} />
               </Link>
               <Link
                 to="/auth"
                 search={{ mode: "login" }}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-6 text-sm font-semibold transition hover:border-[#DDD6FE]"
+                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-6 text-sm font-semibold transition hover:border-[#DDD6FE]"
               >
                 Entrar na minha conta
               </Link>
             </div>
 
-            <div className="mt-5 flex items-center gap-2 text-xs text-[#6B7280]">
-              <BookOpen size={14} className="text-[#A855F7]" />
+            <div className="mt-5 flex items-start gap-2 text-xs leading-5 text-[#6B7280]">
+              <BookOpen size={14} className="mt-0.5 shrink-0 text-[#A855F7]" />
               Cadastro com e-mail institucional (ex.: *.edu.br). Sem e-mail institucional, peça
               liberação do seu domínio à Decode Analytics.
             </div>
@@ -259,7 +265,7 @@ function LandingPage() {
           <div className="relative mx-auto w-full max-w-[550px] lg:ml-auto">
             <div
               aria-hidden="true"
-              className="absolute -inset-5 rounded-[42%] bg-[#EDE9FE] blur-3xl"
+              className="absolute -inset-2 rounded-[42%] bg-[#EDE9FE] blur-3xl sm:-inset-5"
             />
             <div className="relative overflow-hidden rounded-2xl border border-[#E5E7EB]/10 bg-[#FFFFFF] p-3 shadow-sm sm:rounded-2xl sm:p-4">
               <div className="flex items-center justify-between gap-4 px-2 pb-3 pt-1 sm:px-3 sm:pb-4">
@@ -329,8 +335,12 @@ function LandingPage() {
                         aria-label={`Mostrar prévia ${index + 1}`}
                         aria-current={index === previewIndex}
                         onClick={() => setPreviewIndex(index)}
-                        className={`h-1.5 rounded-full transition-all ${index === previewIndex ? "w-7 bg-[#7C3AED]" : "w-1.5 bg-[#E5E7EB] hover:bg-[#9CA3AF]"}`}
-                      />
+                        className="flex h-10 items-center px-1"
+                      >
+                        <span
+                          className={`h-1.5 rounded-full transition-all ${index === previewIndex ? "w-7 bg-[#7C3AED]" : "w-1.5 bg-[#E5E7EB]"}`}
+                        />
+                      </button>
                     ))}
                     <span className="ml-2 text-[10px] text-[#9CA3AF]">
                       {previewIndex + 1} / {previews.length}
@@ -341,7 +351,7 @@ function LandingPage() {
                       type="button"
                       aria-label="Prévia anterior"
                       onClick={() => movePreview(-1)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E5E7EB] bg-white transition hover:bg-[#F9FAFB]"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E7EB] bg-white transition hover:bg-[#F9FAFB]"
                     >
                       <ArrowLeft size={14} />
                     </button>
@@ -349,7 +359,7 @@ function LandingPage() {
                       type="button"
                       aria-label="Próxima prévia"
                       onClick={() => movePreview(1)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E5E7EB] bg-white transition hover:bg-[#F9FAFB]"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E7EB] bg-white transition hover:bg-[#F9FAFB]"
                     >
                       <ArrowRight size={14} />
                     </button>
@@ -369,7 +379,7 @@ function LandingPage() {
           </div>
         </section>
 
-        <section className="border-y border-[#111827]/[0.08] bg-[#ECEEF2] px-5 py-7 sm:px-9 sm:py-9 lg:px-14">
+        <section className="border-y border-[#111827]/[0.08] bg-[#ECEEF2] px-4 py-7 sm:px-9 sm:py-9 lg:px-14">
           <div className="mx-auto flex max-w-[1260px] flex-wrap items-center justify-center gap-x-10 gap-y-4 text-center sm:justify-between">
             <p className="w-full text-xs font-semibold text-[#9CA3AF] sm:w-auto sm:text-left">
               Tudo para estudar melhor
@@ -389,11 +399,11 @@ function LandingPage() {
           </div>
         </section>
 
-        <section id="como-funciona" className="scroll-mt-24 px-5 py-20 sm:px-9 sm:py-28 lg:px-14">
+        <section id="como-funciona" className="scroll-mt-24 px-4 py-14 sm:px-9 sm:py-28 lg:px-14">
           <div className="mx-auto max-w-[1260px]">
             <div className="max-w-[620px]">
               <p className="text-sm font-semibold text-[#7C3AED]">Como funciona</p>
-              <h2 className="mt-3 text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">
+              <h2 className="mt-3 break-words text-[2rem] font-medium leading-[1.08] tracking-[-.04em] sm:text-6xl sm:leading-[1.04] sm:tracking-[-.06em]">
                 Do conteúdo à revisão, sem complicar.
               </h2>
               <p className="mt-5 max-w-[520px] leading-7 text-[#6B7280]">
@@ -405,7 +415,7 @@ function LandingPage() {
               {workflow.map(({ number, title, description, icon: Icon }) => (
                 <article
                   key={number}
-                  className="rounded-[22px] border border-[#E5E7EB]/[0.09] bg-[#FFFFFF] p-6 sm:p-7"
+                  className="rounded-[22px] border border-[#E5E7EB]/[0.09] bg-[#FFFFFF] p-5 sm:p-7"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-[#9CA3AF]">{number}</span>
@@ -413,7 +423,7 @@ function LandingPage() {
                       <Icon size={18} />
                     </span>
                   </div>
-                  <h3 className="mt-8 text-xl font-semibold tracking-[-.035em]">{title}</h3>
+                  <h3 className="mt-6 text-xl font-semibold tracking-[-.035em] sm:mt-8">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-[#6B7280]">{description}</p>
                 </article>
               ))}
@@ -423,13 +433,13 @@ function LandingPage() {
 
         <section
           id="recursos"
-          className="scroll-mt-24 bg-[#ECEEF2] px-5 py-20 sm:px-9 sm:py-28 lg:px-14"
+          className="scroll-mt-24 bg-[#ECEEF2] px-4 py-14 sm:px-9 sm:py-28 lg:px-14"
         >
           <div className="mx-auto max-w-[1260px]">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div className="max-w-[680px]">
                 <p className="text-sm font-semibold text-[#7C3AED]">Recursos</p>
-                <h2 className="mt-3 text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">
+                <h2 className="mt-3 break-words text-[2rem] font-medium leading-[1.08] tracking-[-.04em] sm:text-6xl sm:leading-[1.04] sm:tracking-[-.06em]">
                   Capture, organize e aprenda.
                 </h2>
               </div>
@@ -438,9 +448,12 @@ function LandingPage() {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-x-8 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+            <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-x-8">
               {featureItems.map(({ icon: Icon, title, description }) => (
-                <article key={title} className="border-t border-[#E5E7EB] bg-white py-6 sm:py-7">
+                <article
+                  key={title}
+                  className="border-t border-[#E5E7EB] bg-white px-4 py-6 sm:px-5 sm:py-7"
+                >
                   <Icon size={19} strokeWidth={1.7} className="text-[#7C3AED]" />
                   <h3 className="mt-5 text-base font-semibold tracking-[-.02em]">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-[#6B7280]">{description}</p>
@@ -450,11 +463,11 @@ function LandingPage() {
           </div>
         </section>
 
-        <section id="dispositivos" className="px-5 py-20 sm:px-9 sm:py-28 lg:px-14">
-          <div className="mx-auto grid max-w-[1260px] items-center gap-10 rounded-2xl bg-[#111827] px-6 py-9 text-[#F3F4F8] sm:px-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:px-14 lg:py-14">
+        <section id="dispositivos" className="px-4 py-14 sm:px-9 sm:py-28 lg:px-14">
+          <div className="mx-auto grid max-w-[1260px] items-center gap-8 rounded-2xl bg-[#111827] px-5 py-8 text-[#F3F4F8] sm:px-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:gap-10 lg:px-14 lg:py-14">
             <div className="max-w-[680px]">
               <p className="text-sm font-medium text-[#DDD6FE]">Para computador e celular</p>
-              <h2 className="mt-3 text-4xl font-medium leading-[1.03] tracking-[-.06em] sm:text-6xl">
+              <h2 className="mt-3 break-words text-[2rem] font-medium leading-[1.08] tracking-[-.04em] sm:text-6xl sm:leading-[1.03] sm:tracking-[-.06em]">
                 Sua atenção fica na aula. Suas notas ficam com você.
               </h2>
               <p className="mt-5 max-w-[560px] leading-7 text-white/65">
@@ -464,7 +477,7 @@ function LandingPage() {
             <Link
               to="/auth"
               search={{ mode: "signup" }}
-              className="inline-flex h-12 items-center justify-center gap-2 self-start rounded-full bg-[#F3F4F8] px-6 text-sm font-semibold text-[#111827] transition hover:bg-white lg:self-center"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 self-start rounded-full bg-[#F3F4F8] px-6 text-sm font-semibold text-[#111827] transition hover:bg-white sm:w-auto lg:self-center"
             >
               Criar minha conta <ArrowRight size={16} />
             </Link>
@@ -473,26 +486,26 @@ function LandingPage() {
 
         <section
           id="perguntas"
-          className="scroll-mt-24 border-t border-[#111827]/[0.08] px-5 py-20 sm:px-9 sm:py-24 lg:px-14"
+          className="scroll-mt-24 border-t border-[#111827]/[0.08] px-4 py-14 sm:px-9 sm:py-24 lg:px-14"
         >
           <div className="mx-auto grid max-w-[1260px] gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
             <div>
               <p className="text-sm font-semibold text-[#7C3AED]">Dúvidas</p>
-              <h2 className="mt-3 text-4xl font-medium leading-[1.04] tracking-[-.06em] sm:text-6xl">
+              <h2 className="mt-3 break-words text-[2rem] font-medium leading-[1.08] tracking-[-.04em] sm:text-6xl sm:leading-[1.04] sm:tracking-[-.06em]">
                 Perguntas frequentes.
               </h2>
             </div>
             <div className="divide-y divide-[#111827]/[0.12] border-y border-[#111827]/[0.12]">
               {faqs.map((faq) => (
                 <details key={faq.question} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-[15px] font-semibold">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold">
                     <span>{faq.question}</span>
                     <ChevronDown
                       size={18}
                       className="shrink-0 text-[#6B7280] transition-transform group-open:rotate-180"
                     />
                   </summary>
-                  <p className="mt-3 max-w-[700px] pr-8 text-sm leading-6 text-[#6B7280]">
+                  <p className="mt-3 max-w-[700px] pr-2 text-sm leading-6 text-[#6B7280] sm:pr-8">
                     {faq.answer}
                   </p>
                 </details>
@@ -502,9 +515,13 @@ function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#111827]/[0.08] px-5 py-7 sm:px-9 lg:px-14">
+      <footer className="border-t border-[#111827]/[0.08] px-4 py-7 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:px-9 lg:px-14">
         <div className="mx-auto flex max-w-[1260px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <Link to="/" className="flex items-center gap-2.5" aria-label="Pineapple Note — início">
+          <Link
+            to="/"
+            className="flex min-w-0 items-center gap-2.5"
+            aria-label="Pineapple Note — início"
+          >
             <img
               src="/pineapple-note-app-icon.png"
               alt=""
@@ -515,17 +532,23 @@ function LandingPage() {
           <span className="text-xs text-[#6B7280]">
             © {new Date().getFullYear()} Pineapple Note · Desenvolvido pela Decode Analytics
           </span>
-          <span className="flex items-center gap-4 text-xs font-semibold text-[#4B5563]">
-            <Link to="/termos" className="transition hover:text-black">
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#4B5563]">
+            <Link
+              to="/termos"
+              className="inline-flex min-h-10 items-center transition hover:text-black"
+            >
               Termos de Uso
             </Link>
-            <Link to="/privacidade" className="transition hover:text-black">
+            <Link
+              to="/privacidade"
+              className="inline-flex min-h-10 items-center transition hover:text-black"
+            >
               Privacidade
             </Link>
           </span>
           <a
             href="#inicio"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#4B5563] transition hover:text-black"
+            className="inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-[#4B5563] transition hover:text-black"
           >
             Voltar ao topo <ArrowDown size={13} className="rotate-180" />
           </a>
