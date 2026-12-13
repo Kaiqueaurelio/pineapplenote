@@ -63,7 +63,8 @@ function LibraryPage() {
       .from("study_materials")
       .select("*")
       .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(500);
 
     setLoading(false);
     if (error) {
@@ -102,7 +103,8 @@ function LibraryPage() {
         filter === "todos" ||
         (filter === "audio" && item.source_type === "audio") ||
         (filter === "video" && item.source_type === "video") ||
-        (filter === "documento" && item.source_type === "document") ||
+        (filter === "documento" &&
+          (item.source_type === "document" || item.source_type === "url")) ||
         (filter === "pendentes" &&
           (item.status === "processing" || item.status === "failed" || item.status === "uploaded"));
 
@@ -165,7 +167,7 @@ function LibraryPage() {
 
   return (
     <div className="min-h-[100dvh] bg-[#f2f2f7] pb-44 text-black md:pb-8">
-      <header className="sticky top-0 z-20 border-b border-[#d8d8dd] bg-[#f2f2f7]/95 backdrop-blur-2xl">
+      <header className="sticky top-0 z-20 border-b border-[#d8d8dd] bg-[#f2f2f7]">
         <div className="mx-auto flex h-[74px] max-w-3xl items-center gap-3 px-4 sm:px-6">
           <Button
             variant="ghost"
@@ -230,7 +232,7 @@ function LibraryPage() {
         {!loading && materials.length > 0 && (
           <button
             type="button"
-            onClick={() => navigate({ to: "/dashboard" })}
+            onClick={() => navigate({ to: "/dashboard", search: { novo: true } })}
             className="mt-5 flex w-full items-center gap-4 rounded-3xl border border-border bg-card p-5 text-left shadow-card transition hover:-translate-y-0.5"
           >
             <img
@@ -444,8 +446,8 @@ function LibraryPage() {
 
       <div className="fixed inset-x-4 bottom-[max(5.15rem,calc(env(safe-area-inset-bottom)+4.5rem))] z-20 sm:hidden">
         <Button
-          className="h-14 w-full rounded-[1.35rem] bg-[linear-gradient(135deg,var(--brand-violet),var(--primary))] text-base font-black shadow-soft"
-          onClick={() => navigate({ to: "/dashboard" })}
+          className="h-14 w-full rounded-[1.35rem] bg-primary text-base font-black shadow-soft"
+          onClick={() => navigate({ to: "/dashboard", search: { novo: true } })}
         >
           <Plus size={21} /> Nova nota
         </Button>
