@@ -5,6 +5,16 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+async function fetchWithTimeout(input: string, init: RequestInit = {}, timeoutMs = 90_000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Limite simples por usuário nesta instância (proteção contra loop/abuso).
 const rateBuckets = new Map<string, number[]>();
 function rateLimited(userId: string, limit: number, windowMs = 60_000) {
@@ -25,7 +35,7 @@ function json(body: unknown, status = 200) {
 
 async function askGemini(apiKey: string, prompt: string) {
   const model = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.8-flash";
-  const response = await fetch(
+  const response = await fetchWithTimeout(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: "POST",
