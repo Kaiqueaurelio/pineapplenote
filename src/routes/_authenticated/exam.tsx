@@ -71,7 +71,7 @@ function ExamPage() {
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-background/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-20 border-b border-border/70 bg-background">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
           <button
             type="button"
@@ -127,7 +127,7 @@ function ExamPage() {
             </section>
           );
         })}
-        <div className="sticky bottom-3 flex flex-col gap-2 rounded-3xl border border-border bg-background/95 p-3 shadow-soft backdrop-blur-xl sm:flex-row">
+        <div className="sticky bottom-3 flex flex-col gap-2 rounded-3xl border border-border bg-background p-3 shadow-soft sm:flex-row">
           {submitted && (
             <div className="flex flex-1 items-center gap-2 px-2 font-black">
               <CheckCircle2 className="text-green-strong" size={20} /> Resultado: {score}/
