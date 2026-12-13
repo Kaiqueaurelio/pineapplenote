@@ -189,7 +189,37 @@ async function uploadToGemini(
   });
   const data = await upload.json();
   if (!upload.ok) throw new Error(data?.error?.message ?? "Falha ao enviar arquivo ao Gemini.");
-  return String(data?.file?.uri ?? "");
+  return { uri: String(data?.file?.uri ?? ""), name: String(data?.file?.name ?? "") };
+}
+
+function normalizeMime(mime: string): string {
+  const base = (mime || "").split(";")[0].trim().toLowerCase();
+  const map: Record<string, string> = {
+    "audio/x-m4a": "audio/mp4",
+    "audio/m4a": "audio/mp4",
+    "audio/x-wav": "audio/wav",
+    "audio/wave": "audio/wav",
+    "audio/x-mpeg": "audio/mpeg",
+    "video/quicktime": "video/mp4",
+    "application/x-pdf": "application/pdf",
+  };
+  return map[base] ?? base;
+}
+
+async function waitGeminiFileActive(apiKey: string, fileName: string) {
+  if (!fileName) return;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileName}`, {
+      headers: { "x-goog-api-key": apiKey },
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    const state = data?.state ?? data?.file?.state;
+    if (state === "ACTIVE" || !state) return;
+    if (state === "FAILED") throw new Error("O Gemini não conseguiu preparar este arquivo.");
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  throw new Error("O arquivo ainda está sendo preparado. Tente processar novamente em instantes.");
 }
 
 async function generateStudy(apiKey: string, contents: unknown[]) {
@@ -343,13 +373,10 @@ ${textContent}`,
         /^(audio\/|video\/|application\/pdf|application\/msword|application\/vnd\.openxmlformats|application\/vnd\.ms-powerpoint|text\/plain|text\/markdown)/;
       if (material.mime_type && !allowedMime.test(material.mime_type))
         throw new Error("Formato de arquivo não aceito para processamento.");
-      const fileUri = await uploadToGemini(
-        apiKey,
-        bytes,
-        material.mime_type || "application/octet-stream",
-        material.title,
-      );
-      if (!fileUri) throw new Error("O Gemini não retornou o arquivo processado.");
+      const mimeType = normalizeMime(material.mime_type || "application/octet-stream");
+      const uploaded = await uploadToGemini(apiKey, bytes, mimeType, material.title);
+      if (!uploaded.uri) throw new Error("O Gemini não retornou o arquivo processado.");
+      await waitGeminiFileActive(apiKey, uploaded.name);
 
       const kind =
         material.source_type === "audio"
@@ -364,12 +391,12 @@ ${textContent}`,
           parts: [
             {
               file_data: {
-                mime_type: material.mime_type || "application/octet-stream",
-                file_uri: fileUri,
+                mime_type: mimeType,
+                file_uri: uploaded.uri,
               },
             },
             {
-              text: `Analise este ${kind} como material acadêmico. Gere um resumo claro, 5 a 10 tópicos, 8 a 15 flashcards e 5 a 10 questões de múltipla escolha. Se houver fala, transcreva-a no campo transcript. Preserve fatos, nomes, fórmulas e termos técnicos; não invente informações. Responda em português brasileiro.`,
+              text: `Analise este ${kind} como material acadêmico. Gere um resumo claro, 5 a 10 tópicos, 8 a 15 flashcards e 5 a 10 questões de múltipla escolha. Se houver fala, transcreva-a integralmente no campo transcript, palavra por palavra, em parágrafos, com marcadores de tempo [mm:ss] a cada trecho de cerca de 30 segundos; não resuma a transcrição. Preserve fatos, nomes, fórmulas e termos técnicos; não invente informações. Responda em português brasileiro.`,
             },
           ],
         },

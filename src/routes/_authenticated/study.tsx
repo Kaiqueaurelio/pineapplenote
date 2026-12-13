@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Brain, Flame, Layers, ListChecks, Sparkles, Target } from "lucide-react";
+import { BookOpen, Brain, Flame, Layers, ListChecks, Target } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AppBottomNav } from "@/components/app-bottom-nav";
@@ -96,7 +96,7 @@ function StudyPage() {
         <h1 className="mt-1 text-[34px] font-bold tracking-[-1.2px]">Estudar</h1>
 
         <section className="mt-6 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-[28px] bg-[linear-gradient(150deg,var(--yellow-soft),var(--card))] p-5 shadow-sm">
+          <div className="rounded-[28px] bg-yellow-soft p-5 shadow-sm">
             <div className="flex items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-card text-brand-orange shadow-sm">
                 <Flame
@@ -114,7 +114,7 @@ function StudyPage() {
             <p className="mt-4 text-sm text-foreground/80">{streakMessage(streak)}</p>
           </div>
 
-          <div className="rounded-[28px] bg-[linear-gradient(150deg,var(--violet-soft),var(--card))] p-5 shadow-sm">
+          <div className="rounded-[28px] bg-violet-soft p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-sm font-bold text-brand-violet">
                 <Target size={18} /> Meta de hoje
@@ -125,7 +125,7 @@ function StudyPage() {
             </div>
             <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-card">
               <div
-                className="h-full rounded-full bg-[linear-gradient(90deg,var(--brand-violet),var(--primary))] transition-all duration-700"
+                className="h-full rounded-full bg-primary transition-all duration-700"
                 style={{ width: `${goalPct}%` }}
               />
             </div>
@@ -158,7 +158,7 @@ function StudyPage() {
                 onClick={() => void openDemo()}
                 disabled={demoLoading}
               >
-                <Sparkles size={16} /> {demoLoading ? "Preparando…" : "Abrir aula exemplo"}
+                <BookOpen size={16} /> {demoLoading ? "Preparando…" : "Abrir aula exemplo"}
               </Button>
             </div>
           ) : (

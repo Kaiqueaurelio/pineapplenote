@@ -6,7 +6,8 @@ export const getRouter = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
-        retry: 2,
+        retry: 1,
+        staleTime: 30_000,
         retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 5000),
         refetchOnWindowFocus: false,
       },
@@ -21,6 +22,7 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
   });
 

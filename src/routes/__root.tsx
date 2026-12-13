@@ -7,12 +7,11 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { supabase } from "@/integrations/supabase/client";
-import { Toaster } from "@/components/ui/sonner";
+const Toaster = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
 import { toast } from "sonner";
 import { AppErrorBoundary } from "@/components/error-boundary";
 
@@ -104,8 +103,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&display=swap",
       },
-      { rel: "icon", href: "/pineapple-note-app-icon.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/pineapple-note-app-icon.png" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
@@ -176,33 +175,42 @@ function RootComponent() {
   }, []);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (
-        event !== "SIGNED_IN" &&
-        event !== "SIGNED_OUT" &&
-        event !== "USER_UPDATED" &&
-        event !== "TOKEN_REFRESHED"
-      ) {
-        return;
-      }
-
-      router.invalidate();
-
-      if (event === "SIGNED_OUT") {
-        queryClient.clear();
-        const publicPath =
-          window.location.pathname === "/" ||
-          window.location.pathname === "/auth" ||
-          window.location.pathname === "/reset-password";
-        if (!publicPath) {
-          void router.navigate({ to: "/auth", search: { mode: "login" }, replace: true });
+    let subscription: { unsubscribe: () => void } | null = null;
+    let cancelled = false;
+    void import("@/integrations/supabase/client").then(({ supabase }) => {
+      if (cancelled) return;
+      const { data } = supabase.auth.onAuthStateChange((event) => {
+        if (
+          event !== "SIGNED_IN" &&
+          event !== "SIGNED_OUT" &&
+          event !== "USER_UPDATED" &&
+          event !== "TOKEN_REFRESHED"
+        ) {
+          return;
         }
-        return;
-      }
 
-      queryClient.invalidateQueries();
+        router.invalidate();
+
+        if (event === "SIGNED_OUT") {
+          queryClient.clear();
+          const publicPath =
+            window.location.pathname === "/" ||
+            window.location.pathname === "/auth" ||
+            window.location.pathname === "/reset-password";
+          if (!publicPath) {
+            void router.navigate({ to: "/auth", search: { mode: "login" }, replace: true });
+          }
+          return;
+        }
+
+        queryClient.invalidateQueries();
+      });
+      subscription = data.subscription;
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      cancelled = true;
+      subscription?.unsubscribe();
+    };
   }, [queryClient, router]);
 
   return (
@@ -211,7 +219,9 @@ function RootComponent() {
       <AppErrorBoundary>
         <Outlet />
       </AppErrorBoundary>
-      <Toaster position="top-center" richColors />
+      <Suspense fallback={null}>
+        <Toaster position="top-center" richColors />
+      </Suspense>
     </QueryClientProvider>
   );
 }

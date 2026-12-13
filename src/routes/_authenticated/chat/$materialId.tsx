@@ -51,8 +51,8 @@ function ChatPage() {
     };
   }, [materialId, user.id]);
 
-  async function sendQuestion() {
-    const text = question.trim();
+  async function sendQuestion(prefilled?: string) {
+    const text = (prefilled ?? question).trim();
     if (!text || sending) return;
     setQuestion("");
     setSending(true);
@@ -63,6 +63,7 @@ function ChatPage() {
       .single();
     if (userMessageError) {
       setSending(false);
+      setQuestion(text);
       toast.error("Não foi possível salvar sua pergunta.");
       return;
     }
@@ -91,7 +92,18 @@ function ChatPage() {
       .single();
     setSending(false);
     if (assistantError) {
-      toast.error("A resposta foi gerada, mas não conseguimos salvar o histórico.");
+      setMessages((current) => [
+        ...current,
+        {
+          id: crypto.randomUUID(),
+          material_id: materialId,
+          user_id: user.id,
+          role: "assistant",
+          content: answer,
+          created_at: new Date().toISOString(),
+        } as Message,
+      ]);
+      toast.warning("Resposta exibida, mas o histórico não foi salvo.");
       return;
     }
     setMessages((current) => [...current, assistantMessage as Message]);
@@ -99,7 +111,7 @@ function ChatPage() {
 
   return (
     <div className="min-h-[100dvh] bg-[#f2f2f7] text-black">
-      <header className="sticky top-0 z-20 border-b border-[#d8d8dd] bg-[#f2f2f7]/95 backdrop-blur-2xl">
+      <header className="sticky top-0 z-20 border-b border-[#d8d8dd] bg-[#f2f2f7]">
         <div className="mx-auto flex h-[74px] max-w-3xl items-center gap-3 px-4">
           <Button
             variant="ghost"
@@ -139,7 +151,7 @@ function ChatPage() {
                 <button
                   key={suggestion}
                   type="button"
-                  onClick={() => setQuestion(suggestion)}
+                  onClick={() => void sendQuestion(suggestion)}
                   className="rounded-full border border-[#d8d8dd] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#f2f2f7]"
                 >
                   {suggestion}
@@ -183,7 +195,7 @@ function ChatPage() {
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#d8d8dd] bg-[#f2f2f7]/95 px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-2xl">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#d8d8dd] bg-[#f2f2f7] px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3">
         <form
           onSubmit={(event) => {
             event.preventDefault();
