@@ -25,7 +25,7 @@ import {
   Trash2,
   Flag,
 } from "lucide-react";
-import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useMemo, useState, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -215,6 +215,16 @@ function MaterialPage() {
     return () => observer.disconnect();
   }, [output]);
 
+  const autoProcessRef = useRef(false);
+  useEffect(() => {
+    if (!material || output || autoProcessRef.current) return;
+    if (material.status === "uploaded") {
+      autoProcessRef.current = true;
+      void processMaterial();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [material, output]);
+
   useEffect(() => {
     if (material?.status !== "processing" || output) return;
 
@@ -259,7 +269,12 @@ function MaterialPage() {
     setProcessing(false);
 
     if (error || data?.error) {
-      toast.error(data?.error ?? "Não foi possível processar este material.");
+      const message = data?.error ?? error?.message ?? "";
+      if (message.includes("demorando mais que o esperado")) {
+        toast.info("Áudio longo: a transcrição continua no servidor. Esta tela atualiza sozinha.");
+      } else {
+        toast.error(message || "Não foi possível processar este material.");
+      }
       await load();
       return;
     }
@@ -435,7 +450,7 @@ function MaterialPage() {
 
   return (
     <div className="min-h-[100dvh] bg-[#f2f2f7] text-black">
-      <header className="sticky top-0 z-20 border-b border-[#d8d8dd] bg-[#f2f2f7]/95 backdrop-blur-2xl">
+      <header className="sticky top-0 z-20 border-b border-[#d8d8dd] bg-[#f2f2f7]">
         <div className="mx-auto flex h-[74px] max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Button
             variant="ghost"
@@ -470,7 +485,7 @@ function MaterialPage() {
       <main className="mx-auto max-w-6xl space-y-5 px-4 pb-28 pt-4 sm:px-6 sm:py-8">
         {output && (
           <nav
-            className="sticky top-[4.6rem] z-10 -mx-1 flex gap-1 overflow-x-auto rounded-2xl border border-[#d8d8dd] bg-white/95 p-1 shadow-sm backdrop-blur-xl sm:top-[4.75rem]"
+            className="sticky top-[4.6rem] z-10 -mx-1 flex gap-1 overflow-x-auto rounded-2xl border border-[#d8d8dd] bg-white p-1 shadow-sm sm:top-[4.75rem]"
             aria-label="Seções do material"
           >
             {(
@@ -954,7 +969,7 @@ function MaterialPage() {
         )}
 
         {translateOpen && output && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 p-3 backdrop-blur-sm sm:items-center">
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 p-3 sm:items-center">
             <div className="w-full max-w-lg rounded-[2rem] border border-border bg-background p-6 shadow-soft sm:p-8">
               <div className="flex items-center justify-between gap-4">
                 <div>
@@ -1010,7 +1025,7 @@ function MaterialPage() {
         )}
 
         {showMindMap && output && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 p-3 backdrop-blur-sm sm:items-center">
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 p-3 sm:items-center">
             <div className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-border bg-background p-6 shadow-soft sm:p-8">
               <div className="flex items-center justify-between gap-4">
                 <div>
@@ -1076,7 +1091,7 @@ function MaterialPage() {
         </footer>
       </main>
       {output && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/90 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl sm:left-1/2 sm:max-w-3xl sm:-translate-x-1/2 sm:rounded-t-3xl sm:border-x">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:left-1/2 sm:max-w-3xl sm:-translate-x-1/2 sm:rounded-t-3xl sm:border-x">
           <div className="mx-auto max-w-3xl">
             {chatOpen && chatMessages.length > 0 && (
               <div className="mb-3 max-h-44 space-y-2 overflow-y-auto rounded-2xl border border-border bg-card p-3 shadow-card">
