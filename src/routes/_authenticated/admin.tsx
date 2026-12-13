@@ -90,8 +90,12 @@ function AdminPage() {
       outputResult,
     ] = await Promise.all([
       supabase.auth.getUser(),
-      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
-      supabase.from("study_materials").select("*").order("created_at", { ascending: false }),
+      supabase.from("profiles").select("*").limit(1000).order("created_at", { ascending: false }),
+      supabase
+        .from("study_materials")
+        .select("*")
+        .limit(1000)
+        .order("created_at", { ascending: false }),
       supabase.from("signup_email_domains").select("domain").order("domain"),
       supabase.from("study_progress").select("id", { count: "exact", head: true }),
       supabase.from("material_outputs").select("id", { count: "exact", head: true }),
@@ -370,7 +374,7 @@ function AdminPage() {
 
   return (
     <main className="min-h-[100dvh] overflow-x-clip bg-secondary/35 pb-[env(safe-area-inset-bottom)] text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-background">
         <div className="mx-auto flex min-h-16 max-w-[1480px] items-center gap-3 px-4 sm:min-h-[72px] sm:px-6 lg:px-8">
           <Button
             variant="ghost"
@@ -1437,7 +1441,7 @@ function AdminPage() {
         </section>
       </div>
       {selectedUser && (
-        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/30 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-foreground/30 p-0 sm:items-center sm:p-4">
           <div className="w-full max-w-lg rounded-t-[28px] border border-border bg-background p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-soft sm:rounded-3xl sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -1487,7 +1491,7 @@ function AdminPage() {
         </div>
       )}
       {confirmDelete && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/30 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/30 p-4">
           <div className="w-full max-w-md rounded-t-[28px] border border-border bg-background p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-soft sm:rounded-3xl sm:p-6">
             <p className="text-xs font-black uppercase tracking-[0.14em] text-destructive">
               Ação administrativa
