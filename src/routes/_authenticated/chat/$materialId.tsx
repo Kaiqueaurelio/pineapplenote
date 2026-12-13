@@ -195,11 +195,43 @@ function ChatPage() {
             type="button"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#636366]"
             aria-label="Entrada por voz"
-            onClick={() =>
-              toast.info(
-                "A entrada por voz será ativada quando o navegador conceder acesso ao microfone.",
-              )
-            }
+            onClick={() => {
+              const Recognition =
+                (
+                  window as unknown as {
+                    SpeechRecognition?: unknown;
+                    webkitSpeechRecognition?: unknown;
+                  }
+                ).SpeechRecognition ??
+                (window as unknown as { webkitSpeechRecognition?: unknown })
+                  .webkitSpeechRecognition;
+              if (!Recognition) {
+                toast.error("Entrada por voz não é suportada neste navegador.");
+                return;
+              }
+              const recognition = new (
+                Recognition as new () => {
+                  lang: string;
+                  interimResults: boolean;
+                  onresult:
+                    | ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void)
+                    | null;
+                  onerror: (() => void) | null;
+                  start: () => void;
+                }
+              )();
+              recognition.lang = "pt-BR";
+              recognition.interimResults = false;
+              recognition.onresult = (event) => {
+                const transcript = event.results[0]?.[0]?.transcript?.trim();
+                if (transcript)
+                  setQuestion((current) => (current ? `${current} ${transcript}` : transcript));
+              };
+              recognition.onerror = () =>
+                toast.error("Não consegui ouvir. Confira a permissão do microfone.");
+              recognition.start();
+              toast.info("Ouvindo… fale sua pergunta.");
+            }}
           >
             <Mic size={19} />
           </button>

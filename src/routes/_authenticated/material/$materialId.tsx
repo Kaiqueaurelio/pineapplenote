@@ -69,12 +69,19 @@ function asQuiz(value: Json): Quiz[] {
           (item): item is { [key: string]: Json | undefined } =>
             typeof item === "object" && item !== null,
         )
-        .map((item) => ({
-          question: String(item["question"] ?? ""),
-          options: Array.isArray(item["options"]) ? item["options"].map(String) : [],
-          answer: String(item["answer"] ?? ""),
-          explanation: String(item["explanation"] ?? ""),
-        }))
+        .map((item) => {
+          const options = Array.isArray(item["options"]) ? item["options"].map(String) : [];
+          const rawAnswer = item["answer"];
+          // Materiais antigos (aula exemplo) gravavam o índice da opção.
+          const answer =
+            typeof rawAnswer === "number" ? (options[rawAnswer] ?? "") : String(rawAnswer ?? "");
+          return {
+            question: String(item["question"] ?? ""),
+            options,
+            answer,
+            explanation: String(item["explanation"] ?? ""),
+          };
+        })
     : [];
 }
 
@@ -100,7 +107,10 @@ function MaterialPage() {
   const [retrying, setRetrying] = useState(false);
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [showMindMap, setShowMindMap] = useState(false);
-  const [feedback, setFeedback] = useState<"up" | "down" | null>(null);
+  const [feedback, setFeedback] = useState<"up" | "down" | null>(() => {
+    const saved = localStorage.getItem(`pineapple-feedback-${materialId}`);
+    return saved === "up" || saved === "down" ? saved : null;
+  });
   const [chatMessages, setChatMessages] = useState<Tables<"material_chat_messages">[]>([]);
   const [chatText, setChatText] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
@@ -325,11 +335,15 @@ function MaterialPage() {
   }
 
   async function shareMaterial() {
+    const summary = output?.summary?.trim();
+    const shareText = summary
+      ? `${material?.title ?? "Nota"} — resumo do Pineapple Note:\n\n${summary}`
+      : (material?.title ?? "Pineapple Note");
     if (navigator.share) {
       try {
         await navigator.share({
           title: material?.title ?? "Pineapple Note",
-          text: "Confira esta nota no Pineapple Note.",
+          text: shareText,
         });
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -338,10 +352,10 @@ function MaterialPage() {
       return;
     }
     try {
-      await navigator.clipboard?.writeText(window.location.href);
-      toast.success("Link copiado.");
+      await navigator.clipboard?.writeText(shareText);
+      toast.success("Resumo copiado para compartilhar.");
     } catch {
-      toast.error("Não foi possível copiar o link.");
+      toast.error("Não foi possível copiar o resumo.");
     }
   }
 
@@ -830,7 +844,8 @@ function MaterialPage() {
                     variant="secondary"
                     onClick={() => {
                       setQuizSubmitted(true);
-                      if (quizCompleted) void saveProgress(100);
+                      if (quizCompleted)
+                        void saveProgress(Math.round((correctQuizCount / quiz.length) * 100));
                     }}
                     disabled={!quizCompleted}
                   >
@@ -873,7 +888,8 @@ function MaterialPage() {
                     aria-label="Não gostei"
                     onClick={() => {
                       setFeedback("down");
-                      toast.success("Obrigado pelo feedback.");
+                      localStorage.setItem(`pineapple-feedback-${materialId}`, "down");
+                      toast.success("Feedback salvo neste aparelho.");
                     }}
                     className={`flex h-14 w-14 items-center justify-center rounded-full transition ${feedback === "down" ? "bg-destructive/15 text-destructive" : "bg-destructive/10 text-destructive"}`}
                   >
@@ -884,7 +900,8 @@ function MaterialPage() {
                     aria-label="Gostei"
                     onClick={() => {
                       setFeedback("up");
-                      toast.success("Obrigado pelo feedback.");
+                      localStorage.setItem(`pineapple-feedback-${materialId}`, "up");
+                      toast.success("Feedback salvo neste aparelho.");
                     }}
                     className={`flex h-14 w-14 items-center justify-center rounded-full transition ${feedback === "up" ? "bg-primary/20 text-primary" : "bg-green-soft text-green-strong"}`}
                   >
@@ -910,11 +927,6 @@ function MaterialPage() {
                 label: "Conversar com esta nota",
                 icon: Mic2,
                 action: () => navigate({ to: "/chat/$materialId", params: { materialId } }),
-              },
-              {
-                label: "Denunciar nota",
-                icon: Flag,
-                action: () => toast.success("Sua denúncia foi registrada para análise."),
               },
               {
                 label: "Excluir nota",

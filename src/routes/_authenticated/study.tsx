@@ -143,7 +143,11 @@ function StudyPage() {
             <MaterialListSkeleton count={2} />
           ) : queue.length === 0 ? (
             <div className="rounded-[28px] bg-card px-6 py-10 text-center shadow-sm">
-              <span className="text-4xl">🍍</span>
+              <img
+                src="/pineapple-note-app-icon.png"
+                alt=""
+                className="mx-auto h-14 w-14 rounded-2xl object-cover"
+              />
               <h3 className="mt-3 text-lg font-bold">Nada para revisar ainda</h3>
               <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
                 Teste tudo com uma aula pronta de Neurociência — resumo, flashcards e simulado

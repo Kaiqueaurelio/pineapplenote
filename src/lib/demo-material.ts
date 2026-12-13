@@ -77,7 +77,7 @@ const quiz = [
   {
     question: "Qual estrutura é central na consolidação de novas memórias?",
     options: ["Cerebelo", "Hipocampo", "Bulbo raquidiano", "Hipotálamo"],
-    answer: 1,
+    answer: "Hipocampo",
     explanation: "O hipocampo organiza o traço recente e o transfere gradualmente para o córtex.",
   },
   {
@@ -88,7 +88,7 @@ const quiz = [
       "Responder flashcards espaçados",
       "Ouvir a aula em velocidade dupla",
     ],
-    answer: 2,
+    answer: "Responder flashcards espaçados",
     explanation:
       "Recuperação ativa combinada com espaçamento é a dupla com melhor evidência experimental.",
   },
@@ -100,7 +100,7 @@ const quiz = [
       "Produzir retenção maior",
       "Não ter efeito mensurável",
     ],
-    answer: 1,
+    answer: "Produzir retenção menor",
     explanation:
       "A concentração na véspera favorece desempenho imediato, mas a retenção cai rapidamente.",
   },

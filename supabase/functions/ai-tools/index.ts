@@ -6,6 +6,17 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Limite simples por usuário nesta instância (proteção contra loop/abuso).
+const rateBuckets = new Map<string, number[]>();
+function rateLimited(userId: string, limit: number, windowMs = 60_000) {
+  const now = Date.now();
+  const hits = (rateBuckets.get(userId) ?? []).filter((t) => now - t < windowMs);
+  if (hits.length >= limit) return true;
+  hits.push(now);
+  rateBuckets.set(userId, hits);
+  return false;
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -52,7 +63,8 @@ async function callGemini(apiKey: string, contents: unknown[], schema?: unknown)
     },
   );
   const data = await response.json();
-  if (!response.ok) throw new Error(data?.error?.message ?? "Falha no Gemini.");
+  if (!response.ok)
+    throw new Error("O serviço de IA não respondeu agora. Tente novamente em instantes.");
   return data;
 }
 
@@ -236,6 +248,11 @@ Deno.serve(async (req) => {
     error,
   } = await supabase.auth.getUser();
   if (error || !user) return json({ error: "Sessão inválida." }, 401);
+  if (rateLimited(user.id, 20))
+    return json(
+      { error: "Muitas solicitações seguidas. Aguarde um minuto e tente novamente." },
+      429,
+    );
 
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   if (!apiKey) return json({ error: "GEMINI_API_KEY não configurada no servidor." }, 503);

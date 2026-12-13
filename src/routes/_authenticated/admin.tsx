@@ -140,7 +140,10 @@ function AdminPage() {
       .string()
       .min(3)
       .max(120)
-      .regex(/^[a-z0-9.-]+$/, "Use apenas o domínio, como usp.br.")
+      .regex(
+        /^(?=.{4,120}$)([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/,
+        "Use apenas o domínio, como usp.br.",
+      )
       .safeParse(value);
     if (!parsed.success)
       return toast.error(parsed.error.issues[0]?.message ?? "Informe um domínio válido.");
@@ -271,7 +274,9 @@ function AdminPage() {
       .map((row) =>
         row
           .map((cell) => {
-            const value = String(cell ?? "").replace(/"/g, '""');
+            const raw = String(cell ?? "");
+            const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+            const value = safe.replace(/"/g, '""');
             return `"${value}"`;
           })
           .join(","),
@@ -984,14 +989,14 @@ function AdminPage() {
                 </div>
                 <div className="mt-6 space-y-3">
                   {[
-                    ["Autenticação", "Supabase Auth", "Ativo"],
-                    ["Banco de dados", "Supabase PostgreSQL", "Conectado"],
+                    ["Autenticação", "Supabase Auth", "Sessão do admin validada"],
+                    ["Banco de dados", "Supabase PostgreSQL", "Consulta desta tela respondeu"],
                     [
                       "Processamento",
                       "Edge Functions",
                       processingMaterials ? `${processingMaterials} na fila` : "Sem fila",
                     ],
-                    ["IA", "Pipeline de estudo", "Configurado pelo servidor"],
+                    ["IA", "Pipeline de estudo", "Chave fica no servidor"],
                   ].map(([name, service, state]) => (
                     <div
                       key={name}

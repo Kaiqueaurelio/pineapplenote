@@ -231,11 +231,13 @@ function LibraryPage() {
           <button
             type="button"
             onClick={() => navigate({ to: "/dashboard" })}
-            className="mt-5 flex w-full items-center gap-4 rounded-3xl bg-gradient-to-br from-violet-soft via-card to-yellow-soft p-5 text-left shadow-card transition hover:-translate-y-0.5"
+            className="mt-5 flex w-full items-center gap-4 rounded-3xl border border-border bg-card p-5 text-left shadow-card transition hover:-translate-y-0.5"
           >
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card text-2xl shadow-card">
-              🍍
-            </span>
+            <img
+              src="/pineapple-note-app-icon.png"
+              alt=""
+              className="h-12 w-12 shrink-0 rounded-2xl object-cover"
+            />
             <span className="min-w-0 flex-1">
               <span className="block text-lg font-black text-brand-violet">
                 Pronto para uma nova aula?

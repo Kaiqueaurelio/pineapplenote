@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Eye, EyeOff, GraduationCap, Loader2, Mail } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { z } from "zod";
@@ -6,9 +6,12 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
-import { formatAcceptedDomains, isInstitutionalEmail } from "@/lib/institutional-email";
+import {
+  DEFAULT_INSTITUTIONAL_DOMAINS,
+  formatAcceptedDomains,
+  isInstitutionalEmail,
+} from "@/lib/institutional-email";
 
 const ADMIN_EMAIL = "decoanalytics@outlook.com.br";
 
@@ -17,16 +20,11 @@ const credentialsSchema = z.object({
   password: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres.").max(72),
 });
 
-const signupSchema = credentialsSchema
-  .extend({
-    name: z.string().trim().min(2, "Informe seu nome.").max(80),
-    institution: z.string().trim().max(120),
-    course: z.string().trim().max(120),
-  })
-  .refine(({ email }) => email.toLowerCase() === ADMIN_EMAIL || isInstitutionalEmail(email), {
-    message: `Use um e-mail institucional aceito: ${formatAcceptedDomains()}.`,
-    path: ["email"],
-  });
+const signupSchema = credentialsSchema.extend({
+  name: z.string().trim().min(2, "Informe seu nome.").max(80),
+  institution: z.string().trim().max(120),
+  course: z.string().trim().max(120),
+});
 
 export const Route = createFileRoute("/auth")({
   validateSearch: z.object({ mode: z.enum(["login", "signup"]).optional() }).catch({}),
@@ -52,6 +50,19 @@ function AuthPage() {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [acceptedDomains, setAcceptedDomains] = useState<string[]>([
+    ...DEFAULT_INSTITUTIONAL_DOMAINS,
+  ]);
+
+  useEffect(() => {
+    void supabase
+      .from("signup_email_domains")
+      .select("domain")
+      .then(({ data }) => {
+        const domains = (data ?? []).map((item) => item.domain).filter(Boolean);
+        if (domains.length) setAcceptedDomains(domains);
+      });
+  }, []);
 
   useEffect(() => {
     if (searchParams.mode) setMode(searchParams.mode);
@@ -98,6 +109,15 @@ function AuthPage() {
       mode === "signup" ? signupSchema.safeParse(raw) : credentialsSchema.safeParse(raw);
     if (!result.success) {
       setError(result.error.issues[0]?.message ?? "Revise os dados informados.");
+      return;
+    }
+
+    if (
+      mode === "signup" &&
+      raw.email.trim().toLowerCase() !== ADMIN_EMAIL &&
+      !isInstitutionalEmail(raw.email, acceptedDomains)
+    ) {
+      setError(`Use um e-mail institucional aceito: ${formatAcceptedDomains(acceptedDomains)}.`);
       return;
     }
 
@@ -148,16 +168,18 @@ function AuthPage() {
   async function signInWithGoogle() {
     setPending(true);
     setError("");
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}/auth`,
-      extraParams: { prompt: "select_account" },
+    // OAuth direto pelo Supabase: a rota do Lovable não existe no deploy da Vercel.
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth`,
+        queryParams: { prompt: "select_account" },
+      },
     });
-    if (result.error) {
-      setError("Não foi possível entrar com o Google. Tente novamente.");
+    if (oauthError) {
+      setError("Não foi possível entrar com o Google agora. Use seu e-mail institucional e senha.");
       setPending(false);
-      return;
     }
-    if (!result.redirected) navigate({ to: "/dashboard", replace: true });
   }
 
   async function sendRecovery() {
@@ -177,15 +199,21 @@ function AuthPage() {
 
   return (
     <main className="min-h-[100dvh] bg-background lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]">
-      <section className="relative hidden overflow-hidden bg-ink p-12 text-ink-foreground lg:flex lg:flex-col lg:justify-between">
-        <div className="pineapple-grid absolute inset-0 opacity-15" />
-        <img
-          src="/pineapple-note-app-icon.png"
-          alt="Pineapple Note"
-          className="relative h-16 max-w-[80vw] w-auto rounded-lg bg-background px-3 object-contain object-left sm:h-20"
-        />
+      <section className="relative hidden overflow-hidden bg-[#f4f1e9] p-12 text-[#191815] lg:flex lg:flex-col lg:justify-between">
+        <Link
+          to="/"
+          className="relative flex w-fit items-center gap-3"
+          aria-label="Voltar para a página inicial"
+        >
+          <img
+            src="/pineapple-note-app-icon.png"
+            alt=""
+            className="h-11 w-11 rounded-full object-cover"
+          />
+          <span className="text-lg font-bold tracking-[-0.03em]">Pineapple Note</span>
+        </Link>
         <div className="relative max-w-xl">
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-lg bg-[#171714] text-white">
             <GraduationCap size={28} />
           </div>
           <h1 className="text-4xl font-extrabold leading-tight">
@@ -193,22 +221,29 @@ function AuthPage() {
             <br />
             Organizada pela IA.
           </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink-muted">
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#66635d]">
             Transforme aulas, áudios, vídeos e documentos em materiais prontos para estudar.
           </p>
         </div>
-        <p className="relative text-sm text-ink-muted">
+        <p className="relative text-sm text-[#77746d]">
           Estude com clareza. Revise com constância.
         </p>
       </section>
 
       <section className="flex min-h-[100dvh] items-center justify-center px-4 py-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10">
         <div className="w-full max-w-md px-0.5">
-          <img
-            src="/pineapple-note-app-icon.png"
-            alt="Pineapple Note"
-            className="mx-auto mb-8 h-16 max-w-[80vw] w-auto object-contain lg:hidden sm:h-20"
-          />
+          <Link
+            to="/"
+            className="mx-auto mb-8 flex w-fit items-center gap-2.5 lg:hidden"
+            aria-label="Voltar para a página inicial"
+          >
+            <img
+              src="/pineapple-note-app-icon.png"
+              alt=""
+              className="h-10 w-10 rounded-full object-cover"
+            />
+            <span className="text-base font-bold tracking-[-0.03em]">Pineapple Note</span>
+          </Link>
           <div
             className="mb-8 grid grid-cols-2 rounded-lg bg-secondary p-1"
             aria-label="Escolher acesso ou cadastro"
@@ -219,8 +254,10 @@ function AuthPage() {
               size="sm"
               onClick={() => {
                 setMode("login");
+                setShowPassword(false);
                 setError("");
                 setMessage("");
+                void navigate({ to: "/auth", search: { mode: "login" }, replace: true });
               }}
             >
               Entrar
@@ -231,8 +268,10 @@ function AuthPage() {
               size="sm"
               onClick={() => {
                 setMode("signup");
+                setShowPassword(false);
                 setError("");
                 setMessage("");
+                void navigate({ to: "/auth", search: { mode: "signup" }, replace: true });
               }}
             >
               Criar conta
@@ -263,7 +302,7 @@ function AuthPage() {
             </p>
           )}
 
-          <form onSubmit={submit} className="mt-7 space-y-4">
+          <form key={mode} onSubmit={submit} noValidate className="mt-7 space-y-4">
             {mode === "signup" && (
               <>
                 <div className="space-y-2">
@@ -320,8 +359,9 @@ function AuthPage() {
               </div>
               {mode === "signup" && (
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Aceitamos e-mails institucionais: <strong>{formatAcceptedDomains()}</strong>.
-                  Outras instituições podem ser incluídas pelo administrador.
+                  Aceitamos e-mails institucionais:{" "}
+                  <strong>{formatAcceptedDomains(acceptedDomains)}</strong>. Outras instituições
+                  podem ser incluídas pelo administrador.
                 </p>
               )}
             </div>
@@ -394,8 +434,15 @@ function AuthPage() {
             <span className="text-base font-extrabold">G</span> Google
           </Button>
           <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-            Ao continuar, você concorda com o uso seguro dos seus dados para manter sua conta e seus
-            estudos.
+            Ao continuar, você concorda com os{" "}
+            <Link to="/termos" className="font-semibold underline">
+              Termos de Uso
+            </Link>{" "}
+            e a{" "}
+            <Link to="/privacidade" className="font-semibold underline">
+              Política de Privacidade
+            </Link>
+            .
           </p>
         </div>
       </section>

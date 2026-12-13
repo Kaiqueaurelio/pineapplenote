@@ -50,13 +50,13 @@ const previews = [
       "A célula é a unidade estrutural e funcional dos seres vivos. Suas organelas trabalham em conjunto para manter o metabolismo e a reprodução celular.",
     tag: "Resumo pronto",
     icon: FileText,
-    cards: ["Resumo organizado", "12 flashcards", "Quiz com 8 questões"],
+    cards: ["Resumo organizado", "Flashcards de revisão", "Quiz do material"],
   },
   {
     eyebrow: "REVISÃO INTELIGENTE",
     title: "O que você já aprendeu",
     summary:
-      "Revise os conceitos principais em pequenas etapas. Suas respostas ajudam a escolher o próximo tópico para estudar.",
+      "Revise os conceitos principais em pequenas etapas, com flashcards e quiz gerados do seu próprio material.",
     tag: "Flashcards",
     icon: BookOpen,
     cards: ["Membrana plasmática", "Organelas celulares", "Síntese de proteínas"],
@@ -68,7 +68,7 @@ const previews = [
       "Por que as mitocôndrias são chamadas de usinas de energia? Elas produzem a maior parte do ATP usado pela célula.",
     tag: "Tutor IA",
     icon: MessageCircle,
-    cards: ["Respostas baseadas nas notas", "Citações do conteúdo", "Explicações passo a passo"],
+    cards: ["Respostas baseadas nas notas", "Explicações passo a passo", "Perguntas de revisão"],
   },
 ];
 
@@ -96,7 +96,7 @@ const workflow = [
 const featureItems = [
   {
     icon: Upload,
-    title: "Grave ou envie",
+    title: "Áudio, vídeo e documento",
     description: "Aulas, reuniões, PDFs, documentos, áudios e vídeos no mesmo lugar.",
   },
   {
@@ -145,7 +145,7 @@ const faqs = [
   {
     question: "Que tipos de conteúdo posso enviar?",
     answer:
-      "Você pode gravar áudio ou enviar arquivos de áudio, vídeo e documentos compatíveis. A importação de páginas por link ainda está em evolução.",
+      "Você pode gravar áudio, enviar arquivos de áudio, vídeo e documentos compatíveis ou colar o link de uma página ou artigo.",
   },
   {
     question: "Posso conversar com o meu material?",
@@ -168,7 +168,10 @@ function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#f4f1e9] text-[#191815] selection:bg-[#d9c6ff] selection:text-[#191815]">
+    <div
+      id="inicio"
+      className="min-h-screen overflow-x-hidden bg-[#f4f1e9] text-[#191815] selection:bg-[#d9c6ff] selection:text-[#191815]"
+    >
       <header className="sticky top-0 z-50 border-b border-[#191815]/[0.06] bg-[#f4f1e9]/95 backdrop-blur-md">
         <nav className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-9 lg:px-14">
           <Link to="/" className="flex items-center gap-2.5" aria-label="Pineapple Note — início">
@@ -193,7 +196,7 @@ function LandingPage() {
               search={{ mode: "signup" }}
               className="inline-flex h-11 items-center gap-2 rounded-full bg-[#171714] px-5 text-sm font-semibold text-white transition hover:bg-[#35342f]"
             >
-              Começar grátis <ArrowRight size={15} />
+              Criar conta <ArrowRight size={15} />
             </Link>
           </div>
         </nav>
@@ -236,20 +239,21 @@ function LandingPage() {
                 search={{ mode: "signup" }}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#171714] px-6 text-sm font-semibold text-white transition hover:bg-[#35342f]"
               >
-                Começar grátis <ArrowRight size={16} />
+                Criar conta <ArrowRight size={16} />
               </Link>
               <Link
                 to="/auth"
                 search={{ mode: "login" }}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#191815]/15 px-6 text-sm font-semibold transition hover:bg-white/60"
               >
-                <Play size={14} fill="currentColor" /> Entrar na minha conta
+                Entrar na minha conta
               </Link>
             </div>
 
             <div className="mt-5 flex items-center gap-2 text-xs text-[#77746d]">
               <Sparkles size={14} className="text-[#8b6cc2]" />
-              Feito para você prestar atenção na aula.
+              Cadastro com e-mail institucional (ex.: *.edu.br). Sem e-mail institucional, peça
+              liberação do seu domínio à Decode Analytics.
             </div>
           </div>
 
@@ -511,6 +515,14 @@ function LandingPage() {
           </Link>
           <span className="text-xs text-[#77736c]">
             © {new Date().getFullYear()} Pineapple Note · Desenvolvido pela Decode Analytics
+          </span>
+          <span className="flex items-center gap-4 text-xs font-semibold text-[#5c5952]">
+            <Link to="/termos" className="transition hover:text-black">
+              Termos de Uso
+            </Link>
+            <Link to="/privacidade" className="transition hover:text-black">
+              Privacidade
+            </Link>
           </span>
           <a
             href="#inicio"
