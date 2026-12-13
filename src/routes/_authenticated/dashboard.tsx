@@ -110,9 +110,6 @@ function Index() {
     setNewNoteOpen(false);
     setNoteFlow("menu");
   };
-  const [audioLanguage, setAudioLanguage] = useState("inglês");
-  const [recordingType, setRecordingType] = useState("Aula");
-  const [multipleSpeakers, setMultipleSpeakers] = useState(false);
   const [sourceUrl, setSourceUrl] = useState("");
   const MAX_FILE_SIZE = 500 * 1024 * 1024;
   const [recording, setRecording] = useState(false);
@@ -463,7 +460,15 @@ function Index() {
       if (fileRef.current) fileRef.current.value = "";
     }
     setSelectedType(type);
-    fileRef.current?.click();
+    if (fileRef.current) {
+      fileRef.current.accept =
+        type === "Enviar vídeo"
+          ? "video/*"
+          : type === "Gravar áudio"
+            ? "audio/*"
+            : ".pdf,.doc,.docx,.ppt,.pptx,.txt,.md";
+      fileRef.current.click();
+    }
   };
 
   function formatRecordingTime(totalSeconds: number) {
@@ -478,6 +483,23 @@ function Index() {
     if (!file) return;
     if (file.size > MAX_FILE_SIZE) {
       toast.error("O arquivo é maior que 500 MB. Escolha um arquivo menor.");
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+    const documentExtensions = ["pdf", "doc", "docx", "ppt", "pptx", "txt", "md"];
+    const validType =
+      selectedType === "Enviar vídeo"
+        ? file.type.startsWith("video/")
+        : selectedType === "Gravar áudio"
+          ? file.type.startsWith("audio/") || file.type.startsWith("video/")
+          : documentExtensions.includes(extension);
+    if (!validType) {
+      toast.error(
+        selectedType === "Documento"
+          ? "Formato não aceito. Envie PDF, DOC, DOCX, PPT, PPTX, TXT ou MD."
+          : "Esse arquivo não combina com o tipo escolhido.",
+      );
       if (fileRef.current) fileRef.current.value = "";
       return;
     }
@@ -859,7 +881,7 @@ function Index() {
                         ? "audio/*"
                         : selectedType === "Enviar vídeo"
                           ? "video/*"
-                          : ".pdf,.doc,.docx,.ppt,.pptx,.txt"
+                          : ".pdf,.doc,.docx,.ppt,.pptx,.txt,.md"
                     }
                     onChange={(event) => handleFileSelection(event.target.files?.[0] ?? null)}
                   />
@@ -1306,15 +1328,28 @@ function Index() {
                 <div className="w-full">
                   <p className="mb-5 text-center text-xs leading-5 text-[#8e8e93]">
                     Ao gravar, você confirma que tem permissão para gravar de acordo com nossa{" "}
-                    <span className="font-medium text-black">Política de Privacidade</span> e nossos{" "}
-                    <span className="font-medium text-black">Termos de Uso</span>
+                    <button
+                      type="button"
+                      className="font-medium text-black underline"
+                      onClick={() => navigate({ to: "/settings" })}
+                    >
+                      Política de Privacidade
+                    </button>{" "}
+                    e nossos{" "}
+                    <button
+                      type="button"
+                      className="font-medium text-black underline"
+                      onClick={() => navigate({ to: "/settings" })}
+                    >
+                      Termos de Uso
+                    </button>
                   </p>
                   <button
                     type="button"
                     onClick={() => void toggleRecording()}
                     className={`min-h-16 w-full rounded-full px-8 text-lg font-bold shadow-lg ${recording ? "bg-[#ff453a] text-white" : "bg-black text-white"}`}
                   >
-                    {recording ? "Parar gravação" : "Start Recording"}
+                    {recording ? "Parar gravação" : "Iniciar gravação"}
                   </button>
                   {selectedFile && !recording && (
                     <Button
@@ -1331,6 +1366,12 @@ function Index() {
               <div className="overflow-y-auto px-5 pb-8">
                 <button
                   type="button"
+                  onClick={() =>
+                    toast.info(
+                      "No Gravador do celular, abra a gravação, toque em Compartilhar e salve o arquivo. Depois selecione esse arquivo aqui em Arquivo de áudio.",
+                      { duration: 8000 },
+                    )
+                  }
                   className="mb-5 flex h-14 w-full items-center justify-between rounded-2xl bg-black px-5 text-white"
                 >
                   <span className="flex items-center gap-3">
@@ -1343,54 +1384,16 @@ function Index() {
                   type="button"
                   onClick={() => {
                     setSelectedType("Gravar áudio");
-                    fileRef.current?.click();
+                    if (fileRef.current) {
+                      fileRef.current.accept = "audio/*";
+                      fileRef.current.click();
+                    }
                   }}
                   className="mt-3 flex h-16 w-full items-center justify-between rounded-2xl bg-white px-5 text-left"
                 >
                   <span>{selectedFile?.name ?? "Selecione um arquivo"}</span>
                   <ChevronDown size={23} />
                 </button>
-                <label className="mt-7 block text-[17px] font-medium">Idioma do áudio</label>
-                <select
-                  value={audioLanguage}
-                  onChange={(e) => setAudioLanguage(e.target.value)}
-                  className="mt-3 h-16 w-full appearance-none rounded-2xl bg-white px-5 text-[17px] outline-none"
-                >
-                  <option>inglês</option>
-                  <option>português</option>
-                  <option>espanhol</option>
-                  <option>francês</option>
-                </select>
-                <label className="mt-7 block text-[17px] font-medium">Pasta</label>
-                <div className="mt-3 flex h-16 items-center justify-between rounded-2xl bg-white px-5">
-                  <span>📌 Todas as notas</span>
-                  <ChevronDown size={23} />
-                </div>
-                <label className="mt-7 block text-[17px] font-medium">Tipo de gravação</label>
-                <div className="mt-3 grid grid-cols-3 rounded-full bg-[#dedee3] p-0.5">
-                  {["Aula", "Reunião", "Outro"].map((type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setRecordingType(type)}
-                      className={`rounded-full py-2 text-sm ${recordingType === type ? "bg-white font-semibold shadow-sm" : ""}`}
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
-                <div className="mt-6 flex items-center justify-between text-[17px]">
-                  <span>Várias pessoas falando?</span>
-                  <button
-                    type="button"
-                    onClick={() => setMultipleSpeakers((v) => !v)}
-                    className={`h-8 w-14 rounded-full p-1 ${multipleSpeakers ? "bg-black" : "bg-[#b8b8be]"}`}
-                  >
-                    <span
-                      className={`block h-6 w-6 rounded-full bg-white transition-transform ${multipleSpeakers ? "translate-x-6" : ""}`}
-                    />
-                  </button>
-                </div>
                 {selectedFile && (
                   <Button
                     className="mt-8 w-full min-h-14 rounded-full"
@@ -1414,7 +1417,10 @@ function Index() {
                   type="button"
                   onClick={() => {
                     setSelectedType("Documento");
-                    fileRef.current?.click();
+                    if (fileRef.current) {
+                      fileRef.current.accept = ".pdf,.doc,.docx,.ppt,.pptx,.txt,.md";
+                      fileRef.current.click();
+                    }
                   }}
                   className="mt-3 flex h-16 w-full items-center justify-between rounded-2xl bg-white px-5 text-left"
                 >
@@ -1423,13 +1429,8 @@ function Index() {
                 </button>
                 <p className="mt-7 text-[17px] font-medium">Tipos compatíveis</p>
                 <p className="mt-2 text-[17px] leading-6 text-[#8e8e93]">
-                  txt, md, csv, docx, pptx, xlsx, epub, pdf, heic, heif, jpg, jpeg, png, webp
+                  pdf, doc, docx, ppt, pptx, txt, md
                 </p>
-                <p className="mt-7 text-[17px] font-medium">Pasta</p>
-                <div className="mt-3 flex h-16 items-center justify-between rounded-2xl bg-white px-5">
-                  <span>📌 Todas as notas</span>
-                  <ChevronDown size={23} />
-                </div>
                 {selectedFile && (
                   <Button
                     className="mt-8 w-full min-h-14 rounded-full"
@@ -1447,18 +1448,13 @@ function Index() {
                 <Input
                   value={sourceUrl}
                   onChange={(event) => setSourceUrl(event.target.value)}
-                  placeholder="https://coconote.app"
+                  placeholder="https://exemplo.com/artigo-da-aula"
                   inputMode="url"
                   className="mt-5 h-16 rounded-2xl border-0 bg-white px-5 text-[17px]"
                 />
                 <p className="mt-2 px-1 text-[17px] text-[#8e8e93]">
-                  Funciona com sites, áudio, vídeo e muito mais
+                  Funciona com páginas e artigos da web
                 </p>
-                <p className="mt-8 text-[17px] font-medium">Pasta</p>
-                <div className="mt-3 flex h-16 items-center justify-between rounded-2xl bg-white px-5">
-                  <span>📌 Todas as notas</span>
-                  <ChevronDown size={23} />
-                </div>
                 <Button
                   className="mt-8 min-h-14 w-full rounded-full bg-black text-white hover:bg-black/90"
                   onClick={() => void saveUrlMaterial()}
