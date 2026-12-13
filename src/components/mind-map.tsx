@@ -12,7 +12,13 @@ const BRANCH_COLORS = ["#A855F7", "#EC4899", "#F59E0B", "#10B981", "#3B82F6", "#
 export function MindMap({ data }: { data: MindMapData }) {
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const dragRef = useRef<{ startX: number; startY: number; x: number; y: number } | null>(null);
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    x: number;
+    y: number;
+    ratio: number;
+  } | null>(null);
 
   const width = 900;
   const height = 620;
@@ -43,7 +49,7 @@ export function MindMap({ data }: { data: MindMapData }) {
   });
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-[#F3F4F8]">
+    <div className="relative max-w-full overflow-hidden rounded-3xl bg-[#F3F4F8]">
       <div className="absolute right-3 top-3 z-10 flex gap-1.5">
         <button
           type="button"
@@ -73,20 +79,24 @@ export function MindMap({ data }: { data: MindMapData }) {
           <RotateCcw size={16} />
         </button>
       </div>
-      <p className="absolute bottom-3 left-3 z-10 rounded-full bg-white/90 px-3 py-1 text-xs text-[#6B7280]">
+      <p className="absolute bottom-3 left-3 z-10 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-white/90 px-3 py-1 text-xs text-[#6B7280]">
         Arraste para mover · {Math.round(scale * 100)}%
       </p>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-[62dvh] w-full cursor-grab touch-none active:cursor-grabbing"
+        preserveAspectRatio="xMidYMid slice"
+        className="h-[56dvh] min-h-[320px] w-full cursor-grab touch-none active:cursor-grabbing sm:h-[62dvh]"
         role="img"
         aria-label={`Mapa mental de ${data.center}`}
         onPointerDown={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
           dragRef.current = {
             startX: event.clientX,
             startY: event.clientY,
             x: offset.x,
             y: offset.y,
+            // Com slice, 1px da tela vale mais de 1 unidade do viewBox no mobile.
+            ratio: Math.max(width / Math.max(1, rect.width), height / Math.max(1, rect.height)),
           };
           event.currentTarget.setPointerCapture(event.pointerId);
         }}
@@ -94,8 +104,8 @@ export function MindMap({ data }: { data: MindMapData }) {
           const drag = dragRef.current;
           if (!drag) return;
           setOffset({
-            x: drag.x + (event.clientX - drag.startX),
-            y: drag.y + (event.clientY - drag.startY),
+            x: drag.x + (event.clientX - drag.startX) * drag.ratio,
+            y: drag.y + (event.clientY - drag.startY) * drag.ratio,
           });
         }}
         onPointerUp={() => {
