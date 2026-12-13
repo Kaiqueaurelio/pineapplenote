@@ -42,7 +42,10 @@ function SettingsPage() {
   const { user } = Route.useRouteContext();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState(
-    () => localStorage.getItem("pineapple-notifications") !== "off",
+    () =>
+      localStorage.getItem("pineapple-notifications") === "on" &&
+      "Notification" in window &&
+      Notification.permission === "granted",
   );
   const [dialog, setDialog] = useState<string | null>(null);
 
@@ -65,17 +68,25 @@ function SettingsPage() {
       return;
     }
     setNotifications(true);
-    new Notification("Pineapple Note", { body: "Notificações ativadas neste aparelho." });
+    try {
+      new Notification("Pineapple Note", { body: "Notificações ativadas neste aparelho." });
+    } catch {
+      toast.success("Notificações ativadas neste aparelho.");
+    }
   }
 
   async function signOut() {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast.error("Não foi possível sair agora. Tente novamente.");
+      return;
+    }
     navigate({ to: "/auth", replace: true });
   }
 
   return (
     <div className="min-h-[100dvh] bg-[#f2f2f7] text-black">
-      <header className="sticky top-0 z-30 border-b border-[#d8d8dd] bg-[#f2f2f7]/95 backdrop-blur-2xl">
+      <header className="sticky top-0 z-30 border-b border-[#d8d8dd] bg-[#f2f2f7]">
         <div className="mx-auto flex h-[74px] max-w-3xl items-center px-4">
           <div className="h-11 w-11" aria-hidden="true" />
           <h1 className="flex-1 text-center text-[22px] font-bold tracking-[-0.5px]">
@@ -111,8 +122,16 @@ function SettingsPage() {
             label={"Notificações neste aparelho: " + (notifications ? "ativadas" : "desativadas")}
             onClick={() => void toggleNotifications()}
           />
-          <Row icon={Monitor} label="Termos de serviço" onClick={() => setDialog("terms")} />
-          <Row icon={Shield} label="Política de Privacidade" onClick={() => setDialog("privacy")} />
+          <Row
+            icon={Monitor}
+            label="Termos de serviço"
+            onClick={() => navigate({ to: "/termos" })}
+          />
+          <Row
+            icon={Shield}
+            label="Política de Privacidade"
+            onClick={() => navigate({ to: "/privacidade" })}
+          />
           <Row icon={LogOut} label="Sair" danger onClick={() => void signOut()} />
         </section>
 
@@ -124,20 +143,10 @@ function SettingsPage() {
       <AppBottomNav />
 
       {dialog && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-3 backdrop-blur-sm sm:items-center">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-3 sm:items-center">
           <div className="w-full max-w-lg rounded-[28px] bg-[#f2f2f7] p-6 shadow-2xl sm:p-8">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="text-2xl font-bold">
-                {dialog === "help"
-                  ? "Central de Ajuda"
-                  : dialog === "terms"
-                    ? "Termos de serviço"
-                    : dialog === "privacy"
-                      ? "Política de Privacidade"
-                      : dialog === "rating"
-                        ? "Avalie o Pineapple Note"
-                        : "Informações"}
-              </h3>
+              <h3 className="text-2xl font-bold">"Central de Ajuda"</h3>
               <button
                 type="button"
                 onClick={() => setDialog(null)}
@@ -147,16 +156,9 @@ function SettingsPage() {
               </button>
             </div>
             <p className="mt-4 text-[15px] leading-7 text-[#636366]">
-              {dialog === "help" &&
-                "Adicione um áudio, vídeo, documento ou link. O Pineapple Note organiza o conteúdo e prepara resumo, transcrição, flashcards, quiz, podcast, slides e jogos."}
-              {dialog === "terms" &&
-                "Os Termos de Uso completos estão na página /termos do Pineapple Note. Em resumo: grave só com permissão, respeite direitos autorais e não use a plataforma para conteúdo ilegal."}
-              {dialog === "privacy" &&
-                "A Política de Privacidade completa está na página /privacidade do Pineapple Note. Em resumo: seus materiais ficam na sua conta, são processados para gerar os recursos de estudo e você pode excluir materiais e encerrar a conta."}
-              {dialog !== "help" &&
-                dialog !== "terms" &&
-                dialog !== "privacy" &&
-                "Esta seção está preparada para receber o conteúdo oficial."}
+              {
+                "Para gravar: no painel, toque em Gravar áudio, permita o microfone e pare ao terminar. Ao salvar, a transcrição começa sozinha. Para arquivo ou link: escolha o tipo, envie e aguarde o status ficar pronto. Se um material falhar, abra ele e toque em Tentar novamente. Grave só com permissão de quem está falando."
+              }
             </p>
             <button
               type="button"
