@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { friendlyAuthError, normalizeEmail } from "@/lib/auth-errors";
 import {
   DEFAULT_INSTITUTIONAL_DOMAINS,
   formatAcceptedDomains,
@@ -16,7 +17,7 @@ import {
 const ADMIN_EMAIL = "decoanalytics@outlook.com.br";
 
 const credentialsSchema = z.object({
-  email: z.string().trim().email("Informe um e-mail válido.").max(255),
+  email: z.string().trim().toLowerCase().email("Informe um e-mail válido.").max(255),
   password: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres.").max(72),
 });
 
@@ -27,7 +28,7 @@ const signupSchema = credentialsSchema.extend({
 });
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: z.object({ mode: z.enum(["login", "signup"]).optional() }).catch({}),
+  validateSearch: z.object({ mode: z.enum(["login", "signup", "reset"]).optional() }).catch({}),
   head: () => ({
     meta: [
       { title: "Entrar ou criar conta — Pineapple Note" },
@@ -44,7 +45,9 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const searchParams = Route.useSearch();
-  const [mode, setMode] = useState<"login" | "signup">(searchParams.mode ?? "login");
+  const [mode, setMode] = useState<"login" | "signup" | "recover">(
+    searchParams.mode === "signup" ? "signup" : "login",
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState(false);
@@ -53,6 +56,12 @@ function AuthPage() {
   const [acceptedDomains, setAcceptedDomains] = useState<string[]>([
     ...DEFAULT_INSTITUTIONAL_DOMAINS,
   ]);
+
+  useEffect(() => {
+    if (searchParams.mode === "reset") {
+      navigate({ to: "/reset-password", replace: true });
+    }
+  }, [navigate, searchParams.mode]);
 
   useEffect(() => {
     void supabase
@@ -65,7 +74,7 @@ function AuthPage() {
   }, []);
 
   useEffect(() => {
-    if (searchParams.mode) setMode(searchParams.mode);
+    if (searchParams.mode === "login" || searchParams.mode === "signup") setMode(searchParams.mode);
   }, [searchParams.mode]);
 
   useEffect(() => {
@@ -89,7 +98,7 @@ function AuthPage() {
   }, [navigate]);
 
   async function resendConfirmation(email: string) {
-    const parsed = z.string().trim().email().safeParse(email);
+    const parsed = z.string().trim().toLowerCase().email().safeParse(email);
     if (!parsed.success) {
       setError("Informe um e-mail válido para reenviar a confirmação.");
       return;
@@ -111,6 +120,10 @@ function AuthPage() {
     event.preventDefault();
     setError("");
     setMessage("");
+    if (mode === "recover") {
+      await sendRecovery();
+      return;
+    }
     const form = new FormData(event.currentTarget);
     const raw = {
       email: String(form.get("email") ?? ""),
@@ -151,7 +164,8 @@ function AuthPage() {
         },
       });
       setPending(false);
-      if (signupError) return setError(signupError.message);
+      if (signupError)
+        return setError(friendlyAuthError(signupError, "Não foi possível criar a conta agora."));
       if (!data.user?.email_confirmed_at) {
         setMessage(
           "Conta criada. Enviamos um link de confirmação para seu e-mail. Confirme o endereço antes de entrar.",
@@ -166,9 +180,7 @@ function AuthPage() {
     const { data, error: loginError } = await supabase.auth.signInWithPassword(loginData);
     setPending(false);
     if (loginError) {
-      return setError(
-        "E-mail ou senha incorretos. Se a conta foi criada agora, confirme o e-mail antes de entrar.",
-      );
+      return setError(friendlyAuthError(loginError, "Não foi possível entrar agora."));
     }
     if (!data.user.email_confirmed_at) {
       await supabase.auth.signOut();
@@ -197,7 +209,7 @@ function AuthPage() {
   }
 
   async function sendRecovery() {
-    const parsed = z.string().trim().email().safeParse(email);
+    const parsed = z.string().trim().toLowerCase().email().safeParse(email);
     if (!parsed.success) return setError("Informe seu e-mail para receber o link de recuperação.");
     setPending(true);
     setError("");
@@ -205,7 +217,8 @@ function AuthPage() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setPending(false);
-    if (recoveryError) return setError("Não foi possível enviar o link agora. Tente novamente.");
+    if (recoveryError)
+      return setError(friendlyAuthError(recoveryError, "Não foi possível enviar o link agora."));
     setMessage(
       "Se este e-mail estiver cadastrado, você receberá um link para criar uma nova senha.",
     );
@@ -305,12 +318,18 @@ function AuthPage() {
           </div>
 
           <h2 className="text-3xl font-extrabold">
-            {mode === "login" ? "Que bom ter você de volta" : "Comece a estudar melhor"}
+            {mode === "login"
+              ? "Que bom ter você de volta"
+              : mode === "recover"
+                ? "Recuperar senha"
+                : "Comece a estudar melhor"}
           </h2>
           <p className="mt-2 text-muted-foreground">
             {mode === "login"
               ? "Entre para continuar de onde parou."
-              : "Crie sua conta e confirme seu e-mail para começar."}
+              : mode === "recover"
+                ? "Informe seu e-mail e enviamos um link para criar uma nova senha."
+                : "Crie sua conta e confirme seu e-mail para começar."}
           </p>
 
           {message && (
@@ -374,13 +393,18 @@ function AuthPage() {
                   id="email"
                   name="email"
                   type="email"
+                  inputMode="email"
                   autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   maxLength={255}
                   required
                   className="h-11 pl-10"
                   placeholder="voce@instituicao.edu.br"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
+                  onBlur={(event) => setEmail(normalizeEmail(event.target.value))}
                 />
               </div>
               {mode === "signup" && (
@@ -391,46 +415,73 @@ function AuthPage() {
                 </p>
               )}
             </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Senha</Label>
-                {mode === "login" && (
-                  <button
+            {mode !== "recover" && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">Senha</Label>
+                  {mode === "login" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("recover");
+                        setError("");
+                        setMessage("");
+                      }}
+                      className="min-h-10 text-xs font-semibold text-green-strong hover:underline"
+                    >
+                      Esqueci minha senha
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete={mode === "login" ? "current-password" : "new-password"}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    minLength={8}
+                    maxLength={72}
+                    required
+                    className="h-11 pr-11"
+                  />
+                  <Button
                     type="button"
-                    onClick={sendRecovery}
-                    className="text-xs font-semibold text-green-strong hover:underline"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-0 top-0"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   >
-                    Esqueci minha senha
-                  </button>
-                )}
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </Button>
+                </div>
               </div>
-              <div className="relative">
-                <Input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete={mode === "login" ? "current-password" : "new-password"}
-                  minLength={8}
-                  maxLength={72}
-                  required
-                  className="h-11 pr-11"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-0 top-0"
-                  onClick={() => setShowPassword((value) => !value)}
-                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </Button>
-              </div>
-            </div>
+            )}
             <Button type="submit" className="w-full" disabled={pending}>
               {pending && <Loader2 className="animate-spin" size={17} />}
-              {mode === "login" ? "Entrar" : "Criar conta"}
+              {mode === "login"
+                ? "Entrar"
+                : mode === "recover"
+                  ? "Enviar link de recuperação"
+                  : "Criar conta"}
             </Button>
+            {mode === "recover" && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full text-sm"
+                onClick={() => {
+                  setMode("login");
+                  setError("");
+                  setMessage("");
+                }}
+              >
+                Voltar para entrar
+              </Button>
+            )}
           </form>
 
           {mode === "login" && (
