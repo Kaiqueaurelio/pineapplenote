@@ -100,7 +100,7 @@ function GamesPage() {
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-background/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-20 border-b border-border/70 bg-background">
         <div className="mx-auto flex h-16 max-w-4xl items-center gap-3 px-4 sm:h-[72px] sm:px-6">
           <button
             type="button"
