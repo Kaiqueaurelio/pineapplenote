@@ -289,7 +289,7 @@ export function VideoOverview({
             type="button"
             onClick={() => setStyle(item)}
             aria-pressed={style.id === item.id}
-            className={`rounded-2xl border p-2 text-center transition ${
+            className={`min-h-[4.5rem] min-w-0 rounded-2xl border px-1 py-2 text-center transition ${
               style.id === item.id
                 ? "border-[#A855F7] ring-2 ring-[#A855F7]/25"
                 : "border-[#E5E7EB] hover:border-[#DDD6FE]"
@@ -299,7 +299,10 @@ export function VideoOverview({
             <span className="block text-2xl" aria-hidden="true">
               {item.emoji}
             </span>
-            <span className="mt-1 block text-[11px] font-semibold" style={{ color: item.text }}>
+            <span
+              className="mt-1 block break-words text-[11px] font-semibold leading-tight"
+              style={{ color: item.text }}
+            >
               {item.name}
             </span>
           </button>
@@ -311,9 +314,9 @@ export function VideoOverview({
 
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
-      <div className="max-h-[96dvh] w-full max-w-[820px] overflow-y-auto rounded-t-[24px] bg-white p-5 shadow-2xl sm:rounded-[24px] sm:p-6">
+      <div className="max-h-[96dvh] w-full max-w-[820px] overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[24px] sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold tracking-tight">Video Overview</h2>
+          <h2 className="min-w-0 text-xl font-semibold tracking-tight">Video Overview</h2>
           <button
             type="button"
             onClick={() => {
@@ -321,7 +324,7 @@ export function VideoOverview({
               onClose();
             }}
             aria-label="Fechar"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
           >
             <X size={19} />
           </button>
@@ -338,20 +341,20 @@ export function VideoOverview({
         >
           <div
             key={index}
-            className="flex min-h-[320px] flex-col justify-center p-6 sm:min-h-[380px] sm:p-10"
+            className="flex min-h-[280px] flex-col justify-center p-5 sm:min-h-[380px] sm:p-10"
             style={{ animation: "pineapple-scene-in .45s ease both" }}
           >
-            <p className="text-sm font-bold" style={{ color: style.accent }}>
+            <p className="break-words text-sm font-bold" style={{ color: style.accent }}>
               🍍 {title} · Cena {index + 1} de {scenes.length}
             </p>
             <h3
-              className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl"
+              className="mt-3 break-words text-2xl font-extrabold leading-tight sm:text-4xl"
               style={{ color: style.text }}
             >
               {scene.title}
             </h3>
             <p
-              className="mt-4 max-w-2xl text-base leading-7 sm:text-lg"
+              className="mt-4 max-w-2xl break-words text-base leading-7 sm:text-lg"
               style={{ color: style.text }}
             >
               {scene.text}
@@ -404,7 +407,7 @@ export function VideoOverview({
             type="button"
             onClick={() => void exportWebm()}
             disabled={exporting}
-            className="ml-1 inline-flex h-12 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#374151] transition hover:border-[#DDD6FE] disabled:opacity-50"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#374151] transition hover:border-[#DDD6FE] disabled:opacity-50 min-[420px]:ml-1 min-[420px]:w-auto"
           >
             <Download size={16} className="text-[#7C3AED]" />
             {exporting ? "Exportando…" : "Exportar WebM"}
