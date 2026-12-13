@@ -49,6 +49,7 @@ function SlidesPage() {
   const [instructions, setInstructions] = useState("");
   const [generating, setGenerating] = useState(false);
   const [slides, setSlides] = useState<Slide[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     void (async () => {
@@ -68,6 +69,7 @@ function SlidesPage() {
       ]);
       setMaterial(materialData);
       setOutput(outputData);
+      setLoaded(true);
     })();
   }, [materialId, user.id]);
 
@@ -88,15 +90,11 @@ function SlidesPage() {
 
   function downloadOutline() {
     if (!material) return;
-    const source = slides.length
-      ? slides
-      : [
-          {
-            title: material.title,
-            body: output?.summary ?? "",
-            takeaway: "Revisar os conceitos principais.",
-          },
-        ];
+    if (!slides.length) {
+      toast.error("Gere a apresentação antes de exportar.");
+      return;
+    }
+    const source = slides;
     const escapeHtml = (value: string) =>
       value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(material.title)}</title><style>body{font-family:Arial,sans-serif;margin:0;padding:32px;background:#f7f7f7}.slide{min-height:480px;padding:48px;margin-bottom:24px;border-radius:28px;background:white;border:1px solid #ddd;page-break-after:always}h1{font-size:42px}h2{font-size:30px}p{font-size:20px;line-height:1.6}.takeaway{padding:16px;border-radius:16px;background:#eef8f0;font-weight:bold}</style></head><body>${source.map((slide, index) => `<section class="slide"><p>Slide ${index + 1} · Pineapple Note</p><h2>${escapeHtml(slide.title)}</h2><p>${escapeHtml(slide.body)}</p><p class="takeaway">${escapeHtml(slide.takeaway)}</p></section>`).join("")}</body></html>`;
@@ -111,8 +109,21 @@ function SlidesPage() {
 
   if (!material)
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center text-sm text-muted-foreground">
-        Carregando slides...
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-4 text-center text-sm text-muted-foreground">
+        {loaded ? (
+          <>
+            <p>Material não encontrado.</p>
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/library" })}
+              className="min-h-11 rounded-full bg-brand-violet px-5 font-bold text-brand-violet-foreground"
+            >
+              Voltar para a biblioteca
+            </button>
+          </>
+        ) : (
+          "Carregando slides..."
+        )}
       </div>
     );
 
@@ -131,8 +142,8 @@ function SlidesPage() {
           <button
             type="button"
             onClick={downloadOutline}
-            disabled={generating}
-            className="flex h-11 items-center gap-2 rounded-full bg-brand-violet px-5 font-black text-brand-violet-foreground"
+            disabled={generating || !slides.length}
+            className="flex h-11 items-center gap-2 rounded-full bg-brand-violet disabled:opacity-50 px-5 font-black text-brand-violet-foreground"
           >
             <Download size={17} /> Exportar
           </button>
@@ -208,7 +219,7 @@ function SlidesPage() {
               <h3 className="font-black">{material.title}</h3>
             </div>
           </div>
-          <div className="mt-6 space-y-4 rounded-3xl bg-secondary p-5 sm:p-8">
+          <div className={`mt-6 space-y-4 rounded-3xl p-5 sm:p-8 ${style.classes}`}>
             {(slides.length
               ? slides
               : [
