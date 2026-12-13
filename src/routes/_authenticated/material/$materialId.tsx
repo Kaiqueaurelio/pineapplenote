@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowLeft,
+  ArrowUp,
   BookOpen,
   CheckCircle2,
   ChevronLeft,
@@ -12,22 +12,27 @@ import {
   GraduationCap,
   HelpCircle,
   Languages,
+  Layers,
   Loader2,
   MessageCircle,
   Mic2,
   Network,
+  Pause,
+  Play,
   PenLine,
   Presentation,
+  RotateCcw,
+  RotateCw,
   Share2,
-  Send,
   ThumbsDown,
   ThumbsUp,
   Trash2,
-  Flag,
 } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useMemo, useState, useRef } from "react";
 
+import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
+import { noteEmoji, sourceEmoji, sourceLabel } from "@/lib/note-emoji";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json, Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
@@ -83,6 +88,127 @@ function asQuiz(value: Json): Quiz[] {
           };
         })
     : [];
+}
+
+function formatClock(totalSeconds: number) {
+  if (!Number.isFinite(totalSeconds) || totalSeconds < 0) return "0:00";
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = Math.floor(totalSeconds % 60)
+    .toString()
+    .padStart(2, "0");
+  return `${minutes}:${seconds}`;
+}
+
+function AudioPlayer({ src }: { src: string }) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [rate, setRate] = useState(1);
+  const [rateOpen, setRateOpen] = useState(false);
+
+  const seekBy = (delta: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.currentTime = Math.min(
+      Math.max(0, audio.currentTime + delta),
+      Number.isFinite(audio.duration) ? audio.duration : audio.currentTime + delta,
+    );
+  };
+
+  return (
+    <div className="rounded-3xl border border-[#E5E7EB] bg-white p-5">
+      <audio
+        ref={audioRef}
+        src={src}
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
+        onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+      />
+      <div className="flex items-center gap-3 text-[13px] tabular-nums text-[#6B7280]">
+        <span>{formatClock(current)}</span>
+        <input
+          type="range"
+          aria-label="Posição do áudio"
+          min={0}
+          max={duration || 0}
+          step={0.1}
+          value={Math.min(current, duration || 0)}
+          onChange={(event) => {
+            const audio = audioRef.current;
+            if (audio) audio.currentTime = Number(event.target.value);
+          }}
+          className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-[#ECEEF2] accent-[#7C3AED]"
+        />
+        <span>{formatClock(duration)}</span>
+      </div>
+      <div className="relative mt-4 flex items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={() => seekBy(-10)}
+          aria-label="Voltar 10 segundos"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F3F4F8] text-[#374151] transition hover:bg-[#ECEEF2]"
+        >
+          <RotateCcw size={20} />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            const audio = audioRef.current;
+            if (!audio) return;
+            if (audio.paused) void audio.play();
+            else audio.pause();
+          }}
+          aria-label={playing ? "Pausar" : "Reproduzir"}
+          className="flex h-16 w-16 items-center justify-center rounded-full bg-[#ECEEF2] text-[#111827] transition hover:bg-[#E5E7EB] active:scale-95"
+        >
+          {playing ? <Pause size={28} /> : <Play size={28} className="ml-1" />}
+        </button>
+        <button
+          type="button"
+          onClick={() => seekBy(10)}
+          aria-label="Avançar 10 segundos"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F3F4F8] text-[#374151] transition hover:bg-[#ECEEF2]"
+        >
+          <RotateCw size={20} />
+        </button>
+        <button
+          type="button"
+          onClick={() => setRateOpen((open) => !open)}
+          aria-label="Velocidade de reprodução"
+          aria-expanded={rateOpen}
+          className="absolute right-0 flex h-10 min-w-12 items-center justify-center rounded-full bg-[#F3F4F8] px-3 text-sm font-semibold text-[#374151] transition hover:bg-[#ECEEF2]"
+        >
+          {rate}x
+        </button>
+        {rateOpen && (
+          <div className="absolute bottom-14 right-0 z-10 flex gap-1 rounded-full border border-[#E5E7EB] bg-white p-1 shadow-lg">
+            {[0.5, 0.75, 1, 1.25, 1.5, 2].map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => {
+                  setRate(value);
+                  setRateOpen(false);
+                  if (audioRef.current) audioRef.current.playbackRate = value;
+                }}
+                className={`h-9 rounded-full px-3 text-sm font-medium transition ${
+                  rate === value
+                    ? "bg-[#EDE9FE] text-[#7C3AED]"
+                    : "text-[#374151] hover:bg-[#F3F4F8]"
+                }`}
+              >
+                {value}x
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export const Route = createFileRoute("/_authenticated/material/$materialId")({
@@ -448,153 +574,181 @@ function MaterialPage() {
     );
   if (!material) return null;
 
+  const studyActions = [
+    {
+      label: quiz.length ? "Fazer quiz" : "Criar quiz",
+      icon: HelpCircle,
+      pastel: "pastel-pink",
+      action: () =>
+        quiz.length
+          ? document.getElementById("quiz")?.scrollIntoView({ behavior: "smooth" })
+          : navigate({ to: "/exam", search: { materialId } }),
+    },
+    ...(flashcards.length
+      ? [
+          {
+            label: "Flashcards",
+            icon: Layers,
+            pastel: "pastel-yellow",
+            action: () =>
+              document.getElementById("flashcards")?.scrollIntoView({ behavior: "smooth" }),
+          },
+        ]
+      : []),
+    {
+      label: "Chat com a nota",
+      icon: MessageCircle,
+      pastel: "pastel-blue",
+      action: () => navigate({ to: "/chat/$materialId", params: { materialId } }),
+    },
+    {
+      label: "Podcast",
+      icon: Mic2,
+      pastel: "pastel-peach",
+      action: () => navigate({ to: "/podcast/$materialId", params: { materialId } }),
+    },
+    {
+      label: "Jogos de estudo",
+      icon: Gamepad2,
+      pastel: "pastel-mint",
+      action: () => navigate({ to: "/games/$materialId", params: { materialId } }),
+    },
+    {
+      label: "Slides",
+      icon: Presentation,
+      pastel: "pastel-lavender",
+      action: () => navigate({ to: "/slides/$materialId", params: { materialId } }),
+    },
+  ];
+
   return (
-    <div className="min-h-[100dvh] bg-[#f2f2f7] text-black">
-      <header className="sticky top-0 z-20 border-b border-[#d8d8dd] bg-[#f2f2f7]">
-        <div className="mx-auto flex h-[74px] max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate({ to: "/library" })}
-            aria-label="Voltar"
-          >
-            <ArrowLeft size={20} />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate font-extrabold">{material.title}</h1>
-            <p className="text-xs text-muted-foreground">
+    <AppShell
+      active="inicio"
+      topAction={
+        <button
+          type="button"
+          onClick={() => void shareMaterial()}
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
+        >
+          <Share2 size={16} /> Compartilhar ou exportar
+        </button>
+      }
+    >
+      <nav aria-label="Trilha" className="flex items-center gap-1.5 text-sm text-[#6B7280]">
+        <button
+          type="button"
+          onClick={() => navigate({ to: "/dashboard" })}
+          className="font-medium hover:text-[#7C3AED] hover:underline"
+        >
+          Notas
+        </button>
+        <ChevronRight size={15} className="text-[#9CA3AF]" />
+        <span className="font-medium text-[#111827]">Detalhes da nota</span>
+      </nav>
+
+      <div className="mt-4 rounded-[20px] bg-[#ECEEF2] p-4 sm:p-6">
+        <header>
+          <div className="flex items-start gap-3">
+            <span className="text-4xl leading-none" aria-hidden="true">
+              {noteEmoji(material.title, material.source_type)}
+            </span>
+            <h1 className="min-w-0 flex-1 text-2xl font-bold leading-tight tracking-tight">
+              {material.title}
+            </h1>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-[#6B7280]">
+            <span className="rounded-full bg-white px-3 py-1 font-medium text-[#374151]">
+              {sourceLabel(material.source_type)}
+            </span>
+            <span>{new Date(material.created_at).toLocaleDateString("pt-BR")}</span>
+            <span aria-hidden="true">·</span>
+            <span>
               {material.status === "ready"
                 ? "Material organizado"
                 : material.status === "processing"
                   ? "Organizando conteúdo..."
-                  : "Pronto para organizar"}
-            </p>
+                  : material.status === "failed"
+                    ? "Falhou ao organizar"
+                    : "Pronto para organizar"}
+            </span>
+            {progress > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{progress}% concluído</span>
+              </>
+            )}
           </div>
-          <div className="hidden items-center gap-2 sm:flex">
-            <span className="text-xs text-muted-foreground">{progress}%</span>
-            <div className="h-2 w-28 overflow-hidden rounded-full bg-secondary">
-              <div
-                className="h-full bg-primary transition-[width]"
-                style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 px-4 pb-28 pt-4 sm:px-6 sm:py-8">
-        {output && (
-          <nav
-            className="sticky top-[4.6rem] z-10 -mx-1 flex gap-1 overflow-x-auto rounded-2xl border border-[#d8d8dd] bg-white p-1 shadow-sm sm:top-[4.75rem]"
-            aria-label="Seções do material"
+        <section aria-label="Fontes" className="mt-6">
+          <h2 className="text-[15px] font-semibold text-[#7C3AED]">Fontes (1)</h2>
+          <button
+            type="button"
+            onClick={() => {
+              if (output?.transcript) {
+                document
+                  .getElementById("transcricao")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              } else if (sourceUrl) {
+                window.open(sourceUrl, "_blank", "noopener,noreferrer");
+              } else {
+                toast.info("A fonte aparece aqui quando o material terminar de organizar.");
+              }
+            }}
+            className="mt-2 flex w-full items-center gap-4 rounded-3xl border border-[#E5E7EB] bg-white px-5 py-4 text-left transition hover:border-[#DDD6FE]"
           >
-            {(
-              [
-                ["resumo", "Resumo"],
-                ...(output.transcript ? [["transcricao", "Transcrição"]] : []),
-                ...(flashcards.length ? [["flashcards", "Flashcards"]] : []),
-                ...(quiz.length ? [["quiz", "Quiz"]] : []),
-              ] as [string, string][]
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  setActiveSection(id);
-                  document
-                    .getElementById(id)
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                className={`min-w-max rounded-lg px-3 py-2 text-xs font-bold transition ${activeSection === id ? "bg-black text-white" : "text-[#636366] hover:bg-[#f2f2f7]"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
+            <span
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
+              aria-hidden="true"
+            >
+              {sourceEmoji(material.source_type)}
+            </span>
+            <span className="min-w-0 flex-1">
+              <strong className="block truncate text-[15px] font-semibold">{material.title}</strong>
+              <span className="mt-0.5 block text-[13px] text-[#6B7280]">
+                {sourceLabel(material.source_type)}
+                {output?.transcript ? " · Toque para ver a transcrição" : ""}
+              </span>
+            </span>
+            <ChevronRight className="shrink-0 text-[#9CA3AF]" size={20} />
+          </button>
+        </section>
+
+        {sourceUrl && material.source_type === "audio" && (
+          <div className="mt-4">
+            <AudioPlayer src={sourceUrl} />
+          </div>
         )}
-        {output && (
-          <section aria-label="Ferramentas de estudo" className="-mx-1 overflow-hidden">
-            <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 sm:grid-cols-4">
-              {[
-                { label: "Podcast", icon: Mic2, to: "/podcast/$materialId" as const },
-                { label: "Criar slides", icon: Presentation, to: "/slides/$materialId" as const },
-                { label: "Prova prática", icon: GraduationCap, to: "/exam" as const },
-                { label: "Jogos de estudo", icon: Gamepad2, to: "/games/$materialId" as const },
-                { label: "Compartilhar", icon: Share2, to: null },
-              ].map(({ label, icon: Icon, to }) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => {
-                    if (to) {
-                      if (to === "/exam") {
-                        navigate({ to: "/exam", search: { materialId } });
-                      } else {
-                        navigate({ to, params: { materialId } });
-                      }
-                    } else {
-                      if (navigator.share) {
-                        void navigator.share({
-                          title: material.title,
-                          text: "Confira este material no Pineapple Note.",
-                        });
-                      } else {
-                        void navigator.clipboard?.writeText(window.location.href);
-                        toast.success("Link copiado.");
-                      }
-                    }
-                  }}
-                  className="group flex min-h-[76px] items-center gap-3 rounded-[24px] border-0 bg-white px-4 text-left shadow-sm transition hover:-translate-y-0.5"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f2f2f7] text-black transition group-hover:scale-105">
-                    <Icon size={20} />
-                  </span>
-                  <span className="text-sm font-extrabold">{label}</span>
-                </button>
-              ))}
-            </div>
+        {sourceUrl && material.source_type === "video" && (
+          <section className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white p-4">
+            <video className="max-h-[60dvh] w-full rounded-2xl bg-black" controls src={sourceUrl} />
           </section>
+        )}
+        {sourceUrl && material.source_type !== "audio" && material.source_type !== "video" && (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => window.open(sourceUrl, "_blank", "noopener,noreferrer")}
+              className="inline-flex h-10 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+            >
+              Abrir arquivo original
+            </button>
+          </div>
         )}
 
-        {sourceUrl && (
-          <section className="rounded-[28px] border-0 bg-white p-5 shadow-sm sm:p-6">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div>
-                <p className="font-bold">Conteúdo original</p>
-                <p className="text-xs text-muted-foreground">Acesso privado e temporário</p>
-              </div>
-              <Button
-                variant="outline"
-                onClick={() => window.open(sourceUrl, "_blank", "noopener,noreferrer")}
-              >
-                Abrir arquivo
-              </Button>
-            </div>
-            {material.source_type === "audio" && (
-              <audio className="w-full" controls src={sourceUrl} />
-            )}
-            {material.source_type === "video" && (
-              <video
-                className="max-h-[60dvh] w-full rounded-xl bg-black"
-                controls
-                src={sourceUrl}
-              />
-            )}
-          </section>
-        )}
         {!output && material.status === "failed" && (
-          <section className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6 sm:p-8">
+          <section className="mt-4 rounded-3xl border border-[#FECACA] bg-white p-6">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+              <span className="pastel-circle pastel-pink h-12 w-12">
                 <HelpCircle size={22} />
-              </div>
+              </span>
               <div className="min-w-0">
-                <h2 className="text-xl font-extrabold">Não conseguimos organizar este material</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                <h2 className="text-lg font-semibold">Não conseguimos organizar este material</h2>
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#6B7280]">
                   O arquivo continua salvo. Você pode tentar o processamento novamente sem precisar
                   enviá-lo de novo.
                 </p>
-                <Button className="mt-5" onClick={() => void retryProcessing()} disabled={retrying}>
+                <Button className="mt-4" onClick={() => void retryProcessing()} disabled={retrying}>
                   {retrying && <Loader2 className="animate-spin" size={17} />}
                   {retrying ? "Tentando novamente..." : "Tentar novamente"}
                 </Button>
@@ -604,19 +758,19 @@ function MaterialPage() {
         )}
 
         {!output && material.status !== "failed" && (
-          <section className="rounded-2xl border border-violet-border bg-violet-soft p-6 sm:p-8">
+          <section className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white p-6">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-violet text-brand-violet-foreground">
+              <span className="pastel-circle pastel-lavender h-12 w-12">
                 <BookOpen size={22} />
-              </div>
+              </span>
               <div className="min-w-0">
-                <h2 className="text-xl font-extrabold">Transforme este conteúdo em estudo</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                <h2 className="text-lg font-semibold">Transforme este conteúdo em estudo</h2>
+                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#6B7280]">
                   A organização inteligente transforma o arquivo em resumo, tópicos, flashcards e
                   quiz. Para áudio e vídeo, primeiro fazemos a transcrição.
                 </p>
                 <Button
-                  className="mt-5"
+                  className="mt-4"
                   onClick={() => void processMaterial()}
                   disabled={processing || material.status === "processing"}
                 >
@@ -639,34 +793,112 @@ function MaterialPage() {
         {material.status === "processing" && !output && (
           <section
             aria-live="polite"
-            className="rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6"
+            className="mt-4 flex items-center gap-3 rounded-3xl border border-[#DDD6FE] bg-white p-5"
           >
-            <div className="flex items-center gap-3">
-              <Loader2 className="shrink-0 animate-spin text-primary" size={20} />
-              <div>
-                <p className="font-bold">Organizando seu material...</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Você pode permanecer nesta página. Se sair, o processamento continua e retomamos
-                  quando voltar.
-                </p>
-              </div>
+            <Loader2 className="shrink-0 animate-spin text-[#7C3AED]" size={20} />
+            <div>
+              <p className="font-semibold">Organizando seu material...</p>
+              <p className="mt-0.5 text-[13px] text-[#6B7280]">
+                Você pode permanecer nesta página. Se sair, o processamento continua e retomamos
+                quando voltar.
+              </p>
             </div>
           </section>
         )}
 
         {output && (
           <>
-            {output?.transcript && (
+            <section aria-label="Ações de estudo" className="mt-6">
+              <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
+                {studyActions.map(({ label, icon: Icon, pastel, action }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={action}
+                    className="flex min-h-[72px] items-center gap-3.5 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#DDD6FE] active:scale-[0.99]"
+                  >
+                    <span className={`pastel-circle ${pastel} h-11 w-11`}>
+                      <Icon size={20} />
+                    </span>
+                    <span className="flex-1 text-[15px] font-semibold text-[#7C3AED]">{label}</span>
+                    <ChevronRight className="shrink-0 text-[#9CA3AF]" size={19} />
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <nav
+              className="sticky top-[4.5rem] z-10 mt-6 flex gap-1 overflow-x-auto rounded-full border border-[#E5E7EB] bg-white p-1"
+              aria-label="Seções do material"
+            >
+              {(
+                [
+                  ["resumo", "Resumo"],
+                  ...(output.transcript ? [["transcricao", "Transcrição"]] : []),
+                  ...(flashcards.length ? [["flashcards", "Flashcards"]] : []),
+                  ...(quiz.length ? [["quiz", "Quiz"]] : []),
+                ] as [string, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setActiveSection(id);
+                    document
+                      .getElementById(id)
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className={`min-w-max flex-1 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    activeSection === id
+                      ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
+                      : "text-[#6B7280] hover:bg-[#F3F4F8]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+
+            <section
+              id="resumo"
+              className="mt-4 scroll-mt-36 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold text-[#7C3AED]">Resumo</h2>
+                <button
+                  type="button"
+                  onClick={() => navigate({ to: "/editor/$materialId", params: { materialId } })}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#ECEEF2] px-4 text-sm font-medium text-[#374151] transition hover:bg-[#E5E7EB]"
+                >
+                  <PenLine size={15} /> Editar
+                </button>
+              </div>
+              <p className="mt-4 whitespace-pre-line text-[15px] leading-7 text-[#374151]">
+                {output.summary}
+              </p>
+              {topics.length > 0 && (
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {topics.map((topic, index) => (
+                    <article key={index} className="rounded-2xl bg-[#F3F4F8] p-4">
+                      <h3 className="font-semibold text-[#7C3AED]">{topic.title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-[#6B7280]">
+                        {topic.explanation}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {output.transcript && (
               <section
                 id="transcricao"
-                className="scroll-mt-24 rounded-[28px] border-0 bg-white p-5 shadow-sm sm:p-7"
+                className="mt-4 scroll-mt-36 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2 font-bold">
-                      <FileText size={18} /> Transcrição
-                    </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
+                    <h2 className="text-lg font-semibold text-[#7C3AED]">Transcrição</h2>
+                    <p className="mt-0.5 text-[13px] text-[#6B7280]">
                       Texto extraído do áudio ou vídeo para você revisar e estudar.
                     </p>
                   </div>
@@ -706,44 +938,20 @@ function MaterialPage() {
                     </Button>
                   </div>
                 </div>
-                <div className="mt-5 max-h-[55dvh] overflow-y-auto whitespace-pre-wrap rounded-2xl bg-[#f2f2f7] p-5 text-sm leading-7 text-[#636366]">
+                <div className="mt-5 max-h-[55dvh] overflow-y-auto whitespace-pre-wrap rounded-2xl bg-[#F3F4F8] p-5 text-sm leading-7 text-[#374151]">
                   {output.transcript}
                 </div>
               </section>
             )}
 
-            <section
-              id="resumo"
-              className="scroll-mt-24 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-7"
-            >
-              <div className="flex items-center gap-2 text-sm font-bold text-brand-violet">
-                <BookOpen size={18} /> Resumo
-              </div>
-              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-muted-foreground sm:text-base">
-                {output.summary}
-              </p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {topics.map((topic, index) => (
-                  <article key={index} className="rounded-2xl bg-[#f2f2f7] p-4">
-                    <h3 className="font-bold">{topic.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      {topic.explanation}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            </section>
-
             {flashcards.length > 0 && (
               <section
                 id="flashcards"
-                className="scroll-mt-24 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-7"
+                className="mt-4 scroll-mt-36 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 font-bold">
-                    <BookOpen size={18} /> Flashcards
-                  </div>
-                  <span className="text-xs text-muted-foreground">
+                  <h2 className="text-lg font-semibold text-[#7C3AED]">Flashcards</h2>
+                  <span className="text-[13px] text-[#6B7280]">
                     {flashcardIndex + 1} / {flashcards.length}
                   </span>
                 </div>
@@ -753,12 +961,12 @@ function MaterialPage() {
                   aria-label={
                     showAnswer ? "Mostrar pergunta do flashcard" : "Mostrar resposta do flashcard"
                   }
-                  className="mt-5 min-h-48 w-full rounded-[28px] border-0 bg-[#f2f2f7] p-6 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20"
+                  className="mt-5 min-h-48 w-full rounded-3xl bg-[#F3F4F8] p-6 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]/40"
                 >
-                  <p className="text-xs font-bold uppercase tracking-wide text-green-strong">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#7C3AED]">
                     {showAnswer ? "Resposta" : "Pergunta"}
                   </p>
-                  <p className="mt-3 text-lg font-bold leading-relaxed">
+                  <p className="mt-3 text-lg font-semibold leading-relaxed">
                     {showAnswer ? currentFlashcard?.answer : currentFlashcard?.question}
                   </p>
                 </button>
@@ -795,28 +1003,26 @@ function MaterialPage() {
             {quiz.length > 0 && (
               <section
                 id="quiz"
-                className="scroll-mt-24 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-7"
+                className="mt-4 scroll-mt-36 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7"
               >
-                <div className="flex items-center gap-2 font-bold">
-                  <HelpCircle size={18} /> Quiz
-                </div>
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-secondary p-3 text-sm">
-                  <span className="font-semibold">
+                <h2 className="text-lg font-semibold text-[#7C3AED]">Quiz</h2>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F3F4F8] p-3 text-sm">
+                  <span className="font-medium">
                     {answeredQuizCount} de {quiz.length} respondidas
                   </span>
                   {quizSubmitted && quizCompleted && (
-                    <span className="font-extrabold text-green-strong">
+                    <span className="font-bold text-[#7C3AED]">
                       Resultado: {correctQuizCount}/{quiz.length}
                     </span>
                   )}
                 </div>
-                <div className="mt-5 space-y-6">
+                <div className="mt-5 space-y-4">
                   {quiz.map((item, index) => {
                     const selected = quizAnswers[index];
                     const correct = selected === item["answer"];
                     return (
-                      <article key={index} className="rounded-2xl bg-[#f2f2f7] p-4">
-                        <p className="font-bold">
+                      <article key={index} className="rounded-2xl bg-[#F3F4F8] p-4">
+                        <p className="font-semibold">
                           {index + 1}. {item["question"]}
                         </p>
                         <div className="mt-3 grid gap-2">
@@ -829,16 +1035,24 @@ function MaterialPage() {
                                 setQuizSubmitted(false);
                               }}
                               aria-pressed={selected === option}
-                              className={`min-h-11 rounded-lg border px-3 py-3 text-left text-sm transition ${selected === option ? (quizSubmitted ? (correct ? "border-primary bg-green-soft" : "border-destructive bg-destructive/10") : "border-primary bg-primary/5") : "border-border hover:bg-secondary"}`}
+                              className={`min-h-11 rounded-2xl border bg-white px-4 py-3 text-left text-sm transition ${
+                                selected === option
+                                  ? quizSubmitted
+                                    ? correct
+                                      ? "border-[#6EE7B7] bg-[#D1FAE5]"
+                                      : "border-[#FCA5A5] bg-[#FEF2F2]"
+                                    : "border-[#A855F7] bg-[#EDE9FE]"
+                                  : "border-[#E5E7EB] hover:border-[#DDD6FE]"
+                              }`}
                             >
                               {option}
                             </button>
                           ))}
                         </div>
                         {selected && quizSubmitted && (
-                          <div className="mt-3 rounded-lg bg-secondary p-3 text-sm">
+                          <div className="mt-3 rounded-2xl bg-white p-3 text-sm">
                             <strong>{correct ? "Correto!" : `Resposta: ${item["answer"]}`}</strong>
-                            <p className="mt-1 text-muted-foreground">{item["explanation"]}</p>
+                            <p className="mt-1 text-[#6B7280]">{item["explanation"]}</p>
                           </div>
                         )}
                       </article>
@@ -874,272 +1088,296 @@ function MaterialPage() {
                 </div>
               </section>
             )}
+
+            {!quiz.length && (
+              <section className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white p-6 text-center">
+                <CheckCircle2 className="mx-auto text-[#7C3AED]" size={24} />
+                <h2 className="mt-3 font-semibold">Terminou de estudar?</h2>
+                <p className="mt-1 text-sm text-[#6B7280]">
+                  Marque o material como concluído para salvar seu progresso.
+                </p>
+                <Button
+                  className="mt-4"
+                  onClick={() => void saveProgress(100)}
+                  disabled={progress >= 100}
+                >
+                  {progress >= 100 ? "Material concluído" : "Concluir material"}
+                </Button>
+              </section>
+            )}
           </>
         )}
-        {output && !quiz.length && (
-          <section className="rounded-2xl border border-primary/20 bg-green-soft/50 p-5 text-center sm:p-6">
-            <CheckCircle2 className="mx-auto text-green-strong" size={24} />
-            <h2 className="mt-3 font-bold">Terminou de estudar?</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Marque o material como concluído para salvar seu progresso.
-            </p>
-            <Button
-              className="mt-4"
-              onClick={() => void saveProgress(100)}
-              disabled={progress >= 100}
-            >
-              {progress >= 100 ? "Material concluído" : "Concluir material"}
-            </Button>
-          </section>
-        )}
+
         {output && (
-          <section className="mt-8 space-y-3" aria-label="Ações da nota">
-            <div className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xl font-black">Está satisfeito com esta nota?</p>
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    aria-label="Não gostei"
-                    onClick={() => {
-                      setFeedback("down");
-                      localStorage.setItem(`pineapple-feedback-${materialId}`, "down");
-                      toast.success("Feedback salvo neste aparelho.");
-                    }}
-                    className={`flex h-14 w-14 items-center justify-center rounded-full transition ${feedback === "down" ? "bg-destructive/15 text-destructive" : "bg-destructive/10 text-destructive"}`}
-                  >
-                    <ThumbsDown size={23} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Gostei"
-                    onClick={() => {
-                      setFeedback("up");
-                      localStorage.setItem(`pineapple-feedback-${materialId}`, "up");
-                      toast.success("Feedback salvo neste aparelho.");
-                    }}
-                    className={`flex h-14 w-14 items-center justify-center rounded-full transition ${feedback === "up" ? "bg-primary/20 text-primary" : "bg-green-soft text-green-strong"}`}
-                  >
-                    <ThumbsUp size={23} />
-                  </button>
-                </div>
+          <section
+            className="mt-6 rounded-3xl border border-[#E5E7EB] bg-white p-5"
+            aria-label="Feedback da nota"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <p className="text-[15px] font-semibold">Gostou desta nota? Ajude a melhorar</p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  aria-label="Não gostei"
+                  aria-pressed={feedback === "down"}
+                  onClick={() => {
+                    setFeedback("down");
+                    localStorage.setItem(`pineapple-feedback-${materialId}`, "down");
+                    toast.success("Feedback salvo neste aparelho.");
+                  }}
+                  className={`flex h-12 w-12 items-center justify-center rounded-full text-[22px] transition ${
+                    feedback === "down"
+                      ? "bg-[#FEF2F2] ring-2 ring-[#FCA5A5]"
+                      : "bg-[#F3F4F8] hover:bg-[#ECEEF2]"
+                  }`}
+                >
+                  👎
+                </button>
+                <button
+                  type="button"
+                  aria-label="Gostei"
+                  aria-pressed={feedback === "up"}
+                  onClick={() => {
+                    setFeedback("up");
+                    localStorage.setItem(`pineapple-feedback-${materialId}`, "up");
+                    toast.success("Feedback salvo neste aparelho.");
+                  }}
+                  className={`flex h-12 w-12 items-center justify-center rounded-full text-[22px] transition ${
+                    feedback === "up"
+                      ? "bg-[#D1FAE5] ring-2 ring-[#6EE7B7]"
+                      : "bg-[#F3F4F8] hover:bg-[#ECEEF2]"
+                  }`}
+                >
+                  👍
+                </button>
               </div>
             </div>
-
-            {[
-              { label: "Ver mapa mental", icon: Network, action: () => void generateMindMap() },
-              {
-                label: "Editar nota e transcrição",
-                icon: PenLine,
-                action: () => navigate({ to: "/editor/$materialId", params: { materialId } }),
-              },
-              {
-                label: "Traduzir anotação",
-                icon: Languages,
-                action: () => setTranslateOpen(true),
-              },
-              {
-                label: "Conversar com esta nota",
-                icon: Mic2,
-                action: () => navigate({ to: "/chat/$materialId", params: { materialId } }),
-              },
-              {
-                label: "Excluir nota",
-                icon: Trash2,
-                action: () => void deleteMaterial(),
-                danger: true,
-              },
-            ].map(({ label, icon: Icon, action, danger }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={action}
-                className={`flex min-h-[78px] w-full items-center gap-4 rounded-3xl border border-border bg-card px-5 text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-soft ${danger ? "text-destructive" : "text-foreground"}`}
-              >
-                <span
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border ${danger ? "bg-destructive/10" : "bg-secondary"}`}
-                >
-                  <Icon size={22} />
-                </span>
-                <span className="flex-1 text-lg font-semibold">{label}</span>
-                <ChevronRight className="text-muted-foreground" size={23} />
-              </button>
-            ))}
           </section>
         )}
 
-        {translateOpen && output && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 p-3 sm:items-center">
-            <div className="w-full max-w-lg rounded-[2rem] border border-border bg-background p-6 shadow-soft sm:p-8">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm font-black text-brand-violet">Pineapple Languages</p>
-                  <h2 className="text-2xl font-black">Traduzir anotação</h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setTranslateOpen(false)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border"
-                >
-                  ×
-                </button>
-              </div>
-              <label className="mt-6 block text-sm font-bold" htmlFor="translation-language">
-                Idioma
-              </label>
-              <input
-                id="translation-language"
-                value={language}
-                onChange={(event) => setLanguage(event.target.value)}
-                placeholder="Ex.: English, Español, 日本語, العربية..."
-                className="mt-2 h-12 w-full rounded-2xl border border-border bg-card px-4 outline-none focus:border-brand-violet"
-                list="pineapple-language-suggestions"
-              />
-              <datalist id="pineapple-language-suggestions">
-                {[
-                  "English",
-                  "Español",
-                  "Français",
-                  "Deutsch",
-                  "Italiano",
-                  "日本語",
-                  "한국어",
-                  "中文",
-                  "العربية",
-                  "Português",
-                ].map((item) => (
-                  <option key={item} value={item} />
-                ))}
-              </datalist>
-              <Button className="mt-4 w-full" onClick={() => void translateNote()}>
-                Traduzir com IA
-              </Button>
-              {translated && (
-                <div className="mt-5 max-h-72 overflow-y-auto rounded-2xl bg-secondary p-4 text-sm leading-6">
-                  <strong>Resumo</strong>
-                  <p className="mt-2 whitespace-pre-line">{translated.summary}</p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        <section className="mt-4 flex flex-wrap gap-2" aria-label="Ações da nota">
+          {output && (
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  navigate({
+                    to: "/chat/$materialId",
+                    params: { materialId },
+                    search: {
+                      pergunta:
+                        "Reescreva esta nota de forma mais clara e organizada, mantendo todo o conteúdo importante.",
+                    },
+                  })
+                }
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+              >
+                <PenLine size={16} className="text-[#7C3AED]" /> Reescrever notas
+              </button>
+              <button
+                type="button"
+                onClick={() => void generateMindMap()}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+              >
+                <Network size={16} className="text-[#7C3AED]" /> Ver mapa mental
+              </button>
+              <button
+                type="button"
+                onClick={() => setTranslateOpen(true)}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+              >
+                <Languages size={16} className="text-[#7C3AED]" /> Traduzir
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/editor/$materialId", params: { materialId } })}
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+          >
+            <PenLine size={16} className="text-[#7C3AED]" /> Editar nota
+          </button>
+          <button
+            type="button"
+            onClick={() => void deleteMaterial()}
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#FECACA] bg-white px-4 text-sm font-medium text-[#DC2626] transition hover:bg-[#FEF2F2]"
+          >
+            <Trash2 size={16} /> Excluir nota
+          </button>
+        </section>
+      </div>
 
-        {showMindMap && output && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 p-3 sm:items-center">
-            <div className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-border bg-background p-6 shadow-soft sm:p-8">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-sm font-black text-brand-violet">Pineapple Note</p>
-                  <h2 className="text-2xl font-black">Mapa mental</h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowMindMap(false)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border"
-                >
-                  ×
-                </button>
-              </div>
-              <div className="mt-7 rounded-3xl bg-secondary p-5 text-center">
-                <div className="mx-auto max-w-xs rounded-2xl bg-card p-5 shadow-card">
-                  <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
-                    Tema central
-                  </p>
-                  <p className="mt-2 text-xl font-black">{material.title}</p>
-                </div>
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {mindMapLoading ? (
-                    <div className="py-10 text-center text-sm text-muted-foreground">
-                      Gerando seu mapa mental…
-                    </div>
-                  ) : (
-                    (
-                      mindMap?.branches ??
-                      topics.map((topic) => ({
-                        title: topic.title,
-                        explanation: topic.explanation,
-                        children: [],
-                      }))
-                    ).map((topic) => (
-                      <div
-                        key={topic.title}
-                        className="rounded-2xl border border-border bg-card p-4 text-left"
-                      >
-                        <p className="font-black text-brand-violet">{topic.title}</p>
-                        {"children" in topic && Array.isArray(topic.children) ? (
-                          <ul className="mt-2 space-y-1 text-sm leading-6 text-muted-foreground">
-                            {topic.children.map((child) => (
-                              <li key={child}>• {child}</li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                            {"explanation" in topic ? String(topic.explanation) : ""}
-                          </p>
-                        )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+      <p className="mt-8 text-center text-xs text-[#9CA3AF]">
+        Pineapple Note · Desenvolvido pela Decode Analytics
+      </p>
 
-        <footer className="mt-10 border-t border-border py-8 text-center text-xs text-muted-foreground">
-          Pineapple Note · Desenvolvido pela Decode Analytics
-        </footer>
-      </main>
-      {output && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:left-1/2 sm:max-w-3xl sm:-translate-x-1/2 sm:rounded-t-3xl sm:border-x">
-          <div className="mx-auto max-w-3xl">
-            {chatOpen && chatMessages.length > 0 && (
-              <div className="mb-3 max-h-44 space-y-2 overflow-y-auto rounded-2xl border border-border bg-card p-3 shadow-card">
-                {chatMessages.slice(-4).map((message) => (
-                  <div
-                    key={message.id}
-                    className={
-                      message.role === "assistant"
-                        ? "rounded-xl bg-violet-soft p-3 text-sm"
-                        : "ml-8 rounded-xl bg-secondary p-3 text-sm"
-                    }
-                  >
-                    <strong className="block text-xs text-brand-violet">
-                      {message.role === "assistant" ? "Pineapple IA" : "Você"}
-                    </strong>
-                    <p className="mt-1 whitespace-pre-wrap">{message.content}</p>
-                  </div>
-                ))}
+      {translateOpen && output && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#111827]/30 p-3 sm:items-center">
+          <div className="w-full max-w-lg rounded-[24px] bg-white p-6 shadow-2xl sm:p-8">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-2xl font-semibold tracking-tight">Traduzir anotação</h2>
+              <button
+                type="button"
+                onClick={() => setTranslateOpen(false)}
+                aria-label="Fechar"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+              >
+                ×
+              </button>
+            </div>
+            <label className="mt-6 block text-sm font-semibold" htmlFor="translation-language">
+              Idioma
+            </label>
+            <input
+              id="translation-language"
+              value={language}
+              onChange={(event) => setLanguage(event.target.value)}
+              placeholder="Ex.: English, Español, 日本語, العربية..."
+              className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+              list="pineapple-language-suggestions"
+            />
+            <datalist id="pineapple-language-suggestions">
+              {[
+                "English",
+                "Español",
+                "Français",
+                "Deutsch",
+                "Italiano",
+                "日本語",
+                "한국어",
+                "中文",
+                "العربية",
+                "Português",
+              ].map((item) => (
+                <option key={item} value={item} />
+              ))}
+            </datalist>
+            <Button className="mt-4 min-h-12 w-full" onClick={() => void translateNote()}>
+              Traduzir com IA
+            </Button>
+            {translated && (
+              <div className="mt-5 max-h-72 overflow-y-auto rounded-2xl bg-[#F3F4F8] p-4 text-sm leading-6">
+                <strong>Resumo</strong>
+                <p className="mt-2 whitespace-pre-line">{translated.summary}</p>
               </div>
             )}
-            <form onSubmit={sendChat} className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setChatOpen((open) => !open)}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-card shadow-card"
-                aria-label="Abrir conversa"
-              >
-                <MessageCircle size={21} />
-              </button>
-              <input
-                value={chatText}
-                onChange={(event) => setChatText(event.target.value)}
-                maxLength={8000}
-                placeholder="Pergunte sobre este material"
-                className="h-12 min-w-0 flex-1 rounded-full border border-border bg-card px-4 text-sm outline-none focus:border-brand-violet focus:ring-2 focus:ring-brand-violet/20"
-              />
-              <button
-                type="submit"
-                disabled={sendingChat || !chatText.trim()}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-foreground text-background disabled:opacity-50"
-                aria-label="Enviar pergunta"
-              >
-                {sendingChat ? <Loader2 className="animate-spin" size={19} /> : <Send size={19} />}
-              </button>
-            </form>
           </div>
         </div>
       )}
-    </div>
+
+      {showMindMap && output && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#111827]/30 p-3 sm:items-center">
+          <div className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-[24px] bg-white p-6 shadow-2xl sm:p-8">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-2xl font-semibold tracking-tight">Mapa mental</h2>
+              <button
+                type="button"
+                onClick={() => setShowMindMap(false)}
+                aria-label="Fechar"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+              >
+                ×
+              </button>
+            </div>
+            <div className="mt-6 rounded-3xl bg-[#F3F4F8] p-5 text-center">
+              <div className="mx-auto max-w-xs rounded-2xl bg-white p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9CA3AF]">
+                  Tema central
+                </p>
+                <p className="mt-2 text-xl font-bold">{material.title}</p>
+              </div>
+              <div className="mt-6 grid gap-3 text-left sm:grid-cols-2">
+                {mindMapLoading ? (
+                  <div className="py-10 text-center text-sm text-[#6B7280]">
+                    Gerando seu mapa mental…
+                  </div>
+                ) : (
+                  (
+                    mindMap?.branches ??
+                    topics.map((topic) => ({
+                      title: topic.title,
+                      explanation: topic.explanation,
+                      children: [],
+                    }))
+                  ).map((topic) => (
+                    <div key={topic.title} className="rounded-2xl bg-white p-4">
+                      <p className="font-semibold text-[#7C3AED]">{topic.title}</p>
+                      {"children" in topic && Array.isArray(topic.children) ? (
+                        <ul className="mt-2 space-y-1 text-sm leading-6 text-[#6B7280]">
+                          {topic.children.map((child) => (
+                            <li key={child}>• {child}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-1 text-sm leading-6 text-[#6B7280]">
+                          {"explanation" in topic ? String(topic.explanation) : ""}
+                        </p>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {output && (
+        <div className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl md:bottom-6">
+          {chatOpen && chatMessages.length > 0 && (
+            <div className="mb-3 max-h-44 space-y-2 overflow-y-auto rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-[0_8px_30px_rgb(17_24_39/0.12)]">
+              {chatMessages.slice(-4).map((message) => (
+                <div
+                  key={message.id}
+                  className={
+                    message.role === "assistant"
+                      ? "rounded-2xl bg-[#EDE9FE] p-3 text-sm"
+                      : "ml-8 rounded-2xl bg-[#F3F4F8] p-3 text-sm"
+                  }
+                >
+                  <strong className="block text-xs text-[#7C3AED]">
+                    {message.role === "assistant" ? "Pineapple IA" : "Você"}
+                  </strong>
+                  <p className="mt-1 whitespace-pre-wrap">{message.content}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          <form
+            onSubmit={sendChat}
+            className="flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)]"
+          >
+            <button
+              type="button"
+              onClick={() => setChatOpen((open) => !open)}
+              className="pastel-circle pastel-blue h-11 w-11"
+              aria-label="Abrir conversa"
+            >
+              <MessageCircle size={20} />
+            </button>
+            <input
+              value={chatText}
+              onChange={(event) => setChatText(event.target.value)}
+              maxLength={8000}
+              placeholder="Pergunte qualquer coisa sobre esta nota..."
+              aria-label="Pergunte qualquer coisa sobre esta nota"
+              className="h-11 min-w-0 flex-1 bg-transparent px-2 text-[15px] outline-none placeholder:text-[#9CA3AF]"
+            />
+            <button
+              type="submit"
+              disabled={sendingChat || !chatText.trim()}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white transition hover:opacity-90 disabled:opacity-40"
+              aria-label="Enviar pergunta"
+            >
+              {sendingChat ? (
+                <Loader2 className="animate-spin" size={19} />
+              ) : (
+                <ArrowUp size={20} strokeWidth={2.4} />
+              )}
+            </button>
+          </form>
+        </div>
+      )}
+    </AppShell>
   );
 }
