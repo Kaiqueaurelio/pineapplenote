@@ -19,6 +19,7 @@ function EditorPage() {
   const [summary, setSummary] = useState("");
   const [transcript, setTranscript] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -34,38 +35,58 @@ function EditorPage() {
         .eq("material_id", materialId)
         .eq("user_id", user.id)
         .maybeSingle(),
-    ]).then(([materialResult, outputResult]) => {
-      setTitle(materialResult.data?.title ?? "");
-      setSummary(outputResult.data?.summary ?? "");
-      setTranscript(outputResult.data?.transcript ?? "");
-    });
+    ])
+      .then(([materialResult, outputResult]) => {
+        if (materialResult.error || !materialResult.data) {
+          toast.error("Não foi possível carregar esta nota.");
+          return;
+        }
+        setTitle(materialResult.data.title ?? "");
+        setSummary(outputResult.data?.summary ?? "");
+        setTranscript(outputResult.data?.transcript ?? "");
+        setLoaded(true);
+      })
+      .catch(() => toast.error("Não foi possível carregar esta nota."));
   }, [materialId, user.id]);
 
   async function save() {
+    if (!loaded || saving) return;
     setSaving(true);
-    const [materialResult, outputResult] = await Promise.all([
-      supabase
-        .from("study_materials")
-        .update({ title: title.trim() || "Nota sem título" })
-        .eq("id", materialId)
-        .eq("user_id", user.id),
-      supabase
-        .from("material_outputs")
-        .update({ summary, transcript })
-        .eq("material_id", materialId)
-        .eq("user_id", user.id),
-    ]);
-    setSaving(false);
-    if (materialResult.error || outputResult.error) {
-      toast.error("Não foi possível salvar todas as alterações.");
-      return;
+    try {
+      const [materialResult, outputResult] = await Promise.all([
+        supabase
+          .from("study_materials")
+          .update({ title: title.trim() || "Nota sem título" })
+          .eq("id", materialId)
+          .eq("user_id", user.id)
+          .select("id"),
+        supabase
+          .from("material_outputs")
+          .update({ summary, transcript })
+          .eq("material_id", materialId)
+          .eq("user_id", user.id)
+          .select("material_id"),
+      ]);
+      if (
+        materialResult.error ||
+        outputResult.error ||
+        !materialResult.data?.length ||
+        !outputResult.data?.length
+      ) {
+        toast.error("Não foi possível salvar. Recarregue a nota e tente de novo.");
+        return;
+      }
+      toast.success("Nota atualizada.");
+    } catch {
+      toast.error("Não foi possível salvar. Verifique sua conexão.");
+    } finally {
+      setSaving(false);
     }
-    toast.success("Nota atualizada.");
   }
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-background/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-20 border-b border-border/70 bg-background">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
           <Button
             variant="ghost"
@@ -76,9 +97,9 @@ function EditorPage() {
             <ArrowLeft size={21} />
           </Button>
           <h1 className="flex-1 text-lg font-black">Editar nota</h1>
-          <Button onClick={() => void save()} disabled={saving}>
+          <Button onClick={() => void save()} disabled={saving || !loaded}>
             <Save size={17} />
-            {saving ? "Salvando…" : "Salvar"}
+            {saving ? "Salvando…" : loaded ? "Salvar" : "Carregando…"}
           </Button>
         </div>
       </header>
