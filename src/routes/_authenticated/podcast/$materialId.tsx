@@ -27,7 +27,10 @@ function PodcastPage() {
   const [speaking, setSpeaking] = useState(false);
   const [paused, setPaused] = useState(false);
   const [generating, setGenerating] = useState(false);
-  const [generatedScript, setGeneratedScript] = useState("");
+  const [generatedScript, setGeneratedScript] = useState(
+    () => localStorage.getItem(`pineapple-podcast-${materialId}`) ?? "",
+  );
+  const [loaded, setLoaded] = useState(false);
   const [twoVoices, setTwoVoices] = useState(true);
   const [audioUrl, setAudioUrl] = useState("");
   const [audioGenerating, setAudioGenerating] = useState(false);
@@ -50,6 +53,7 @@ function PodcastPage() {
       ]);
       setMaterial(materialData);
       setOutput(outputData);
+      setLoaded(true);
     })();
     return () => window.speechSynthesis.cancel();
   }, [materialId, user.id]);
@@ -61,6 +65,10 @@ function PodcastPage() {
   }, [material?.title, output]);
 
   const script = generatedScript || baseScript;
+
+  useEffect(() => {
+    if (generatedScript) localStorage.setItem(`pineapple-podcast-${materialId}`, generatedScript);
+  }, [generatedScript, materialId]);
 
   async function generatePodcast() {
     if (generating || !output) return;
@@ -150,8 +158,21 @@ function PodcastPage() {
 
   if (!material)
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center text-sm text-muted-foreground">
-        Carregando podcast...
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-4 text-center text-sm text-muted-foreground">
+        {loaded ? (
+          <>
+            <p>Material não encontrado.</p>
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/library" })}
+              className="min-h-11 rounded-full bg-brand-violet px-5 font-bold text-brand-violet-foreground"
+            >
+              Voltar para a biblioteca
+            </button>
+          </>
+        ) : (
+          "Carregando podcast..."
+        )}
       </div>
     );
 
@@ -192,8 +213,8 @@ function PodcastPage() {
                 onClick={() => setVoice(item)}
                 className={`overflow-hidden rounded-3xl border bg-card text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-soft ${voice.id === item.id ? "border-brand-violet ring-2 ring-brand-violet/25" : "border-border"}`}
               >
-                <div className="flex aspect-square items-center justify-center bg-gradient-to-br from-green-soft via-violet-soft to-yellow-soft">
-                  <div className="flex h-24 w-24 items-center justify-center rounded-full border border-white/70 bg-card/80 text-brand-violet shadow-soft backdrop-blur sm:h-32 sm:w-32">
+                <div className="flex aspect-square items-center justify-center bg-violet-soft">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full border border-border bg-card text-brand-violet shadow-card sm:h-32 sm:w-32">
                     <Volume2 size={38} />
                   </div>
                 </div>
@@ -225,10 +246,8 @@ function PodcastPage() {
           </div>
           <button
             type="button"
-            onClick={() => {
-              setTwoVoices((value) => !value);
-              void generatePodcast();
-            }}
+            onClick={() => setTwoVoices((value) => !value)}
+            aria-pressed={twoVoices}
             className="mt-5 w-full rounded-2xl border border-border bg-secondary p-5 text-left transition hover:border-brand-violet/30"
           >
             <div className="flex items-center gap-4">
