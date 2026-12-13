@@ -2,6 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowUp,
   BookOpen,
+  ChevronDown,
+  Clapperboard,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -19,6 +21,8 @@ import {
   Network,
   Pause,
   Play,
+  Plus,
+  Shuffle,
   PenLine,
   Presentation,
   RotateCcw,
@@ -27,10 +31,36 @@ import {
   ThumbsDown,
   ThumbsUp,
   Trash2,
+  X,
 } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useMemo, useState, useRef } from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { FolderMenu } from "@/components/folder-picker";
+import { MascotLoading } from "@/components/mascot-loading";
+import { MindMap } from "@/components/mind-map";
+import { VideoOverview, type VideoScene } from "@/components/video-overview";
+import {
+  downloadTextFile,
+  noteMarkdown,
+  notePrintHtml,
+  printHtml,
+  safeFilename,
+} from "@/lib/export-note";
+import { TRANSLATE_LANGUAGES } from "@/lib/languages";
+import {
+  addExtraSource,
+  assignFolder,
+  emojiOverride,
+  extraSourcesOf,
+  folderOf,
+  languageOf,
+  listFolders,
+  removeExtraSource,
+  setEmojiOverride,
+  updateExtraSource,
+  type ExtraSource,
+} from "@/lib/note-folders";
 import { Button } from "@/components/ui/button";
 import { noteEmoji, sourceEmoji, sourceLabel } from "@/lib/note-emoji";
 import { supabase } from "@/integrations/supabase/client";
@@ -99,13 +129,91 @@ function formatClock(totalSeconds: number) {
   return `${minutes}:${seconds}`;
 }
 
-function AudioPlayer({ src }: { src: string }) {
+type TranscriptSegment = { seconds: number | null; label: string; text: string };
+
+function parseTranscript(transcript: string): TranscriptSegment[] {
+  const parts = transcript.split(/(\[(?:\d{1,2}:)?\d{1,2}:\d{2}\])/g).filter(Boolean);
+  const segments: TranscriptSegment[] = [];
+  let pending: { seconds: number; label: string } | null = null;
+  for (const part of parts) {
+    const match = part.match(/^\[(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\]$/);
+    if (match) {
+      const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+      pending = { seconds, label: part.replace(/[[\]]/g, "") };
+      continue;
+    }
+    const text = part.trim();
+    if (!text) continue;
+    segments.push({
+      seconds: pending?.seconds ?? null,
+      label: pending?.label ?? "",
+      text,
+    });
+    pending = null;
+  }
+  return segments.length ? segments : [{ seconds: null, label: "", text: transcript }];
+}
+
+function TranscriptBlocks({
+  transcript,
+  onSeek,
+}: {
+  transcript: string;
+  onSeek?: (seconds: number) => void;
+}) {
+  const segments = parseTranscript(transcript);
+  return (
+    <div className="space-y-3">
+      {segments.map((segment, index) => (
+        <div key={index} className="flex gap-3">
+          {segment.seconds !== null && onSeek ? (
+            <button
+              type="button"
+              onClick={() => onSeek(segment.seconds ?? 0)}
+              className="h-7 shrink-0 rounded-full bg-[#EDE9FE] px-2.5 text-xs font-bold tabular-nums text-[#7C3AED] transition hover:bg-[#DDD6FE]"
+              aria-label={`Ouvir a partir de ${segment.label}`}
+            >
+              {segment.label}
+            </button>
+          ) : segment.label ? (
+            <span className="h-7 shrink-0 rounded-full bg-[#F3F4F8] px-2.5 py-1 text-xs font-bold tabular-nums text-[#6B7280]">
+              {segment.label}
+            </span>
+          ) : null}
+          <p className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-7 text-[#374151]">
+            {segment.text}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AudioPlayer({
+  src,
+  seekSignal,
+  onDownloadAudio,
+  onDownloadTranscript,
+}: {
+  src: string;
+  seekSignal?: { seconds: number; nonce: number } | null;
+  onDownloadAudio?: () => void;
+  onDownloadTranscript?: () => void;
+}) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
   const [rate, setRate] = useState(1);
   const [rateOpen, setRateOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !seekSignal) return;
+    audio.currentTime = seekSignal.seconds;
+    void audio.play();
+  }, [seekSignal]);
 
   const seekBy = (delta: number) => {
     const audio = audioRef.current;
@@ -146,6 +254,45 @@ function AudioPlayer({ src }: { src: string }) {
         <span>{formatClock(duration)}</span>
       </div>
       <div className="relative mt-4 flex items-center justify-center gap-3">
+        {(onDownloadAudio || onDownloadTranscript) && (
+          <button
+            type="button"
+            onClick={() => setDownloadOpen((open) => !open)}
+            aria-label="Baixar áudio ou transcrição"
+            aria-expanded={downloadOpen}
+            className="absolute left-0 flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F4F8] text-[#374151] transition hover:bg-[#ECEEF2]"
+          >
+            <Download size={17} />
+          </button>
+        )}
+        {downloadOpen && (
+          <div className="absolute bottom-14 left-0 z-10 w-56 rounded-3xl border border-[#E5E7EB] bg-white p-2 shadow-lg">
+            {onDownloadAudio && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDownloadOpen(false);
+                  onDownloadAudio();
+                }}
+                className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[#F3F4F8]"
+              >
+                🎙️ Baixar áudio
+              </button>
+            )}
+            {onDownloadTranscript && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDownloadOpen(false);
+                  onDownloadTranscript();
+                }}
+                className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[#F3F4F8]"
+              >
+                📝 Baixar transcrição
+              </button>
+            )}
+          </div>
+        )}
         <button
           type="button"
           onClick={() => seekBy(-10)}
@@ -186,7 +333,7 @@ function AudioPlayer({ src }: { src: string }) {
         </button>
         {rateOpen && (
           <div className="absolute bottom-14 right-0 z-10 flex gap-1 rounded-full border border-[#E5E7EB] bg-white p-1 shadow-lg">
-            {[0.5, 0.75, 1, 1.25, 1.5, 2].map((value) => (
+            {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((value) => (
               <button
                 key={value}
                 type="button"
@@ -226,12 +373,10 @@ function MaterialPage() {
   const [processing, setProcessing] = useState(false);
   const [flashcardIndex, setFlashcardIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
-  const [quizAnswers, setQuizAnswers] = useState<Record<number, string>>({});
   const [progress, setProgress] = useState(0);
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState("resumo");
   const [retrying, setRetrying] = useState(false);
-  const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [showMindMap, setShowMindMap] = useState(false);
   const [feedback, setFeedback] = useState<"up" | "down" | null>(() => {
     const saved = localStorage.getItem(`pineapple-feedback-${materialId}`);
@@ -249,6 +394,47 @@ function MaterialPage() {
     branches: { title: string; children: string[] }[];
   } | null>(null);
   const [mindMapLoading, setMindMapLoading] = useState(false);
+  const [emoji, setEmoji] = useState<string | null>(() => emojiOverride(user.id, materialId));
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState("");
+  const [folderId, setFolderId] = useState<string | null>(() => folderOf(user.id, materialId));
+  const [folderOpen, setFolderOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
+  const [gamesOpen, setGamesOpen] = useState(false);
+  const [seekSignal, setSeekSignal] = useState<{ seconds: number; nonce: number } | null>(null);
+  const [extraSources, setExtraSources] = useState<ExtraSource[]>(() =>
+    extraSourcesOf(user.id, materialId),
+  );
+  const [childOutputs, setChildOutputs] = useState<
+    Record<string, { summary: string; transcript: string; status: string }>
+  >({});
+  const [sourceSheet, setSourceSheet] = useState<{
+    title: string;
+    sourceType: string;
+    transcript: string;
+    audioUrl: string | null;
+    childId: string | null;
+    storagePath: string;
+  } | null>(null);
+  const [sheetSeek, setSheetSeek] = useState<{ seconds: number; nonce: number } | null>(null);
+  const [addSourceOpen, setAddSourceOpen] = useState(false);
+  const [addSourceTab, setAddSourceTab] = useState<"audio" | "document" | "link" | "text">("audio");
+  const [addSourceFile, setAddSourceFile] = useState<File | null>(null);
+  const [addSourceUrl, setAddSourceUrl] = useState("");
+  const [addSourceText, setAddSourceText] = useState("");
+  const [addingSource, setAddingSource] = useState(false);
+  const [creatingStudy, setCreatingStudy] = useState<"flashcards" | "quiz" | null>(null);
+  // Quiz passo a passo
+  const [quizIndex, setQuizIndex] = useState(0);
+  const [quizPicked, setQuizPicked] = useState<string | null>(null);
+  const [quizScore, setQuizScore] = useState(0);
+  const [quizDone, setQuizDone] = useState(false);
+  // Flashcards com virada e resultado
+  const [cardOrder, setCardOrder] = useState<number[]>([]);
+  const [cardResults, setCardResults] = useState<Record<number, boolean>>({});
+  const [translatedTranscript, setTranslatedTranscript] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -341,6 +527,50 @@ function MaterialPage() {
     return () => observer.disconnect();
   }, [output]);
 
+  // Fontes extras: carrega status/saída de cada uma e incorpora as prontas.
+  useEffect(() => {
+    if (!extraSources.length) return;
+    void (async () => {
+      const entries: Record<string, { summary: string; transcript: string; status: string }> = {};
+      for (const source of extraSources) {
+        const [{ data: child }, { data: childOutput }] = await Promise.all([
+          supabase
+            .from("study_materials")
+            .select("status")
+            .eq("id", source.childId)
+            .eq("user_id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("material_outputs")
+            .select("summary,transcript")
+            .eq("material_id", source.childId)
+            .eq("user_id", user.id)
+            .maybeSingle(),
+        ]);
+        entries[source.childId] = {
+          summary: childOutput?.summary ?? "",
+          transcript: childOutput?.transcript ?? "",
+          status: child?.status ?? "uploaded",
+        };
+      }
+      setChildOutputs(entries);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [extraSources.length, user.id]);
+
+  const mergeTriedRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!output) return;
+    for (const source of extraSources) {
+      if (source.merged || mergeTriedRef.current.has(source.childId)) continue;
+      if (childOutputs[source.childId]?.summary) {
+        mergeTriedRef.current.add(source.childId);
+        void mergeExtraSource(source);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [output, extraSources, childOutputs]);
+
   const autoProcessRef = useRef(false);
   useEffect(() => {
     if (!material || output || autoProcessRef.current) return;
@@ -389,7 +619,9 @@ function MaterialPage() {
       ),
     );
 
-    const request = supabase.functions.invoke("process-material", { body: { materialId } });
+    const request = supabase.functions.invoke("process-material", {
+      body: { materialId, language: languageOf(user.id, materialId) },
+    });
     const { data, error } = await Promise.race([request, timeout]);
 
     setProcessing(false);
@@ -444,7 +676,290 @@ function MaterialPage() {
       return;
     }
     setTranslated(data);
-    toast.success(`Nota traduzida para ${language}.`);
+    setTranslatedTranscript(typeof data.transcript === "string" ? data.transcript : "");
+    toast.success(`Nota traduzida para ${language}. O original não foi alterado.`);
+  }
+
+  async function saveTitle() {
+    const title = titleDraft.trim().slice(0, 120);
+    if (!title || !material) return;
+    const { error } = await supabase
+      .from("study_materials")
+      .update({ title })
+      .eq("id", materialId)
+      .eq("user_id", user.id);
+    if (error) {
+      toast.error("Não foi possível salvar o título.");
+      return;
+    }
+    setMaterial({ ...material, title });
+    setEditingTitle(false);
+    toast.success("Título atualizado.");
+  }
+
+  function downloadTranscriptFile() {
+    if (!output?.transcript || !material) return;
+    downloadTextFile(`${safeFilename(material.title)}-transcricao.txt`, output.transcript);
+  }
+
+  async function downloadAudioFile(storagePath?: string) {
+    const path = storagePath ?? material?.storage_path;
+    if (!path || !material) return;
+    const { data, error } = await supabase.storage
+      .from("study-materials")
+      .createSignedUrl(path, 60 * 10, { download: true });
+    if (error || !data?.signedUrl) {
+      toast.error("Não foi possível preparar o download do áudio.");
+      return;
+    }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  }
+
+  /** Incorpora uma fonte extra pronta ao resumo/transcrição/tópicos da nota. */
+  async function mergeExtraSource(source: ExtraSource) {
+    if (!output || source.merged) return false;
+    const { data: childOutput } = await supabase
+      .from("material_outputs")
+      .select("summary,transcript,topics")
+      .eq("material_id", source.childId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (!childOutput) return false;
+    const childTopics = asTopics(childOutput.topics);
+    const mergedSummary = `${output.summary}\n\nFonte adicional — ${source.title}:\n${childOutput.summary}`;
+    const mergedTranscript = [output.transcript, childOutput.transcript]
+      .filter(Boolean)
+      .join(`\n\n— Fonte adicional: ${source.title} —\n`);
+    const mergedTopics = [...asTopics(output.topics), ...childTopics];
+    const { error } = await supabase
+      .from("material_outputs")
+      .update({
+        summary: mergedSummary,
+        transcript: mergedTranscript,
+        topics: mergedTopics as unknown as Json,
+      })
+      .eq("material_id", materialId)
+      .eq("user_id", user.id);
+    if (error) return false;
+    updateExtraSource(user.id, materialId, source.childId, { merged: true });
+    setExtraSources(extraSourcesOf(user.id, materialId));
+    setOutput({
+      ...output,
+      summary: mergedSummary,
+      transcript: mergedTranscript,
+      topics: mergedTopics as unknown as Json,
+    });
+    return true;
+  }
+
+  async function addSource() {
+    if (addingSource || !material) return;
+    setAddingSource(true);
+    try {
+      let childId = "";
+      let title = "";
+      let sourceType = "document";
+      let storagePath = "";
+
+      if (addSourceTab === "link") {
+        const url = addSourceUrl.trim();
+        let parsed: URL;
+        try {
+          parsed = new URL(url);
+        } catch {
+          toast.error("Cole uma URL válida.");
+          return;
+        }
+        if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) {
+          toast.error("Use uma URL HTTP ou HTTPS sem credenciais.");
+          return;
+        }
+        title = `Conteúdo de ${parsed.hostname.replace(/^www\./, "")}`;
+        sourceType = "url";
+        storagePath = parsed.toString();
+        const { data, error } = await supabase
+          .from("study_materials")
+          .insert({
+            user_id: user.id,
+            title,
+            source_type: sourceType,
+            mime_type: "text/html",
+            storage_path: storagePath,
+            status: "uploaded",
+          })
+          .select("id")
+          .single();
+        if (error || !data) throw new Error("insert");
+        childId = data.id;
+      } else {
+        const file =
+          addSourceTab === "text"
+            ? new File([addSourceText.trim()], "fonte-texto.txt", { type: "text/plain" })
+            : addSourceFile;
+        if (!file || (addSourceTab === "text" && !addSourceText.trim())) {
+          toast.error("Escolha o arquivo ou cole o texto da nova fonte.");
+          return;
+        }
+        if (file.size > 200 * 1024 * 1024) {
+          toast.error("Arquivo maior que 200 MB não é aceito.");
+          return;
+        }
+        title = addSourceTab === "text" ? "Texto adicionado" : file.name;
+        sourceType =
+          addSourceTab === "audio"
+            ? file.type.startsWith("video/")
+              ? "video"
+              : "audio"
+            : "document";
+        storagePath = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-120)}`;
+        const { error: uploadError } = await supabase.storage
+          .from("study-materials")
+          .upload(storagePath, file, {
+            contentType: file.type || "application/octet-stream",
+            upsert: false,
+          });
+        if (uploadError) throw new Error("upload");
+        const { data, error } = await supabase
+          .from("study_materials")
+          .insert({
+            user_id: user.id,
+            title,
+            source_type: sourceType,
+            mime_type: file.type || "application/octet-stream",
+            storage_path: storagePath,
+            status: "uploaded",
+          })
+          .select("id")
+          .single();
+        if (error || !data) {
+          await supabase.storage.from("study-materials").remove([storagePath]);
+          throw new Error("insert");
+        }
+        childId = data.id;
+      }
+
+      const source: ExtraSource = {
+        childId,
+        title,
+        sourceType,
+        storagePath,
+        addedAt: new Date().toISOString(),
+        merged: false,
+      };
+      addExtraSource(user.id, materialId, source);
+      setExtraSources(extraSourcesOf(user.id, materialId));
+      setAddSourceOpen(false);
+      setAddSourceFile(null);
+      setAddSourceUrl("");
+      setAddSourceText("");
+      toast.info("Fonte adicionada. Processando e incorporando à nota…");
+
+      const timeout = new Promise<{ data: null; error: Error }>((resolve) =>
+        window.setTimeout(() => resolve({ data: null, error: new Error("timeout") }), 90_000),
+      );
+      const request = supabase.functions.invoke("process-material", {
+        body: { materialId: childId, language: languageOf(user.id, materialId) },
+      });
+      const { data, error } = await Promise.race([request, timeout]);
+      if (error || data?.error) {
+        toast.info(
+          "A fonte ficou salva e continua processando. Ao ficar pronta, ela é incorporada aqui.",
+        );
+        return;
+      }
+      const merged = await mergeExtraSource(source);
+      toast.success(
+        merged ? "Fonte incorporada ao resumo e à transcrição." : "Fonte processada e listada.",
+      );
+    } catch {
+      toast.error("Não foi possível adicionar a fonte. Tente novamente.");
+    } finally {
+      setAddingSource(false);
+    }
+  }
+
+  async function deleteExtraSource(source: ExtraSource) {
+    if (!window.confirm(`Excluir a fonte “${source.title}”? A nota principal continua.`)) return;
+    if (source.sourceType !== "url") {
+      await supabase.storage.from("study-materials").remove([source.storagePath]);
+    }
+    const { error } = await supabase
+      .from("study_materials")
+      .delete()
+      .eq("id", source.childId)
+      .eq("user_id", user.id);
+    if (error) {
+      toast.error("Não foi possível excluir a fonte.");
+      return;
+    }
+    removeExtraSource(user.id, materialId, source.childId);
+    setExtraSources(extraSourcesOf(user.id, materialId));
+    setSourceSheet(null);
+    toast.success("Fonte excluída.");
+  }
+
+  /** Cria flashcards/quiz: IA quando disponível, senão a partir dos tópicos reais. */
+  async function createStudy(kind: "flashcards" | "quiz") {
+    if (!output || creatingStudy) return;
+    setCreatingStudy(kind);
+    const { data, error } = await supabase.functions.invoke("ai-tools", {
+      body: { action: kind, materialId },
+    });
+    let generated: unknown = null;
+    if (!error && !data?.error && Array.isArray(data?.[kind]) && data[kind].length) {
+      generated = data[kind];
+    } else {
+      const noteTopics = asTopics(output.topics);
+      if (!noteTopics.length) {
+        setCreatingStudy(null);
+        toast.error("Processe a nota para gerar este conteúdo.");
+        return;
+      }
+      generated =
+        kind === "flashcards"
+          ? noteTopics.map((topic) => ({
+              question: `Explique: ${topic.title}`,
+              answer: topic.explanation,
+            }))
+          : noteTopics.map((topic, index) => {
+              const others = noteTopics
+                .filter((_, otherIndex) => otherIndex !== index)
+                .map((other) => other.explanation)
+                .slice(0, 3);
+              const options = [topic.explanation, ...others];
+              return {
+                question: `Sobre “${topic.title}”, qual afirmação está correta?`,
+                options,
+                answer: topic.explanation,
+                explanation: topic.explanation,
+              };
+            });
+    }
+    const { error: updateError } = await supabase
+      .from("material_outputs")
+      .update(
+        kind === "flashcards" ? { flashcards: generated as Json } : { quiz: generated as Json },
+      )
+      .eq("material_id", materialId)
+      .eq("user_id", user.id);
+    setCreatingStudy(null);
+    if (updateError) {
+      toast.error("Não foi possível salvar o conteúdo gerado.");
+      return;
+    }
+    setOutput(
+      kind === "flashcards"
+        ? { ...output, flashcards: generated as Json }
+        : { ...output, quiz: generated as Json },
+    );
+    toast.success(kind === "flashcards" ? "Flashcards criados." : "Quiz criado.");
+    window.setTimeout(
+      () =>
+        document
+          .getElementById(kind === "flashcards" ? "flashcards" : "quiz")
+          ?.scrollIntoView({ behavior: "smooth" }),
+      150,
+    );
   }
 
   async function deleteMaterial() {
@@ -552,49 +1067,54 @@ function MaterialPage() {
   const topics = useMemo(() => (output ? asTopics(output.topics) : []), [output]);
   const flashcards = useMemo(() => (output ? asFlashcards(output.flashcards) : []), [output]);
   const quiz = useMemo(() => (output ? asQuiz(output.quiz) : []), [output]);
-  const currentFlashcard = flashcards[flashcardIndex];
-  const answeredQuizCount = Object.keys(quizAnswers).length;
-  const correctQuizCount = quiz.reduce(
-    (total, item, index) => total + (quizAnswers[index] === item.answer ? 1 : 0),
-    0,
-  );
-  const quizCompleted = quiz.length > 0 && answeredQuizCount === quiz.length;
-
-  function resetQuiz() {
-    setQuizAnswers({});
-    setQuizSubmitted(false);
-  }
+  useEffect(() => {
+    setCardOrder((current) =>
+      current.length === flashcards.length ? current : flashcards.map((_, index) => index),
+    );
+  }, [flashcards]);
+  const orderedFlashcards = cardOrder
+    .map((index) => flashcards[index])
+    .filter((card): card is Flashcard => Boolean(card));
+  const currentFlashcard = orderedFlashcards[flashcardIndex] ?? flashcards[flashcardIndex];
 
   if (loading)
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 px-6 text-center">
-        <Loader2 className="animate-spin text-primary" size={26} />
-        <p className="text-sm font-medium text-muted-foreground">Carregando seu material...</p>
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#F3F4F8] px-6">
+        <MascotLoading text="Carregando sua nota…" />
       </div>
     );
   if (!material) return null;
 
   const studyActions = [
     {
-      label: quiz.length ? "Fazer quiz" : "Criar quiz",
+      label: creatingStudy === "quiz" ? "Criando quiz…" : quiz.length ? "Fazer quiz" : "Criar quiz",
       icon: HelpCircle,
       pastel: "pastel-pink",
       action: () =>
         quiz.length
           ? document.getElementById("quiz")?.scrollIntoView({ behavior: "smooth" })
-          : navigate({ to: "/exam", search: { materialId } }),
+          : void createStudy("quiz"),
     },
-    ...(flashcards.length
-      ? [
-          {
-            label: "Flashcards",
-            icon: Layers,
-            pastel: "pastel-yellow",
-            action: () =>
-              document.getElementById("flashcards")?.scrollIntoView({ behavior: "smooth" }),
-          },
-        ]
-      : []),
+    {
+      label:
+        creatingStudy === "flashcards"
+          ? "Criando flashcards…"
+          : flashcards.length
+            ? "Revisar flashcards"
+            : "Criar flashcards",
+      icon: Layers,
+      pastel: "pastel-yellow",
+      action: () =>
+        flashcards.length
+          ? document.getElementById("flashcards")?.scrollIntoView({ behavior: "smooth" })
+          : void createStudy("flashcards"),
+    },
+    {
+      label: "Criar Video Overview",
+      icon: Clapperboard,
+      pastel: "pastel-peach",
+      action: () => setVideoOpen(true),
+    },
     {
       label: "Chat com a nota",
       icon: MessageCircle,
@@ -611,27 +1131,122 @@ function MaterialPage() {
       label: "Jogos de estudo",
       icon: Gamepad2,
       pastel: "pastel-mint",
-      action: () => navigate({ to: "/games/$materialId", params: { materialId } }),
-    },
-    {
-      label: "Slides",
-      icon: Presentation,
-      pastel: "pastel-lavender",
-      action: () => navigate({ to: "/slides/$materialId", params: { materialId } }),
+      action: () => setGamesOpen((open) => !open),
     },
   ];
+
+  const videoScenes: VideoScene[] = output
+    ? [
+        { title: material.title, text: output.summary.slice(0, 600) },
+        ...topics.map((topic) => ({ title: topic.title, text: topic.explanation })),
+      ].filter((scene) => scene.text.trim())
+    : [];
+
+  const currentFolder = listFolders(user.id).find((folder) => folder.id === folderId);
 
   return (
     <AppShell
       active="inicio"
       topAction={
-        <button
-          type="button"
-          onClick={() => void shareMaterial()}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
-        >
-          <Share2 size={16} /> Compartilhar ou exportar
-        </button>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setShareOpen((open) => !open)}
+            aria-expanded={shareOpen}
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            <Share2 size={16} /> Compartilhar ou exportar <ChevronDown size={15} />
+          </button>
+          {shareOpen && (
+            <>
+              <button
+                type="button"
+                aria-label="Fechar menu de exportação"
+                className="fixed inset-0 z-20 cursor-default"
+                onClick={() => setShareOpen(false)}
+              />
+              <div className="absolute right-0 z-30 mt-2 w-[min(300px,calc(100vw-2rem))] rounded-3xl border border-[#E5E7EB] bg-white p-2 shadow-[0_16px_40px_rgb(17_24_39/0.16)]">
+                {[
+                  {
+                    label: "🔗 Copiar link da nota",
+                    action: async () => {
+                      try {
+                        await navigator.clipboard.writeText(window.location.href);
+                        toast.success("Link copiado. Ele abre a nota para quem estiver logado.");
+                      } catch {
+                        toast.error("Seu navegador não permite copiar automaticamente.");
+                      }
+                    },
+                  },
+                  {
+                    label: "📤 Compartilhar resumo",
+                    action: () => void shareMaterial(),
+                  },
+                  {
+                    label: "📄 Exportar resumo (.md)",
+                    action: () => {
+                      if (!output) return toast.info("Organize a nota primeiro.");
+                      downloadTextFile(
+                        `${safeFilename(material.title)}.md`,
+                        noteMarkdown(material.title, output.summary, topics, output.transcript),
+                        "text/markdown",
+                      );
+                    },
+                  },
+                  {
+                    label: "📝 Exportar resumo (.txt)",
+                    action: () => {
+                      if (!output) return toast.info("Organize a nota primeiro.");
+                      downloadTextFile(
+                        `${safeFilename(material.title)}.txt`,
+                        noteMarkdown(material.title, output.summary, topics, output.transcript),
+                      );
+                    },
+                  },
+                  {
+                    label: "🖨️ Exportar PDF (imprimir)",
+                    action: () => {
+                      if (!output) return toast.info("Organize a nota primeiro.");
+                      const opened = printHtml(
+                        material.title,
+                        notePrintHtml(material.title, output.summary, topics, output.transcript),
+                      );
+                      if (!opened) toast.error("Permita pop-ups para gerar o PDF.");
+                    },
+                  },
+                  ...(output?.transcript
+                    ? [
+                        {
+                          label: "🎙️ Baixar transcrição",
+                          action: () => downloadTranscriptFile(),
+                        },
+                      ]
+                    : []),
+                  ...(material.source_type === "audio" || material.source_type === "video"
+                    ? [
+                        {
+                          label: "⬇️ Baixar arquivo original",
+                          action: () => void downloadAudioFile(),
+                        },
+                      ]
+                    : []),
+                ].map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      setShareOpen(false);
+                      void item.action();
+                    }}
+                    className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium text-[#374151] transition hover:bg-[#F3F4F8]"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       }
     >
       <nav aria-label="Trilha" className="flex items-center gap-1.5 text-sm text-[#6B7280]">
@@ -649,14 +1264,170 @@ function MaterialPage() {
       <div className="mt-4 rounded-[20px] bg-[#ECEEF2] p-4 sm:p-6">
         <header>
           <div className="flex items-start gap-3">
-            <span className="text-4xl leading-none" aria-hidden="true">
-              {noteEmoji(material.title, material.source_type)}
-            </span>
-            <h1 className="min-w-0 flex-1 text-2xl font-bold leading-tight tracking-tight">
-              {material.title}
-            </h1>
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setEmojiOpen((open) => !open)}
+                aria-label="Trocar emoji da nota"
+                aria-expanded={emojiOpen}
+                className="flex h-14 w-14 items-center justify-center rounded-3xl bg-white text-4xl leading-none shadow-sm transition hover:ring-2 hover:ring-[#DDD6FE]"
+              >
+                {emoji ?? noteEmoji(material.title, material.source_type)}
+              </button>
+              {emojiOpen && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Fechar seletor de emoji"
+                    className="fixed inset-0 z-20 cursor-default"
+                    onClick={() => setEmojiOpen(false)}
+                  />
+                  <div className="absolute left-0 z-30 mt-2 w-[min(320px,calc(100vw-2rem))] rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-[0_16px_40px_rgb(17_24_39/0.16)]">
+                    <p className="px-1 text-xs font-bold uppercase tracking-wide text-[#9CA3AF]">
+                      Emoji da nota
+                    </p>
+                    <div className="mt-2 grid grid-cols-8 gap-1">
+                      {[
+                        "🍍",
+                        "📚",
+                        "🧠",
+                        "🔬",
+                        "🧮",
+                        "🌍",
+                        "🎨",
+                        "💻",
+                        "📖",
+                        "✏️",
+                        "🧪",
+                        "📐",
+                        "🎵",
+                        "🏛️",
+                        "💡",
+                        "🌱",
+                        "⚖️",
+                        "🩺",
+                        "📈",
+                        "🗣️",
+                        "🧬",
+                        "⚙️",
+                        "🎓",
+                        "⭐",
+                      ].map((option) => (
+                        <button
+                          key={option}
+                          type="button"
+                          aria-label={`Usar emoji ${option}`}
+                          onClick={() => {
+                            setEmoji(option);
+                            setEmojiOverride(user.id, materialId, option);
+                            setEmojiOpen(false);
+                          }}
+                          className="flex h-9 items-center justify-center rounded-xl text-xl transition hover:bg-[#EDE9FE]"
+                        >
+                          {option}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmoji(null);
+                        setEmojiOverride(user.id, materialId, null);
+                        setEmojiOpen(false);
+                      }}
+                      className="mt-2 w-full rounded-full py-2 text-sm font-medium text-[#7C3AED] transition hover:bg-[#F5F3FF]"
+                    >
+                      Voltar ao emoji automático
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+            {editingTitle ? (
+              <form
+                className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void saveTitle();
+                }}
+              >
+                <input
+                  autoFocus
+                  value={titleDraft}
+                  onChange={(event) => setTitleDraft(event.target.value)}
+                  maxLength={120}
+                  aria-label="Título da nota"
+                  className="h-12 min-w-0 flex-1 rounded-2xl border border-[#A855F7] bg-white px-4 text-lg font-bold outline-none"
+                />
+                <button
+                  type="submit"
+                  className="h-11 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 text-sm font-semibold text-white"
+                >
+                  Salvar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingTitle(false)}
+                  className="h-11 rounded-full bg-white px-4 text-sm font-medium text-[#374151]"
+                >
+                  Cancelar
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setTitleDraft(material.title);
+                  setEditingTitle(true);
+                }}
+                aria-label={`Editar título: ${material.title}`}
+                className="min-w-0 flex-1 rounded-2xl text-left transition hover:bg-white/60"
+              >
+                <h1 className="text-2xl font-bold leading-tight tracking-tight">
+                  {material.title}
+                </h1>
+                <span className="text-xs font-medium text-[#9CA3AF]">Toque para editar</span>
+              </button>
+            )}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-[#6B7280]">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setFolderOpen((open) => !open)}
+                aria-expanded={folderOpen}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 font-medium text-[#374151] shadow-sm transition hover:ring-2 hover:ring-[#DDD6FE]"
+              >
+                📁 {currentFolder ? currentFolder.name : "Adicionar à pasta"}
+                <ChevronDown size={14} className="text-[#9CA3AF]" />
+              </button>
+              {folderOpen && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Fechar menu de pastas"
+                    className="fixed inset-0 z-20 cursor-default"
+                    onClick={() => setFolderOpen(false)}
+                  />
+                  <div className="absolute left-0 z-30 mt-2">
+                    <FolderMenu
+                      userId={user.id}
+                      counts={{}}
+                      selectedId={folderId}
+                      allowAll
+                      onSelect={(nextFolderId) => {
+                        assignFolder(user.id, materialId, nextFolderId);
+                        setFolderId(nextFolderId);
+                        setFolderOpen(false);
+                        toast.success(
+                          nextFolderId ? "Nota adicionada à pasta." : "Nota removida da pasta.",
+                        );
+                      }}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
             <span className="rounded-full bg-white px-3 py-1 font-medium text-[#374151]">
               {sourceLabel(material.source_type)}
             </span>
@@ -681,42 +1452,113 @@ function MaterialPage() {
         </header>
 
         <section aria-label="Fontes" className="mt-6">
-          <h2 className="text-[15px] font-semibold text-[#7C3AED]">Fontes (1)</h2>
-          <button
-            type="button"
-            onClick={() => {
-              if (output?.transcript) {
-                document
-                  .getElementById("transcricao")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
-              } else if (sourceUrl) {
-                window.open(sourceUrl, "_blank", "noopener,noreferrer");
-              } else {
-                toast.info("A fonte aparece aqui quando o material terminar de organizar.");
-              }
-            }}
-            className="mt-2 flex w-full items-center gap-4 rounded-3xl border border-[#E5E7EB] bg-white px-5 py-4 text-left transition hover:border-[#DDD6FE]"
-          >
-            <span
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
-              aria-hidden="true"
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[15px] font-semibold text-[#7C3AED]">
+              Fontes ({1 + extraSources.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setAddSourceOpen(true)}
+              className="inline-flex h-9 items-center gap-1 rounded-full bg-[#ECEEF2] px-4 text-sm font-medium text-[#374151] transition hover:bg-[#E5E7EB]"
             >
-              {sourceEmoji(material.source_type)}
-            </span>
-            <span className="min-w-0 flex-1">
-              <strong className="block truncate text-[15px] font-semibold">{material.title}</strong>
-              <span className="mt-0.5 block text-[13px] text-[#6B7280]">
-                {sourceLabel(material.source_type)}
-                {output?.transcript ? " · Toque para ver a transcrição" : ""}
+              <Plus size={15} /> Adicionar fonte
+            </button>
+          </div>
+          <div className="mt-2 space-y-2">
+            <button
+              type="button"
+              onClick={() =>
+                setSourceSheet({
+                  title: material.title,
+                  sourceType: material.source_type,
+                  transcript: output?.transcript ?? "",
+                  audioUrl: material.source_type === "audio" ? sourceUrl : null,
+                  childId: null,
+                  storagePath: material.storage_path,
+                })
+              }
+              className="flex w-full items-center gap-4 rounded-3xl border border-[#E5E7EB] bg-white px-5 py-4 text-left transition hover:border-[#DDD6FE]"
+            >
+              <span
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
+                aria-hidden="true"
+              >
+                {sourceEmoji(material.source_type)}
               </span>
-            </span>
-            <ChevronRight className="shrink-0 text-[#9CA3AF]" size={20} />
-          </button>
+              <span className="min-w-0 flex-1">
+                <strong className="block truncate text-[15px] font-semibold">
+                  {material.title}
+                </strong>
+                <span className="mt-0.5 block text-[13px] text-[#6B7280]">
+                  {sourceLabel(material.source_type)}
+                  {output?.transcript ? " · Toque para ver a transcrição" : " · Fonte principal"}
+                </span>
+              </span>
+              <ChevronRight className="shrink-0 text-[#9CA3AF]" size={20} />
+            </button>
+            {extraSources.map((source) => {
+              const child = childOutputs[source.childId];
+              return (
+                <button
+                  key={source.childId}
+                  type="button"
+                  onClick={async () => {
+                    let audioUrl: string | null = null;
+                    if (source.sourceType === "audio") {
+                      const { data } = await supabase.storage
+                        .from("study-materials")
+                        .createSignedUrl(source.storagePath, 60 * 60);
+                      audioUrl = data?.signedUrl ?? null;
+                    }
+                    setSourceSheet({
+                      title: source.title,
+                      sourceType: source.sourceType,
+                      transcript: child?.transcript ?? "",
+                      audioUrl,
+                      childId: source.childId,
+                      storagePath: source.storagePath,
+                    });
+                  }}
+                  className="flex w-full items-center gap-4 rounded-3xl border border-[#E5E7EB] bg-white px-5 py-4 text-left transition hover:border-[#DDD6FE]"
+                >
+                  <span
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
+                    aria-hidden="true"
+                  >
+                    {sourceEmoji(source.sourceType)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block truncate text-[15px] font-semibold">
+                      {source.title}
+                    </strong>
+                    <span className="mt-0.5 block text-[13px] text-[#6B7280]">
+                      {sourceLabel(source.sourceType)} ·{" "}
+                      {source.merged
+                        ? "Incorporada à nota"
+                        : child?.status === "failed"
+                          ? "Falhou ao processar"
+                          : child?.summary
+                            ? "Pronta para incorporar"
+                            : "Processando…"}
+                    </span>
+                  </span>
+                  <ChevronRight className="shrink-0 text-[#9CA3AF]" size={20} />
+                </button>
+              );
+            })}
+          </div>
         </section>
 
         {sourceUrl && material.source_type === "audio" && (
           <div className="mt-4">
-            <AudioPlayer src={sourceUrl} />
+            <AudioPlayer
+              src={sourceUrl}
+              seekSignal={seekSignal}
+              onDownloadAudio={() => void downloadAudioFile()}
+              {...(output?.transcript
+                ? { onDownloadTranscript: () => downloadTranscriptFile() }
+                : {})}
+            />
           </div>
         )}
         {sourceUrl && material.source_type === "video" && (
@@ -825,6 +1667,64 @@ function MaterialPage() {
                   </button>
                 ))}
               </div>
+              {gamesOpen && (
+                <div className="mt-3 grid gap-2 rounded-3xl border border-[#E5E7EB] bg-white p-3 sm:grid-cols-2">
+                  {(
+                    [
+                      ["combinar", "🧩", "Jogo de combinar", "Ache pergunta e resposta"],
+                      ["gravidade", "🪐", "Jogo da gravidade", "Responda antes de cair"],
+                      ["blocos", "🧱", "Jogo de blocos", "Quebre a parede acertando"],
+                      ["cobrinha", "🐍", "Jogo da cobrinha", "Coma a resposta certa"],
+                    ] as const
+                  ).map(([jogo, emoji, label, detail]) => (
+                    <button
+                      key={jogo}
+                      type="button"
+                      onClick={() =>
+                        navigate({
+                          to: "/games/$materialId",
+                          params: { materialId },
+                          search: { jogo },
+                        })
+                      }
+                      className="flex items-center gap-3 rounded-2xl px-4 py-3 text-left transition hover:bg-[#F5F3FF]"
+                    >
+                      <span className="text-2xl" aria-hidden="true">
+                        {emoji}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <strong className="block text-sm font-semibold">{label}</strong>
+                        <span className="block text-xs text-[#6B7280]">{detail}</span>
+                      </span>
+                      <ChevronRight size={17} className="shrink-0 text-[#9CA3AF]" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => navigate({ to: "/slides/$materialId", params: { materialId } })}
+                className="mt-3 flex min-h-[72px] w-full items-center gap-3.5 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#DDD6FE] active:scale-[0.99]"
+              >
+                <span className="pastel-circle pastel-lavender h-11 w-11">
+                  <Presentation size={20} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 text-[15px] font-semibold text-[#7C3AED]">
+                    Gerar slides a partir da nota
+                    <span className="rounded-full bg-[#A855F7] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                      Novo
+                    </span>
+                  </span>
+                  <span className="block text-[13px] text-[#6B7280]">
+                    Apresentação pronta para revisar e exportar
+                  </span>
+                </span>
+                <span className="hidden shrink-0 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 py-2 text-sm font-semibold text-white sm:inline-flex">
+                  Gerar apresentação
+                </span>
+                <ChevronRight className="shrink-0 text-[#9CA3AF] sm:hidden" size={19} />
+              </button>
             </section>
 
             <nav
@@ -938,8 +1838,18 @@ function MaterialPage() {
                     </Button>
                   </div>
                 </div>
-                <div className="mt-5 max-h-[55dvh] overflow-y-auto whitespace-pre-wrap rounded-2xl bg-[#F3F4F8] p-5 text-sm leading-7 text-[#374151]">
-                  {output.transcript}
+                <div className="mt-5 max-h-[55dvh] overflow-y-auto rounded-2xl bg-[#F3F4F8] p-5">
+                  <TranscriptBlocks
+                    transcript={output.transcript}
+                    {...(material.source_type === "audio"
+                      ? {
+                          onSeek: (seconds: number) => {
+                            setSeekSignal({ seconds, nonce: Date.now() });
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          },
+                        }
+                      : {})}
+                  />
                 </div>
               </section>
             )}
@@ -951,50 +1861,137 @@ function MaterialPage() {
               >
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-lg font-semibold text-[#7C3AED]">Flashcards</h2>
-                  <span className="text-[13px] text-[#6B7280]">
-                    {flashcardIndex + 1} / {flashcards.length}
+                  <span className="text-[13px] tabular-nums text-[#6B7280]">
+                    {Math.min(flashcardIndex + 1, orderedFlashcards.length)} /{" "}
+                    {orderedFlashcards.length}
+                    {Object.keys(cardResults).length > 0 &&
+                      ` · ${Object.values(cardResults).filter(Boolean).length} acertos`}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowAnswer((value) => !value)}
-                  aria-label={
-                    showAnswer ? "Mostrar pergunta do flashcard" : "Mostrar resposta do flashcard"
-                  }
-                  className="mt-5 min-h-48 w-full rounded-3xl bg-[#F3F4F8] p-6 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]/40"
-                >
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#7C3AED]">
-                    {showAnswer ? "Resposta" : "Pergunta"}
-                  </p>
-                  <p className="mt-3 text-lg font-semibold leading-relaxed">
-                    {showAnswer ? currentFlashcard?.answer : currentFlashcard?.question}
-                  </p>
-                </button>
-                <div className="mt-4 flex justify-between gap-3">
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#ECEEF2]">
+                  <div
+                    className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED)] transition-all"
+                    style={{
+                      width: `${((flashcardIndex + 1) / Math.max(1, orderedFlashcards.length)) * 100}%`,
+                    }}
+                  />
+                </div>
+                <div className="mx-auto mt-5 max-w-[640px]" style={{ perspective: "1200px" }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowAnswer((value) => !value)}
+                    aria-label={
+                      showAnswer ? "Mostrar pergunta" : "Toque para virar e ver a resposta"
+                    }
+                    className="relative block min-h-[300px] w-full text-left transition-transform duration-500 [transform-style:preserve-3d] sm:min-h-[360px]"
+                    style={{ transform: showAnswer ? "rotateY(180deg)" : "rotateY(0deg)" }}
+                  >
+                    <span className="absolute inset-0 flex flex-col rounded-[24px] border border-[#E5E7EB] bg-white p-6 shadow-[0_10px_30px_rgb(17_24_39/0.08)] [backface-visibility:hidden] sm:p-8">
+                      <span className="text-xs font-bold uppercase tracking-wide text-[#7C3AED]">
+                        Pergunta
+                      </span>
+                      <span className="mt-4 flex-1 text-xl font-semibold leading-relaxed">
+                        {currentFlashcard?.question}
+                      </span>
+                      <span className="text-center text-sm font-medium text-[#9CA3AF]">
+                        Toque para virar
+                      </span>
+                    </span>
+                    <span
+                      className="absolute inset-0 flex flex-col rounded-[24px] border border-[#DDD6FE] bg-[#F5F3FF] p-6 shadow-[0_10px_30px_rgb(17_24_39/0.08)] [backface-visibility:hidden] sm:p-8"
+                      style={{ transform: "rotateY(180deg)" }}
+                    >
+                      <span className="text-xs font-bold uppercase tracking-wide text-[#7C3AED]">
+                        Resposta
+                      </span>
+                      <span className="mt-4 flex-1 overflow-y-auto text-lg leading-relaxed">
+                        {currentFlashcard?.answer}
+                      </span>
+                      <span className="text-center text-sm font-medium text-[#9CA3AF]">
+                        Toque para voltar
+                      </span>
+                    </span>
+                  </button>
+                </div>
+                {showAnswer && (
+                  <div className="mx-auto mt-4 grid max-w-[640px] grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCardResults((current) => ({
+                          ...current,
+                          [cardOrder[flashcardIndex] ?? flashcardIndex]: false,
+                        }));
+                        setShowAnswer(false);
+                        setFlashcardIndex((value) =>
+                          Math.min(orderedFlashcards.length - 1, value + 1),
+                        );
+                      }}
+                      className="h-12 rounded-full bg-[#FEF2F2] font-semibold text-[#DC2626] ring-1 ring-[#FECACA] transition hover:bg-[#FEE2E2]"
+                    >
+                      ✕ Errei
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCardResults((current) => ({
+                          ...current,
+                          [cardOrder[flashcardIndex] ?? flashcardIndex]: true,
+                        }));
+                        setShowAnswer(false);
+                        const next = Math.min(orderedFlashcards.length - 1, flashcardIndex + 1);
+                        setFlashcardIndex(next);
+                        void saveProgress(
+                          Math.max(
+                            progress,
+                            Math.round(((next + 1) / orderedFlashcards.length) * 70),
+                          ),
+                        );
+                      }}
+                      className="h-12 rounded-full bg-[#D1FAE5] font-semibold text-[#065F46] ring-1 ring-[#6EE7B7] transition hover:bg-[#A7F3D0]"
+                    >
+                      ✓ Acertei
+                    </button>
+                  </div>
+                )}
+                <div className="mx-auto mt-4 flex max-w-[640px] items-center justify-between gap-3">
                   <Button
                     variant="outline"
                     disabled={flashcardIndex === 0}
                     onClick={() => {
-                      setFlashcardIndex((i) => i - 1);
+                      setFlashcardIndex((value) => value - 1);
                       setShowAnswer(false);
                     }}
                   >
-                    <ChevronLeft size={17} />
-                    Anterior
+                    <ChevronLeft size={17} /> Anterior
                   </Button>
-                  <Button
+                  <button
+                    type="button"
                     onClick={() => {
-                      const next = Math.min(flashcards.length - 1, flashcardIndex + 1);
-                      setFlashcardIndex(next);
+                      setCardOrder((current) => {
+                        const deck = [...current];
+                        for (let i = deck.length - 1; i > 0; i--) {
+                          const j = Math.floor(Math.random() * (i + 1));
+                          [deck[i], deck[j]] = [deck[j], deck[i]];
+                        }
+                        return deck;
+                      });
+                      setFlashcardIndex(0);
                       setShowAnswer(false);
-                      void saveProgress(
-                        Math.max(progress, Math.round(((next + 1) / flashcards.length) * 70)),
-                      );
+                      toast.success("Flashcards embaralhados.");
                     }}
-                    disabled={flashcardIndex === flashcards.length - 1}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#F3F4F8] px-4 text-sm font-medium text-[#374151] transition hover:bg-[#ECEEF2]"
                   >
-                    Próximo
-                    <ChevronRight size={17} />
+                    <Shuffle size={15} /> Embaralhar
+                  </button>
+                  <Button
+                    disabled={flashcardIndex >= orderedFlashcards.length - 1}
+                    onClick={() => {
+                      setFlashcardIndex((value) => value + 1);
+                      setShowAnswer(false);
+                    }}
+                  >
+                    Próximo <ChevronRight size={17} />
                   </Button>
                 </div>
               </section>
@@ -1005,87 +2002,132 @@ function MaterialPage() {
                 id="quiz"
                 className="mt-4 scroll-mt-36 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7"
               >
-                <h2 className="text-lg font-semibold text-[#7C3AED]">Quiz</h2>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F3F4F8] p-3 text-sm">
-                  <span className="font-medium">
-                    {answeredQuizCount} de {quiz.length} respondidas
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold text-[#7C3AED]">Quiz</h2>
+                  <span className="text-[13px] tabular-nums text-[#6B7280]">
+                    {quizDone
+                      ? `Placar: ${quizScore}/${quiz.length}`
+                      : `Questão ${Math.min(quizIndex + 1, quiz.length)} de ${quiz.length} · ${quizScore} acertos`}
                   </span>
-                  {quizSubmitted && quizCompleted && (
-                    <span className="font-bold text-[#7C3AED]">
-                      Resultado: {correctQuizCount}/{quiz.length}
-                    </span>
-                  )}
                 </div>
-                <div className="mt-5 space-y-4">
-                  {quiz.map((item, index) => {
-                    const selected = quizAnswers[index];
-                    const correct = selected === item["answer"];
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#ECEEF2]">
+                  <div
+                    className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] transition-all"
+                    style={{
+                      width: `${((quizDone ? quiz.length : quizIndex) / quiz.length) * 100}%`,
+                    }}
+                  />
+                </div>
+                {quizDone ? (
+                  <div className="py-10 text-center">
+                    <p className="text-6xl" aria-hidden="true">
+                      🍍
+                    </p>
+                    <h3 className="mt-4 text-2xl font-bold">
+                      Você acertou {quizScore} de {quiz.length}
+                    </h3>
+                    <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6B7280]">
+                      {quizScore === quiz.length
+                        ? "Perfeito! Você dominou esta nota."
+                        : quizScore >= quiz.length / 2
+                          ? "Bom trabalho! Revise os flashcards dos pontos que errou."
+                          : "Vale reler o resumo e tentar de novo — a repetição fixa o conteúdo."}
+                    </p>
+                    <Button
+                      className="mt-6"
+                      onClick={() => {
+                        setQuizIndex(0);
+                        setQuizPicked(null);
+                        setQuizScore(0);
+                        setQuizDone(false);
+                      }}
+                    >
+                      Refazer quiz
+                    </Button>
+                  </div>
+                ) : (
+                  (() => {
+                    const item = quiz[quizIndex];
+                    if (!item) return null;
                     return (
-                      <article key={index} className="rounded-2xl bg-[#F3F4F8] p-4">
-                        <p className="font-semibold">
-                          {index + 1}. {item["question"]}
-                        </p>
-                        <div className="mt-3 grid gap-2">
-                          {item.options.map((option) => (
-                            <button
-                              type="button"
-                              key={option}
-                              onClick={() => {
-                                setQuizAnswers((current) => ({ ...current, [index]: option }));
-                                setQuizSubmitted(false);
-                              }}
-                              aria-pressed={selected === option}
-                              className={`min-h-11 rounded-2xl border bg-white px-4 py-3 text-left text-sm transition ${
-                                selected === option
-                                  ? quizSubmitted
-                                    ? correct
+                      <div className="mx-auto mt-6 max-w-2xl">
+                        <p className="text-lg font-semibold leading-relaxed">{item.question}</p>
+                        <div className="mt-4 grid gap-2">
+                          {item.options.map((option, optionIndex) => {
+                            const picked = quizPicked === option;
+                            const isAnswer = option === item.answer;
+                            return (
+                              <button
+                                key={option}
+                                type="button"
+                                disabled={quizPicked !== null}
+                                onClick={() => {
+                                  setQuizPicked(option);
+                                  if (isAnswer) setQuizScore((value) => value + 1);
+                                }}
+                                aria-pressed={picked}
+                                className={`flex min-h-12 items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-medium transition ${
+                                  quizPicked === null
+                                    ? "border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#A855F7] hover:bg-[#EDE9FE]"
+                                    : isAnswer
                                       ? "border-[#6EE7B7] bg-[#D1FAE5]"
-                                      : "border-[#FCA5A5] bg-[#FEF2F2]"
-                                    : "border-[#A855F7] bg-[#EDE9FE]"
-                                  : "border-[#E5E7EB] hover:border-[#DDD6FE]"
-                              }`}
-                            >
-                              {option}
-                            </button>
-                          ))}
+                                      : picked
+                                        ? "border-[#FCA5A5] bg-[#FEF2F2]"
+                                        : "border-[#E5E7EB] bg-white opacity-60"
+                                }`}
+                              >
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#7C3AED] ring-1 ring-[#E5E7EB]">
+                                  {"ABCD"[optionIndex] ?? optionIndex + 1}
+                                </span>
+                                <span className="flex-1">{option}</span>
+                                {quizPicked !== null && isAnswer && (
+                                  <span aria-hidden="true">✓</span>
+                                )}
+                                {picked && !isAnswer && <span aria-hidden="true">✕</span>}
+                              </button>
+                            );
+                          })}
                         </div>
-                        {selected && quizSubmitted && (
-                          <div className="mt-3 rounded-2xl bg-white p-3 text-sm">
-                            <strong>{correct ? "Correto!" : `Resposta: ${item["answer"]}`}</strong>
-                            <p className="mt-1 text-[#6B7280]">{item["explanation"]}</p>
+                        {quizPicked !== null && (
+                          <div
+                            className={`mt-4 rounded-2xl p-4 text-sm leading-6 ${
+                              quizPicked === item.answer
+                                ? "bg-[#D1FAE5] text-[#065F46]"
+                                : "bg-[#FEF2F2] text-[#991B1B]"
+                            }`}
+                            role="status"
+                          >
+                            <strong>
+                              {quizPicked === item.answer
+                                ? "Correto! 🎉"
+                                : `Não foi dessa vez. Resposta: ${item.answer}`}
+                            </strong>
+                            {item.explanation && <p className="mt-1">{item.explanation}</p>}
                           </div>
                         )}
-                      </article>
+                        <div className="mt-5 flex justify-end">
+                          <Button
+                            disabled={quizPicked === null}
+                            onClick={() => {
+                              if (quizIndex >= quiz.length - 1) {
+                                setQuizDone(true);
+                                void saveProgress(
+                                  Math.max(progress, Math.round((quizScore / quiz.length) * 100)),
+                                );
+                              } else {
+                                setQuizIndex((value) => value + 1);
+                                setQuizPicked(null);
+                              }
+                            }}
+                          >
+                            {quizIndex >= quiz.length - 1 ? "Ver resultado" : "Continuar"}
+                            <ChevronRight size={17} />
+                          </Button>
+                        </div>
+                      </div>
                     );
-                  })}
-                </div>
-                <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-                  <Button
-                    variant="outline"
-                    className="w-full sm:w-auto"
-                    onClick={resetQuiz}
-                    disabled={answeredQuizCount === 0}
-                  >
-                    Refazer quiz
-                  </Button>
-                  <Button
-                    className="w-full sm:w-auto"
-                    variant="secondary"
-                    onClick={() => {
-                      setQuizSubmitted(true);
-                      if (quizCompleted)
-                        void saveProgress(Math.round((correctQuizCount / quiz.length) * 100));
-                    }}
-                    disabled={!quizCompleted}
-                  >
-                    <CheckCircle2 size={17} />
-                    {quizCompleted
-                      ? quizSubmitted
-                        ? "Resultado atualizado"
-                        : "Ver resultado"
-                      : "Responda todas as questões"}
-                  </Button>
-                </div>
+                  })()
+                )}
               </section>
             )}
 
@@ -1164,10 +2206,7 @@ function MaterialPage() {
                   navigate({
                     to: "/chat/$materialId",
                     params: { materialId },
-                    search: {
-                      pergunta:
-                        "Reescreva esta nota de forma mais clara e organizada, mantendo todo o conteúdo importante.",
-                    },
+                    search: { rascunho: "Reescreva minhas notas para ", modo: "reescrever" },
                   })
                 }
                 className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
@@ -1212,53 +2251,102 @@ function MaterialPage() {
       </p>
 
       {translateOpen && output && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#111827]/30 p-3 sm:items-center">
-          <div className="w-full max-w-lg rounded-[24px] bg-white p-6 shadow-2xl sm:p-8">
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
+          <div className="max-h-[94dvh] w-full max-w-lg overflow-y-auto rounded-t-[24px] bg-white p-6 shadow-2xl sm:rounded-[24px] sm:p-8">
             <div className="flex items-center justify-between gap-4">
-              <h2 className="text-2xl font-semibold tracking-tight">Traduzir anotação</h2>
+              <h2 className="text-xl font-semibold tracking-tight">Traduzir nota</h2>
               <button
                 type="button"
                 onClick={() => setTranslateOpen(false)}
                 aria-label="Fechar"
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
               >
-                ×
+                <X size={19} />
               </button>
             </div>
-            <label className="mt-6 block text-sm font-semibold" htmlFor="translation-language">
+            <p className="mt-1 text-sm text-[#6B7280]">
+              Traduz resumo, tópicos e transcrição sem alterar o original.
+            </p>
+            <label className="mt-5 block text-sm font-semibold" htmlFor="translation-language">
               Idioma
             </label>
-            <input
+            <select
               id="translation-language"
               value={language}
               onChange={(event) => setLanguage(event.target.value)}
-              placeholder="Ex.: English, Español, 日本語, العربية..."
-              className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
-              list="pineapple-language-suggestions"
-            />
-            <datalist id="pineapple-language-suggestions">
-              {[
-                "English",
-                "Español",
-                "Français",
-                "Deutsch",
-                "Italiano",
-                "日本語",
-                "한국어",
-                "中文",
-                "العربية",
-                "Português",
-              ].map((item) => (
-                <option key={item} value={item} />
+              className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#A855F7]"
+            >
+              {TRANSLATE_LANGUAGES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
               ))}
-            </datalist>
+            </select>
             <Button className="mt-4 min-h-12 w-full" onClick={() => void translateNote()}>
               Traduzir com IA
             </Button>
             {translated && (
-              <div className="mt-5 max-h-72 overflow-y-auto rounded-2xl bg-[#F3F4F8] p-4 text-sm leading-6">
-                <strong>Resumo</strong>
+              <div className="mt-5 max-h-[46dvh] overflow-y-auto rounded-3xl bg-[#F3F4F8] p-5 text-sm leading-6">
+                <strong className="text-[#7C3AED]">Resumo traduzido</strong>
                 <p className="mt-2 whitespace-pre-line">{translated.summary}</p>
+                {translated.topics.length > 0 && (
+                  <>
+                    <strong className="mt-5 block text-[#7C3AED]">Tópicos</strong>
+                    {translated.topics.map((topic) => (
+                      <div key={topic.title} className="mt-3">
+                        <p className="font-semibold">{topic.title}</p>
+                        <p className="text-[#6B7280]">{topic.explanation}</p>
+                      </div>
+                    ))}
+                  </>
+                )}
+                {translatedTranscript && (
+                  <>
+                    <strong className="mt-5 block text-[#7C3AED]">Transcrição traduzida</strong>
+                    <p className="mt-2 whitespace-pre-line">{translatedTranscript}</p>
+                  </>
+                )}
+              </div>
+            )}
+            {translated && (
+              <div className="mt-4 flex gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    void navigator.clipboard
+                      ?.writeText(
+                        noteMarkdown(
+                          material.title,
+                          translated.summary,
+                          translated.topics,
+                          translatedTranscript,
+                        ),
+                      )
+                      .then(() => toast.success("Tradução copiada."))
+                      .catch(() => toast.error("Não foi possível copiar."));
+                  }}
+                >
+                  <Copy size={15} /> Copiar
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() =>
+                    downloadTextFile(
+                      `${safeFilename(material.title)}-traducao.md`,
+                      noteMarkdown(
+                        material.title,
+                        translated.summary,
+                        translated.topics,
+                        translatedTranscript,
+                      ),
+                      "text/markdown",
+                    )
+                  }
+                >
+                  <Download size={15} /> Baixar .md
+                </Button>
               </div>
             )}
           </div>
@@ -1266,58 +2354,285 @@ function MaterialPage() {
       )}
 
       {showMindMap && output && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#111827]/30 p-3 sm:items-center">
-          <div className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-[24px] bg-white p-6 shadow-2xl sm:p-8">
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
+          <div className="max-h-[96dvh] w-full max-w-4xl overflow-y-auto rounded-t-[24px] bg-white p-5 shadow-2xl sm:rounded-[24px] sm:p-6">
             <div className="flex items-center justify-between gap-4">
-              <h2 className="text-2xl font-semibold tracking-tight">Mapa mental</h2>
+              <h2 className="text-xl font-semibold tracking-tight">Mapa mental</h2>
               <button
                 type="button"
                 onClick={() => setShowMindMap(false)}
                 aria-label="Fechar"
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
               >
-                ×
+                <X size={19} />
               </button>
             </div>
-            <div className="mt-6 rounded-3xl bg-[#F3F4F8] p-5 text-center">
-              <div className="mx-auto max-w-xs rounded-2xl bg-white p-5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#9CA3AF]">
-                  Tema central
-                </p>
-                <p className="mt-2 text-xl font-bold">{material.title}</p>
+            {mindMapLoading ? (
+              <MascotLoading text="Gerando seu mapa mental…" />
+            ) : (
+              <div className="mt-4">
+                <MindMap
+                  data={{
+                    center: mindMap?.center || material.title,
+                    branches:
+                      mindMap?.branches ??
+                      topics.map((topic) => ({
+                        title: topic.title,
+                        children: topic.explanation
+                          .split(/(?<=[.!?])\s+/)
+                          .map((sentence) => sentence.trim())
+                          .filter(Boolean)
+                          .slice(0, 3)
+                          .map((sentence) =>
+                            sentence.length > 60 ? `${sentence.slice(0, 57)}…` : sentence,
+                          ),
+                      })),
+                  }}
+                />
               </div>
-              <div className="mt-6 grid gap-3 text-left sm:grid-cols-2">
-                {mindMapLoading ? (
-                  <div className="py-10 text-center text-sm text-[#6B7280]">
-                    Gerando seu mapa mental…
-                  </div>
-                ) : (
-                  (
-                    mindMap?.branches ??
-                    topics.map((topic) => ({
-                      title: topic.title,
-                      explanation: topic.explanation,
-                      children: [],
-                    }))
-                  ).map((topic) => (
-                    <div key={topic.title} className="rounded-2xl bg-white p-4">
-                      <p className="font-semibold text-[#7C3AED]">{topic.title}</p>
-                      {"children" in topic && Array.isArray(topic.children) ? (
-                        <ul className="mt-2 space-y-1 text-sm leading-6 text-[#6B7280]">
-                          {topic.children.map((child) => (
-                            <li key={child}>• {child}</li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="mt-1 text-sm leading-6 text-[#6B7280]">
-                          {"explanation" in topic ? String(topic.explanation) : ""}
-                        </p>
-                      )}
-                    </div>
-                  ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {videoOpen && output && (
+        <VideoOverview
+          title={material.title}
+          scenes={videoScenes}
+          onClose={() => setVideoOpen(false)}
+        />
+      )}
+
+      {sourceSheet && (
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
+          <div className="flex max-h-[94dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-2xl sm:rounded-[24px]">
+            <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-[#E5E7EB] sm:hidden" />
+            <div className="flex items-start justify-between gap-3 px-6 pb-2 pt-5">
+              <div className="min-w-0">
+                <h2 className="truncate text-xl font-semibold tracking-tight">
+                  {sourceEmoji(sourceSheet.sourceType)} {sourceSheet.title}
+                </h2>
+                <p className="text-[13px] text-[#6B7280]">
+                  {sourceLabel(sourceSheet.sourceType)}
+                  {sourceSheet.childId ? " · Fonte adicional" : " · Fonte principal"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSourceSheet(null)}
+                aria-label="Fechar"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+              >
+                <X size={19} />
+              </button>
+            </div>
+            <div className="overflow-y-auto px-6 pb-6">
+              {sourceSheet.audioUrl && (
+                <div className="mt-2">
+                  <AudioPlayer
+                    src={sourceSheet.audioUrl}
+                    seekSignal={sheetSeek}
+                    onDownloadAudio={() => void downloadAudioFile(sourceSheet.storagePath)}
+                    {...(sourceSheet.transcript
+                      ? {
+                          onDownloadTranscript: () =>
+                            downloadTextFile(
+                              `${safeFilename(sourceSheet.title)}-transcricao.txt`,
+                              sourceSheet.transcript,
+                            ),
+                        }
+                      : {})}
+                  />
+                </div>
+              )}
+              {sourceSheet.transcript ? (
+                <div className="mt-4 rounded-3xl bg-[#F3F4F8] p-5">
+                  <h3 className="mb-3 text-sm font-semibold text-[#7C3AED]">Transcrição</h3>
+                  <TranscriptBlocks
+                    transcript={sourceSheet.transcript}
+                    {...(sourceSheet.audioUrl
+                      ? {
+                          onSeek: (seconds: number) => setSheetSeek({ seconds, nonce: Date.now() }),
+                        }
+                      : {})}
+                  />
+                </div>
+              ) : (
+                <p className="mt-4 rounded-3xl bg-[#F3F4F8] p-5 text-sm leading-6 text-[#6B7280]">
+                  A transcrição aparece aqui quando esta fonte terminar de processar.
+                </p>
+              )}
+              <div className="mt-5 flex flex-wrap gap-2">
+                {sourceSheet.transcript && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadTextFile(
+                        `${safeFilename(sourceSheet.title)}-transcricao.txt`,
+                        sourceSheet.transcript,
+                      )
+                    }
+                    className="inline-flex h-11 items-center gap-2 rounded-full bg-[#ECEEF2] px-4 text-sm font-medium text-[#374151] transition hover:bg-[#E5E7EB]"
+                  >
+                    <Download size={15} /> Baixar transcrição
+                  </button>
                 )}
+                {(sourceSheet.sourceType === "audio" || sourceSheet.sourceType === "video") && (
+                  <button
+                    type="button"
+                    onClick={() => void downloadAudioFile(sourceSheet.storagePath)}
+                    className="inline-flex h-11 items-center gap-2 rounded-full bg-[#ECEEF2] px-4 text-sm font-medium text-[#374151] transition hover:bg-[#E5E7EB]"
+                  >
+                    <Download size={15} /> Baixar arquivo
+                  </button>
+                )}
+                {sourceSheet.sourceType === "url" && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.open(sourceSheet.storagePath, "_blank", "noopener,noreferrer")
+                    }
+                    className="inline-flex h-11 items-center gap-2 rounded-full bg-[#ECEEF2] px-4 text-sm font-medium text-[#374151] transition hover:bg-[#E5E7EB]"
+                  >
+                    Abrir link original
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (sourceSheet.childId) {
+                      const source = extraSources.find(
+                        (item) => item.childId === sourceSheet.childId,
+                      );
+                      if (source) void deleteExtraSource(source);
+                    } else {
+                      setSourceSheet(null);
+                      void deleteMaterial();
+                    }
+                  }}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FEF2F2] px-4 text-sm font-medium text-[#DC2626] ring-1 ring-[#FECACA] transition hover:bg-[#FEE2E2]"
+                >
+                  <Trash2 size={15} /> Excluir fonte
+                </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {addSourceOpen && (
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
+          <div className="max-h-[94dvh] w-full max-w-[720px] overflow-y-auto rounded-t-[24px] bg-white p-6 shadow-2xl sm:rounded-[24px]">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl font-semibold tracking-tight">Adicionar fonte</h2>
+              <button
+                type="button"
+                onClick={() => setAddSourceOpen(false)}
+                aria-label="Fechar"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+              >
+                <X size={19} />
+              </button>
+            </div>
+            <p className="mt-1 text-sm text-[#6B7280]">
+              A nova fonte é processada e incorporada ao resumo e à transcrição desta nota.
+            </p>
+            <div
+              className="mt-5 grid grid-cols-4 gap-1 rounded-full bg-[#ECEEF2] p-1"
+              role="tablist"
+              aria-label="Tipo de fonte"
+            >
+              {(
+                [
+                  ["audio", "🎙️ Áudio"],
+                  ["document", "📄 Documento"],
+                  ["link", "🔗 Link"],
+                  ["text", "✏️ Texto"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  aria-selected={addSourceTab === value}
+                  onClick={() => setAddSourceTab(value)}
+                  className={`h-10 rounded-full text-[13px] font-semibold transition sm:text-sm ${
+                    addSourceTab === value
+                      ? "bg-white text-[#111827] shadow-sm"
+                      : "text-[#6B7280] hover:text-[#111827]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {(addSourceTab === "audio" || addSourceTab === "document") && (
+              <label className="mt-5 flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#DDD6FE] bg-[#F5F3FF] px-5 py-6 text-center transition hover:border-[#A855F7]">
+                <span className="text-3xl" aria-hidden="true">
+                  {addSourceTab === "audio" ? "🎙️" : "📄"}
+                </span>
+                <span className="max-w-full truncate text-[15px] font-medium">
+                  {addSourceFile?.name ??
+                    (addSourceTab === "audio"
+                      ? "Selecionar arquivo de áudio ou vídeo"
+                      : "Selecionar documento")}
+                </span>
+                <span className="text-[13px] text-[#6B7280]">Até 200 MB</span>
+                <input
+                  type="file"
+                  className="sr-only"
+                  accept={
+                    addSourceTab === "audio"
+                      ? "audio/*,video/*"
+                      : ".pdf,.doc,.docx,.ppt,.pptx,.txt,.md"
+                  }
+                  onChange={(event) => setAddSourceFile(event.target.files?.[0] ?? null)}
+                />
+              </label>
+            )}
+            {addSourceTab === "link" && (
+              <div className="mt-5">
+                <label htmlFor="add-source-url" className="block text-sm font-semibold">
+                  Link da web
+                </label>
+                <input
+                  id="add-source-url"
+                  value={addSourceUrl}
+                  onChange={(event) => setAddSourceUrl(event.target.value)}
+                  placeholder="https://exemplo.com/artigo-da-aula"
+                  inputMode="url"
+                  className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] px-4 text-[15px] outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+                />
+              </div>
+            )}
+            {addSourceTab === "text" && (
+              <div className="mt-5">
+                <label htmlFor="add-source-text" className="block text-sm font-semibold">
+                  Seu texto
+                </label>
+                <textarea
+                  id="add-source-text"
+                  value={addSourceText}
+                  onChange={(event) => setAddSourceText(event.target.value)}
+                  placeholder="Cole ou digite o texto da nova fonte..."
+                  rows={7}
+                  className="mt-2 w-full resize-y rounded-2xl border border-[#E5E7EB] px-4 py-3 text-[15px] leading-6 outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+                />
+              </div>
+            )}
+            <Button
+              className="mt-6 min-h-12 w-full"
+              onClick={() => void addSource()}
+              disabled={
+                addingSource ||
+                (addSourceTab === "link" && !addSourceUrl.trim()) ||
+                (addSourceTab === "text" && !addSourceText.trim()) ||
+                ((addSourceTab === "audio" || addSourceTab === "document") && !addSourceFile)
+              }
+            >
+              {addingSource ? "Adicionando e processando…" : "Adicionar e incorporar à nota"}
+            </Button>
           </div>
         </div>
       )}
