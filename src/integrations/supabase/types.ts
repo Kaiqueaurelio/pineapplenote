@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.17"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -23,6 +23,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -52,36 +53,37 @@ export type Database = {
       material_outputs: {
         Row: {
           created_at: string
-          flashcards: Json
+          flashcards: NonNullable<Json>
           id: string
           material_id: string
-          quiz: Json
+          quiz: NonNullable<Json>
           summary: string
-          topics: Json
+          topics: NonNullable<Json>
           transcript: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          flashcards?: Json
+          flashcards?: NonNullable<Json>
           id?: string
           material_id: string
-          quiz?: Json
+          quiz?: NonNullable<Json>
           summary?: string
-          topics?: Json
+          topics?: NonNullable<Json>
           transcript?: string
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
-          flashcards?: Json
+          flashcards?: NonNullable<Json>
           id?: string
           material_id?: string
-          quiz?: Json
+          quiz?: NonNullable<Json>
           summary?: string
-          topics?: Json
+          topics?: NonNullable<Json>
           transcript?: string
           updated_at?: string
           user_id?: string
@@ -107,6 +109,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           course?: string
@@ -134,6 +137,7 @@ export type Database = {
           created_at: string
           domain: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           domain: string
@@ -156,6 +160,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -188,6 +193,7 @@ export type Database = {
           progress: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           last_opened_at?: string
@@ -219,6 +225,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
