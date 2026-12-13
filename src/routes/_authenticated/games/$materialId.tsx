@@ -11,11 +11,12 @@ function asQuiz(value: Json): Quiz[] {
   return Array.isArray(value)
     ? value
         .filter((x): x is Record<string, Json | undefined> => typeof x === "object" && x !== null)
-        .map((x) => ({
-          question: String(x.question ?? ""),
-          options: Array.isArray(x.options) ? x.options.map(String) : [],
-          answer: String(x.answer ?? ""),
-        }))
+        .map((x) => {
+          const options = Array.isArray(x.options) ? x.options.map(String) : [];
+          const answer =
+            typeof x.answer === "number" ? (options[x.answer] ?? "") : String(x.answer ?? "");
+          return { question: String(x.question ?? ""), options, answer };
+        })
     : [];
 }
 function asFlashcards(value: Json): Flashcard[] {
@@ -58,6 +59,18 @@ function GamesPage() {
     () => (output ? asFlashcards(output.flashcards).slice(0, 6) : []),
     [output],
   );
+  const shuffledCards = useMemo(() => {
+    const deck = cards.flatMap((card, pair) => [
+      { pair, side: "question" as const, text: card.question },
+      { pair, side: "answer" as const, text: card.answer },
+    ]);
+    // Embaralha uma vez por material para os pares não ficarem lado a lado.
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }, [cards]);
   const quiz = useMemo(() => (output ? asQuiz(output.quiz).slice(0, 8) : []), [output]);
 
   function chooseCard(pair: number, side: "question" | "answer") {
@@ -145,31 +158,31 @@ function GamesPage() {
                 <p className="text-xs text-muted-foreground">Encontre pergunta e resposta.</p>
               </div>
               <span className="text-xs font-bold text-muted-foreground">
-                {matched.length / 2} pares
+                {matched.length} de {cards.length} pares
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              {cards
-                .flatMap((card, pair) => [
-                  { pair, side: "question" as const, text: card.question },
-                  { pair, side: "answer" as const, text: card.answer },
-                ])
-                .map(({ pair, side, text }, index) => {
-                  const isMatched = matched.includes(pair);
-                  const isSelected = selected?.pair === pair && selected.side === side;
-                  return (
-                    <button
-                      key={`${pair}-${side}`}
-                      type="button"
-                      onClick={() => chooseCard(pair, side)}
-                      className={`min-h-36 rounded-2xl border p-4 text-left text-sm font-bold transition ${isMatched ? "border-primary/30 bg-green-soft text-green-strong" : isSelected ? "border-brand-violet bg-violet-soft" : "border-border bg-background hover:border-brand-violet/30"}`}
-                    >
-                      <span className="text-xs text-muted-foreground">Card {index + 1}</span>
-                      <span className="mt-3 block line-clamp-5">{text}</span>
-                    </button>
-                  );
-                })}
+              {shuffledCards.map(({ pair, side, text }, index) => {
+                const isMatched = matched.includes(pair);
+                const isSelected = selected?.pair === pair && selected.side === side;
+                return (
+                  <button
+                    key={`${pair}-${side}`}
+                    type="button"
+                    onClick={() => chooseCard(pair, side)}
+                    className={`min-h-36 rounded-2xl border p-4 text-left text-sm font-bold transition ${isMatched ? "border-primary/30 bg-green-soft text-green-strong" : isSelected ? "border-brand-violet bg-violet-soft" : "border-border bg-background hover:border-brand-violet/30"}`}
+                  >
+                    <span className="text-xs text-muted-foreground">Card {index + 1}</span>
+                    <span className="mt-3 block line-clamp-5">{text}</span>
+                  </button>
+                );
+              })}
             </div>
+            {cards.length > 0 && matched.length === cards.length && (
+              <div className="mt-5 rounded-2xl bg-green-soft p-4 text-center text-sm font-bold text-green-strong">
+                Você encontrou todos os pares. Bom trabalho!
+              </div>
+            )}
             {!cards.length && (
               <p className="py-12 text-center text-sm text-muted-foreground">
                 Gere os flashcards do material para jogar.
