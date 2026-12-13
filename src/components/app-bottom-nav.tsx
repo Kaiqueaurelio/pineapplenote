@@ -14,7 +14,13 @@ const tabs: Tab[] = [
   { label: "Perfil", icon: UserRound, to: "/settings" },
 ];
 
-export function AppBottomNav({ onCreate }: { onCreate?: () => void }) {
+export function AppBottomNav({
+  onCreate,
+  untilLg = false,
+}: {
+  onCreate?: () => void;
+  untilLg?: boolean;
+}) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
@@ -36,10 +42,10 @@ export function AppBottomNav({ onCreate }: { onCreate?: () => void }) {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5E7EB] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-[#E5E7EB] bg-white pb-[env(safe-area-inset-bottom)] ${untilLg ? "lg:hidden" : "md:hidden"}`}
       aria-label="Navegação principal"
     >
-      <div className="mx-auto flex h-[4.5rem] max-w-md items-center justify-between px-4">
+      <div className="mx-auto flex h-[4.5rem] max-w-md items-center justify-between pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))]">
         {tabs.slice(0, 2).map((tab) => (
           <TabButton key={tab.to} tab={tab} active={pathname === tab.to} onSelect={() => go(tab)} />
         ))}
@@ -67,7 +73,7 @@ function TabButton({ tab, active, onSelect }: { tab: Tab; active: boolean; onSel
       type="button"
       onClick={onSelect}
       aria-current={active ? "page" : undefined}
-      className={`relative flex min-w-[3.75rem] flex-col items-center gap-1 rounded-xl px-1 py-1 text-[11px] transition-all duration-150 active:scale-90 ${
+      className={`relative flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] transition-all duration-150 active:scale-90 ${
         active ? "font-bold text-[#7C3AED]" : "font-medium text-[#6B7280]"
       }`}
     >
