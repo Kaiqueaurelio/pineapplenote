@@ -17,7 +17,6 @@ import {
   NotebookPen,
   Play,
   Podcast,
-  Sparkles,
   Upload,
 } from "lucide-react";
 
@@ -83,7 +82,7 @@ const workflow = [
     number: "02",
     title: "Receba suas notas",
     description: "A IA organiza o conteúdo e cria uma transcrição clara.",
-    icon: Sparkles,
+    icon: BookOpen,
   },
   {
     number: "03",
@@ -172,7 +171,7 @@ function LandingPage() {
       id="inicio"
       className="min-h-screen overflow-x-hidden bg-[#f4f1e9] text-[#191815] selection:bg-[#d9c6ff] selection:text-[#191815]"
     >
-      <header className="sticky top-0 z-50 border-b border-[#191815]/[0.06] bg-[#f4f1e9]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-[#191815]/[0.06] bg-[#f4f1e9]">
         <nav className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-9 lg:px-14">
           <Link to="/" className="flex items-center gap-2.5" aria-label="Pineapple Note — início">
             <img
@@ -251,7 +250,7 @@ function LandingPage() {
             </div>
 
             <div className="mt-5 flex items-center gap-2 text-xs text-[#77746d]">
-              <Sparkles size={14} className="text-[#8b6cc2]" />
+              <BookOpen size={14} className="text-[#8b6cc2]" />
               Cadastro com e-mail institucional (ex.: *.edu.br). Sem e-mail institucional, peça
               liberação do seu domínio à Decode Analytics.
             </div>
@@ -262,7 +261,7 @@ function LandingPage() {
               aria-hidden="true"
               className="absolute -inset-5 rounded-[42%] bg-[#e7dfcf] blur-3xl"
             />
-            <div className="relative overflow-hidden rounded-[28px] border border-[#29251f]/10 bg-[#fffefa] p-3 shadow-[0_28px_90px_-38px_rgba(35,30,20,.32)] sm:rounded-[34px] sm:p-4">
+            <div className="relative overflow-hidden rounded-2xl border border-[#29251f]/10 bg-[#fffefa] p-3 shadow-sm sm:rounded-2xl sm:p-4">
               <div className="flex items-center justify-between gap-4 px-2 pb-3 pt-1 sm:px-3 sm:pb-4">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f0ebf7] text-[#74638e]">
@@ -291,11 +290,11 @@ function LandingPage() {
                     </h2>
                   </div>
                   <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#74638e] shadow-sm sm:flex">
-                    <Sparkles size={16} />
+                    <BookOpen size={16} />
                   </span>
                 </div>
 
-                <div className="mt-5 rounded-2xl bg-white p-4 shadow-[0_8px_25px_-20px_rgba(0,0,0,.45)] sm:mt-6 sm:p-5">
+                <div className="mt-5 rounded-2xl bg-white p-4 border border-[#29251f]/10 sm:mt-6 sm:p-5">
                   <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#5d5850]">
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f2edf8] text-[#74638e]">
                       <NotebookPen size={14} />
@@ -358,7 +357,7 @@ function LandingPage() {
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-5 -left-3 hidden items-center gap-3 rounded-2xl border border-[#2b251c]/[0.08] bg-white px-4 py-3 shadow-[0_15px_45px_-25px_rgba(0,0,0,.4)] sm:flex lg:-left-10">
+            <div className="absolute -bottom-5 -left-3 hidden items-center gap-3 rounded-2xl border border-[#2b251c]/[0.08] bg-white px-4 py-3 shadow-sm sm:flex lg:-left-10">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f1edf7] text-[#74638e]">
                 <Check size={17} />
               </span>
@@ -452,7 +451,7 @@ function LandingPage() {
         </section>
 
         <section id="dispositivos" className="px-5 py-20 sm:px-9 sm:py-28 lg:px-14">
-          <div className="mx-auto grid max-w-[1260px] items-center gap-10 rounded-[28px] bg-[#1d1c19] px-6 py-9 text-[#f4f1e9] sm:px-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:px-14 lg:py-14">
+          <div className="mx-auto grid max-w-[1260px] items-center gap-10 rounded-2xl bg-[#1d1c19] px-6 py-9 text-[#f4f1e9] sm:px-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:px-14 lg:py-14">
             <div className="max-w-[680px]">
               <p className="text-sm font-medium text-[#c5b4e1]">Para computador e celular</p>
               <h2 className="mt-3 text-4xl font-medium leading-[1.03] tracking-[-.06em] sm:text-6xl">
