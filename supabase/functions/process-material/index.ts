@@ -14,6 +14,17 @@ type StudyPayload = {
   transcript: string;
 };
 
+// Limite simples por usuário nesta instância (proteção contra loop/abuso).
+const rateBuckets = new Map<string, number[]>();
+function rateLimited(userId: string, limit: number, windowMs = 60_000) {
+  const now = Date.now();
+  const hits = (rateBuckets.get(userId) ?? []).filter((t) => now - t < windowMs);
+  if (hits.length >= limit) return true;
+  hits.push(now);
+  rateBuckets.set(userId, hits);
+  return false;
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -222,6 +233,11 @@ Deno.serve(async (req) => {
     error: userError,
   } = await supabase.auth.getUser();
   if (userError || !user) return json({ error: "Sessão inválida." }, 401);
+  if (rateLimited(user.id, 10))
+    return json(
+      { error: "Muitas solicitações seguidas. Aguarde um minuto e tente novamente." },
+      429,
+    );
 
   const { data: actor } = await supabase
     .from("profiles")
@@ -304,7 +320,7 @@ Deno.serve(async (req) => {
             {
               text: `Transforme o conteúdo abaixo em um material de estudo completo. Gere um resumo claro, 5 a 10 tópicos, 8 a 15 flashcards e 5 a 10 questões de múltipla escolha. O campo transcript deve conter o texto-fonte quando aplicável. Preserve fatos e não invente informações. Responda em português brasileiro.
 
-URL: ${url}
+URL: ${pageUrl}
 
 CONTEÚDO:
 ${textContent}`,
@@ -321,6 +337,12 @@ ${textContent}`,
       const fileResponse = await fetch(signed.signedUrl);
       if (!fileResponse.ok) throw new Error("Não foi possível baixar o arquivo para análise.");
       const bytes = new Uint8Array(await fileResponse.arrayBuffer());
+      if (bytes.byteLength > 200 * 1024 * 1024)
+        throw new Error("Arquivo maior que 200 MB não é processado. Envie uma versão menor.");
+      const allowedMime =
+        /^(audio\/|video\/|application\/pdf|application\/msword|application\/vnd\.openxmlformats|application\/vnd\.ms-powerpoint|text\/plain|text\/markdown)/;
+      if (material.mime_type && !allowedMime.test(material.mime_type))
+        throw new Error("Formato de arquivo não aceito para processamento.");
       const fileUri = await uploadToGemini(
         apiKey,
         bytes,
