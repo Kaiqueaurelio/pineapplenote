@@ -68,7 +68,7 @@ export function AppShell({
       </header>
 
       <div className="mx-auto flex w-full max-w-[1344px] items-start">
-        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[84px] shrink-0 flex-col gap-1 px-2 py-6 md:flex lg:w-[220px] lg:px-4">
+        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[84px] shrink-0 flex-col items-center gap-1 px-2 py-6 md:flex">
           <nav className="space-y-1" aria-label="Navegação principal">
             {sideItems.map((item) => {
               const isActive = item.id === active;
@@ -80,7 +80,7 @@ export function AppShell({
                   aria-label={item.label}
                   title={item.label}
                   onClick={() => void navigate({ to: item.to })}
-                  className={`flex w-full items-center justify-center gap-3 rounded-2xl px-1 py-1.5 text-left text-[15px] transition hover:bg-white lg:justify-start lg:px-2 ${
+                  className={`flex w-full items-center justify-center rounded-2xl px-1 py-1.5 transition hover:bg-white ${
                     isActive ? "font-semibold text-[#111827]" : "font-medium text-[#374151]"
                   }`}
                 >
@@ -93,7 +93,7 @@ export function AppShell({
                   >
                     <item.icon size={21} strokeWidth={isActive ? 2.3 : 2} />
                   </span>
-                  <span className="hidden lg:inline">{item.label}</span>
+                  <span className="sr-only">{item.label}</span>
                 </button>
               );
             })}
