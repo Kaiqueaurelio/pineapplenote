@@ -6,6 +6,16 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+async function fetchWithTimeout(input: string, init: RequestInit = {}, timeoutMs = 90_000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Limite simples por usuário nesta instância (proteção contra loop/abuso).
 const rateBuckets = new Map<string, number[]>();
 function rateLimited(userId: string, limit: number, windowMs = 60_000) {
@@ -44,7 +54,7 @@ async function callGemini(apiKey: string, contents: unknown[], schema?: unknown)
     generationConfig.responseMimeType = "application/json";
     generationConfig.responseSchema = schema;
   }
-  const response = await fetch(
+  const response = await fetchWithTimeout(
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
     {
       method: "POST",
@@ -107,11 +117,14 @@ async function callGeminiTts(
     },
   };
 
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-    method: "POST",
-    headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const response = await fetchWithTimeout(
+    "https://generativelanguage.googleapis.com/v1beta/interactions",
+    {
+      method: "POST",
+      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
   const data = await response.json();
   if (!response.ok) throw new Error(data?.error?.message ?? "Falha ao gerar o áudio.");
   const audio =
