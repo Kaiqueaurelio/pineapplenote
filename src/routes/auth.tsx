@@ -56,6 +56,35 @@ function AuthPage() {
   const [acceptedDomains, setAcceptedDomains] = useState<string[]>([
     ...DEFAULT_INSTITUTIONAL_DOMAINS,
   ]);
+  // Provedores sociais/SSO: só mostramos os que o servidor realmente aceita,
+  // para nunca exibir botão morto. Apple/Microsoft/SAML aparecem sozinhos
+  // assim que forem ativados no painel de autenticação.
+  const [providers, setProviders] = useState({
+    google: true,
+    apple: false,
+    azure: false,
+    saml: false,
+  });
+  const [ssoDomain, setSsoDomain] = useState("");
+  const [showSso, setShowSso] = useState(false);
+
+  useEffect(() => {
+    const url = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
+    const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined;
+    if (!url || !key) return;
+    fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setProviders({
+          google: Boolean(data.external?.google),
+          apple: Boolean(data.external?.apple),
+          azure: Boolean(data.external?.azure),
+          saml: Boolean(data.saml_enabled),
+        });
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (searchParams.mode === "reset") {
@@ -191,21 +220,54 @@ function AuthPage() {
     navigate({ to: "/dashboard", replace: true });
   }
 
-  async function signInWithGoogle() {
+  async function signInWithProvider(provider: "google" | "apple" | "azure", label: string) {
     setPending(true);
     setError("");
     // OAuth direto pelo Supabase: a rota do Lovable não existe no deploy da Vercel.
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
+      provider,
       options: {
         redirectTo: `${window.location.origin}/auth`,
-        queryParams: { prompt: "select_account" },
+        ...(provider === "google" ? { queryParams: { prompt: "select_account" } } : {}),
+        ...(provider === "azure" ? { scopes: "email" } : {}),
       },
     });
     if (oauthError) {
-      setError("Não foi possível entrar com o Google agora. Use seu e-mail institucional e senha.");
+      setError(
+        friendlyAuthError(
+          oauthError,
+          `Não foi possível entrar com ${label} agora. Use seu e-mail e senha.`,
+        ),
+      );
       setPending(false);
     }
+  }
+
+  async function signInWithSso() {
+    const domain = ssoDomain.trim().toLowerCase().replace(/^@/, "");
+    if (!domain.includes(".")) {
+      setError(
+        "Informe o domínio da sua instituição (ex.: faculdade.edu.br) para entrar com SAML SSO.",
+      );
+      return;
+    }
+    setPending(true);
+    setError("");
+    const { data, error: ssoError } = await supabase.auth.signInWithSSO({
+      domain,
+      options: { redirectTo: `${window.location.origin}/auth` },
+    });
+    if (ssoError || !data?.url) {
+      setError(
+        friendlyAuthError(
+          ssoError,
+          "SSO não configurado para este domínio. Confira o domínio ou entre com e-mail e senha.",
+        ),
+      );
+      setPending(false);
+      return;
+    }
+    window.location.assign(data.url);
   }
 
   async function sendRecovery() {
@@ -501,15 +563,77 @@ function AuthPage() {
             ou continue com
             <span className="h-px flex-1 bg-border" />
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-12 w-full text-[15px]"
-            onClick={signInWithGoogle}
-            disabled={pending}
-          >
-            <span className="text-base font-extrabold">G</span> Google
-          </Button>
+          <div className="grid gap-2">
+            {providers.google && (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-12 w-full text-[15px]"
+                disabled={pending}
+                onClick={() => signInWithProvider("google", "o Google")}
+              >
+                <span className="text-base font-extrabold">G</span> Continuar com Google
+              </Button>
+            )}
+            {providers.apple && (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-12 w-full text-[15px]"
+                disabled={pending}
+                onClick={() => signInWithProvider("apple", "a Apple")}
+              >
+                Continuar com Apple
+              </Button>
+            )}
+            {providers.azure && (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-12 w-full text-[15px]"
+                disabled={pending}
+                onClick={() => signInWithProvider("azure", "a Microsoft")}
+              >
+                Continuar com Microsoft
+              </Button>
+            )}
+            {providers.saml && !showSso && (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-12 w-full text-[15px]"
+                disabled={pending}
+                onClick={() => setShowSso(true)}
+              >
+                Entrar com SAML SSO da instituição
+              </Button>
+            )}
+            {providers.saml && showSso && (
+              <div className="space-y-2 rounded-2xl border border-border p-3">
+                <Label htmlFor="sso-domain">Domínio da instituição</Label>
+                <Input
+                  id="sso-domain"
+                  type="text"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  placeholder="faculdade.edu.br"
+                  value={ssoDomain}
+                  onChange={(event) => setSsoDomain(event.target.value)}
+                  className="h-11"
+                />
+                <Button
+                  type="button"
+                  className="min-h-11 w-full"
+                  disabled={pending}
+                  onClick={signInWithSso}
+                >
+                  Continuar com SAML SSO
+                </Button>
+              </div>
+            )}
+          </div>
           <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
             Ao continuar, você concorda com os{" "}
             <Link to="/termos" className="font-semibold underline">
