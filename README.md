@@ -45,7 +45,7 @@ A configuração local deve seguir o arquivo .env.example. Não inclua chaves re
 
 1. Aplique a migração drizzle/migrations/0006_material_chat_messages.sql no projeto Supabase correto.
 2. Publique supabase/functions/study-chat/index.ts com validação JWT ativa.
-3. Configure GEMINI_API_KEY em Edge Functions → Secrets. GEMINI_MODEL é opcional; o padrão documentado no código é gemini-2.5-flash.
+3. Configure GEMINI_API_KEY em Edge Functions → Secrets. GEMINI_MODEL é opcional; o padrão documentado no código é gemini-3.8-flash.
 4. Confirme RLS na tabela material_chat_messages e valide que a função atende somente usuários autenticados.
 
 Para desenvolvimento local da Edge Function, use supabase/functions/.env.example como referência e mantenha as credenciais em um arquivo ignorado pelo Git.
@@ -54,6 +54,7 @@ Para desenvolvimento local da Edge Function, use supabase/functions/.env.example
 
 ```bash
 bun run lint
+bun run typecheck
 bun run build
 ```
 
@@ -63,7 +64,9 @@ O workflow do GitHub Actions também executa verificações de CI em alteraçõe
 
 ```text
 src/                         Aplicação React e rotas
-supabase/functions/study-chat/ Chat de material executado no servidor
+supabase/functions/          Edge Functions: process-material (processa áudio/vídeo/documento/link),
+                             ai-tools (chat, tradução, podcast, slides, mapa mental, prova),
+                             study-chat (tutor com histórico) e admin-actions
 drizzle/migrations/          Migrações do banco de dados
 docs/                        Documentação do projeto
 .github/workflows/           Automação de CI
@@ -71,5 +74,4 @@ docs/                        Documentação do projeto
 
 ## Escopo atual
 
-A integração de chat depende de credenciais e configuração válidas no Supabase. Recursos de processamento de áudio, vídeo e documentos só devem ser considerados disponíveis quando estiverem implementados e configurados no código desta versão.
-
+O processamento de áudio, vídeo, documentos e links e as ferramentas de IA dependem das Edge Functions publicadas e da chave Gemini configurada no Supabase. O cadastro é restrito a e-mails institucionais (domínios gerenciados no painel admin, tabela `signup_email_domains`). Termos de Uso e Política de Privacidade ficam em `/termos` e `/privacidade`.
