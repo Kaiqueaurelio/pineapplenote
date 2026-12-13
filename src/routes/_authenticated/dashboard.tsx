@@ -2,36 +2,26 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
+  ArrowUp,
   AudioLines,
-  ChevronDown,
   ChevronRight,
   Link2,
   FileUp,
   BookOpen,
-  CalendarClock,
   CheckCircle2,
   CircleStop,
   CircleHelp,
-  FileText,
-  Home,
   Download,
-  Library,
   Loader2,
-  Menu,
   Mic2,
-  Play,
   Plus,
   Search,
-  ShieldCheck,
-  Settings,
   LogOut,
   Save,
   KeyRound,
   UserRound,
-  Upload,
   Video,
   X,
-  GraduationCap,
 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { z } from "zod";
@@ -49,7 +39,8 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
-import { AppBottomNav } from "@/components/app-bottom-nav";
+import { AppShell } from "@/components/app-shell";
+import { noteEmoji, sourceLabel } from "@/lib/note-emoji";
 import { ensureDemoMaterial } from "@/lib/demo-material";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -76,11 +67,6 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Index,
 });
 
-const navItems = [
-  { label: "Início", icon: Home, active: true },
-  { label: "Biblioteca", icon: Library },
-];
-
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -92,11 +78,9 @@ function Index() {
   const navigate = useNavigate();
   const [loadingDemo, setLoadingDemo] = useState(false);
   const queryClient = useQueryClient();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedType, setSelectedType] = useState("Documento");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [urlOpen, setUrlOpen] = useState(false);
   const [newNoteOpen, setNewNoteOpen] = useState(false);
   const [noteFlow, setNoteFlow] = useState<"menu" | "record" | "audio" | "document" | "link">(
     "menu",
@@ -108,8 +92,16 @@ function Index() {
   const closeNewNote = () => {
     setNewNoteOpen(false);
     setNoteFlow("menu");
+    setNoteTitle("");
+    setNoteText("");
+    setDocTab("document");
   };
   const [sourceUrl, setSourceUrl] = useState("");
+  const [noteTitle, setNoteTitle] = useState("");
+  const [noteText, setNoteText] = useState("");
+  const [docTab, setDocTab] = useState<"document" | "text">("document");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [chatQuestion, setChatQuestion] = useState("");
   const MAX_FILE_SIZE = 200 * 1024 * 1024;
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -117,7 +109,6 @@ function Index() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [profile, setProfile] = useState<Tables<"profiles"> | null>(null);
   const [dashboardMaterials, setDashboardMaterials] = useState<Tables<"study_materials">[]>([]);
@@ -150,25 +141,6 @@ function Index() {
       setLoadingDemo(false);
     }
   }
-
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px)");
-    const closeOnDesktop = () => {
-      if (media.matches) setMobileMenuOpen(false);
-    };
-    closeOnDesktop();
-    media.addEventListener("change", closeOnDesktop);
-    return () => media.removeEventListener("change", closeOnDesktop);
-  }, []);
-
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const captureInstallPrompt = (event: Event) => {
@@ -349,10 +321,12 @@ function Index() {
     toast.success("Senha alterada com sucesso.");
   }
 
-  const filteredMaterials = dashboardMaterials.filter((material) =>
-    material.title.toLowerCase().includes(search.trim().toLowerCase()),
+  const filteredMaterials = dashboardMaterials.filter(
+    (material) =>
+      material.title.toLowerCase().includes(search.trim().toLowerCase()) &&
+      (typeFilter === "all" || material.source_type === typeFilter),
   );
-  const visibleMaterials = search.trim() ? filteredMaterials : filteredMaterials.slice(0, 6);
+  const visibleMaterials = filteredMaterials;
 
   useEffect(() => {
     return () => {
@@ -541,7 +515,7 @@ function Index() {
       .from("study_materials")
       .insert({
         user_id: user.id,
-        title: selectedFile.name,
+        title: noteTitle.trim() || selectedFile.name,
         source_type: sourceType,
         mime_type: selectedFile.type || "application/octet-stream",
         storage_path: path,
@@ -559,6 +533,7 @@ function Index() {
 
     setUploadingMaterial(false);
     setSelectedFile(null);
+    setNoteTitle("");
     if (fileRef.current) fileRef.current.value = "";
     toast.success("Material salvo na sua biblioteca.");
     navigate({ to: "/material/$materialId", params: { materialId: savedMaterial.id } });
@@ -598,7 +573,7 @@ function Index() {
       .from("study_materials")
       .insert({
         user_id: user.id,
-        title: `Conteúdo de ${title}`,
+        title: noteTitle.trim() || `Conteúdo de ${title}`,
         source_type: "url",
         mime_type: "text/html",
         storage_path: url,
@@ -611,10 +586,71 @@ function Index() {
       toast.error("Não foi possível salvar o link.");
       return;
     }
-    setUrlOpen(false);
     setSourceUrl("");
+    setNoteTitle("");
     toast.success("Link adicionado. Vamos organizar o conteúdo.");
     navigate({ to: "/material/$materialId", params: { materialId: savedMaterial.id } });
+  }
+
+  async function saveTextMaterial() {
+    const text = noteText.trim();
+    if (!text || uploadingMaterial) return;
+    const title = noteTitle.trim() || "Nota de texto";
+    const file = new File([text], `${title.replace(/[^a-zA-Z0-9._-]+/g, "-")}.txt`, {
+      type: "text/plain",
+    });
+    setUploadingMaterial(true);
+    const path = `${user.id}/${crypto.randomUUID()}-${file.name.slice(-120)}`;
+    const { error: uploadError } = await supabase.storage
+      .from("study-materials")
+      .upload(path, file, { contentType: "text/plain", upsert: false });
+    if (uploadError) {
+      setUploadingMaterial(false);
+      toast.error("Não foi possível salvar o texto. Tente novamente.");
+      return;
+    }
+    const { data: savedMaterial, error: rowError } = await supabase
+      .from("study_materials")
+      .insert({
+        user_id: user.id,
+        title,
+        source_type: "document",
+        mime_type: "text/plain",
+        storage_path: path,
+        status: "uploaded",
+      })
+      .select("id")
+      .single();
+    setUploadingMaterial(false);
+    if (rowError || !savedMaterial) {
+      await supabase.storage.from("study-materials").remove([path]);
+      toast.error("Não conseguimos registrar a nota de texto.");
+      return;
+    }
+    setNoteText("");
+    setNoteTitle("");
+    toast.success("Nota criada. Vamos organizar o conteúdo.");
+    navigate({ to: "/material/$materialId", params: { materialId: savedMaterial.id } });
+  }
+
+  // Barra de chat da home: sem chat global no app, a pergunta vai para a nota
+  // mais recente e é enviada automaticamente na tela de chat dela.
+  function askNotes(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const question = chatQuestion.trim();
+    if (!question) return;
+    const latest = dashboardMaterials[0];
+    if (!latest) {
+      toast.info("Crie sua primeira nota para conversar sobre ela.");
+      openNewNote("menu");
+      return;
+    }
+    setChatQuestion("");
+    navigate({
+      to: "/chat/$materialId",
+      params: { materialId: latest.id },
+      search: { pergunta: question },
+    });
   }
 
   const isAdmin = profile?.role === "admin";
@@ -653,897 +689,695 @@ function Index() {
   const currentHour = new Date().getHours();
   const greeting = currentHour < 12 ? "Bom dia" : currentHour < 18 ? "Boa tarde" : "Boa noite";
 
+  const creationCards = [
+    {
+      label: "Gravar áudio",
+      detail: "Grave uma aula",
+      icon: Mic2,
+      pastel: "pastel-pink",
+      action: () => openNewNote("record"),
+    },
+    {
+      label: "Link da web",
+      detail: "YouTube, TikTok etc.",
+      icon: Link2,
+      pastel: "pastel-blue",
+      action: () => openNewNote("link"),
+    },
+    {
+      label: "PDF, arquivo ou texto",
+      detail: "Envie documentos",
+      icon: FileUp,
+      pastel: "pastel-yellow",
+      action: () => openNewNote("document"),
+    },
+    {
+      label: "Enviar áudio",
+      detail: "Envie um arquivo de áudio",
+      icon: AudioLines,
+      pastel: "pastel-mint",
+      action: () => openNewNote("audio"),
+    },
+  ];
+
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-background pb-[calc(9rem+env(safe-area-inset-bottom))] text-foreground md:pb-0">
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background">
-        <div className="mx-auto grid h-16 max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-1.5 px-3 sm:h-[72px] sm:flex sm:gap-4 sm:px-6 lg:h-[76px] lg:px-8">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="lg:hidden"
-            aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
-            onClick={() => setMobileMenuOpen((open) => !open)}
-          >
-            {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
-          </Button>
-
-          <a
-            href="/"
-            className="flex min-w-0 items-center sm:mr-auto"
-            aria-label="Pineapple Note — início"
-          >
-            <img
-              src="/pineapple-note-app-icon.png"
-              alt="Pineapple Note"
-              className="h-12 max-w-[180px] w-auto object-contain object-left mix-blend-multiply sm:h-14 sm:max-w-[210px] lg:h-16 lg:max-w-[240px]"
-            />
-          </a>
-
-          <div className="hidden w-full max-w-md items-center lg:flex">
-            <Search
-              className="pointer-events-none relative left-9 z-10 text-muted-foreground"
-              size={18}
-            />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              aria-label="Buscar nos seus estudos"
-              placeholder="Buscar nos seus estudos"
-              className="h-11 w-full rounded-lg border border-border bg-secondary/60 pl-11 pr-4 text-sm outline-none transition focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
-            />
-          </div>
-
+    <AppShell
+      active="inicio"
+      onCreate={() => openNewNote("menu")}
+      topAction={
+        <div className="flex items-center gap-2">
           {isAdmin && (
-            <Button
-              variant="outline"
-              className="hidden sm:inline-flex"
+            <button
+              type="button"
               onClick={() => navigate({ to: "/admin" })}
+              className="hidden h-11 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#374151] transition hover:border-[#DDD6FE] sm:inline-flex"
             >
               Administração
-            </Button>
+            </button>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-violet text-sm font-bold text-brand-violet-foreground ring-4 ring-violet-soft"
+          <button
+            type="button"
+            onClick={() => openNewNote("menu")}
+            className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            <Plus size={17} /> Nova nota
+          </button>
+          <button
+            type="button"
             aria-label={`Abrir perfil de ${displayName}`}
             onClick={() => setProfileOpen(true)}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-sm font-bold text-[#7C3AED] ring-1 ring-[#DDD6FE]"
           >
             {initials}
-          </Button>
+          </button>
         </div>
-      </header>
+      }
+    >
+      <input
+        ref={fileRef}
+        type="file"
+        className="sr-only"
+        accept={
+          selectedType === "Gravar áudio"
+            ? "audio/*"
+            : selectedType === "Enviar vídeo"
+              ? "video/*"
+              : ".pdf,.doc,.docx,.ppt,.pptx,.txt,.md"
+        }
+        onChange={(event) => handleFileSelection(event.target.files?.[0] ?? null)}
+      />
 
-      <div className="mx-auto flex max-w-[1480px]">
-        <aside
-          className={`${mobileMenuOpen ? "flex" : "hidden"} fixed inset-x-0 top-16 z-30 h-[calc(100dvh-4rem)] sm:top-[72px] sm:h-[calc(100dvh-72px)] lg:top-[76px] lg:h-[calc(100dvh-76px)] w-full flex-col border-r border-border bg-background px-4 py-6 lg:sticky lg:top-[76px] lg:flex lg:h-[calc(100dvh-76px)] lg:w-60 lg:shrink-0 lg:px-5`}
-        >
-          <nav className="space-y-1" aria-label="Navegação principal">
-            {navItems.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  if (item.label === "Biblioteca" || item.label === "Minhas matérias") {
-                    navigate({ to: "/library" });
-                  }
-                }}
-                className={`flex h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors ${
-                  item.active
-                    ? "bg-green-soft text-green-strong"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                }`}
-              >
-                <item.icon size={19} strokeWidth={item.active ? 2.4 : 2} />
-                {item.label}
-              </button>
-            ))}
-          </nav>
+      <p className="text-sm text-[#6B7280]">
+        {greeting}, {displayName.split(" ")[0]}
+        {isAdmin && (
+          <span className="ml-2 rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#7C3AED]">
+            Admin
+          </span>
+        )}
+      </p>
 
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                navigate({ to: "/admin" });
-              }}
-              className="flex h-11 w-full items-center gap-3 rounded-lg bg-violet-soft px-3 text-sm font-extrabold text-brand-violet hover:bg-violet-soft/80"
-            >
-              <ShieldCheck size={19} /> Administração
-            </button>
-          )}
-
-          <div className="mt-auto space-y-1 border-t border-border pt-5">
-            <button
-              type="button"
-              onClick={() => setHelpOpen(true)}
-              className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
-            >
-              <CircleHelp size={19} /> Ajuda
-            </button>
-            <Button
-              variant="ghost"
-              className="w-full justify-start"
-              onClick={() => setProfileOpen(true)}
-            >
-              <Settings size={19} /> Configurações
-            </Button>
-            <Button variant="ghost" className="w-full justify-start" onClick={handleSignOut}>
-              <LogOut size={19} /> Sair
-            </Button>
-          </div>
-        </aside>
-
-        <main className="min-w-0 flex-1 px-4 py-6 pb-28 sm:px-8 sm:py-8 sm:pb-28 lg:px-10 lg:py-10 lg:pb-10">
-          <div className="mx-auto max-w-6xl">
-            <section className="mb-7 flex flex-col justify-between gap-4 sm:mb-8 sm:flex-row sm:items-end">
-              <div>
-                <p className="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-green-strong">
-                  <BookOpen size={16} /> {greeting}, {displayName.split(" ")[0]}
-                  {isAdmin && (
-                    <span className="rounded-full bg-violet-soft px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-brand-violet">
-                      Admin
-                    </span>
-                  )}
-                </p>
-                <h1 className="text-[1.75rem] font-extrabold leading-tight sm:text-4xl">
-                  O que vamos aprender hoje?
-                </h1>
-                <p className="mt-2 max-w-xl text-muted-foreground">
-                  Sua aula. Organizada pela IA. Envie um conteúdo e receba um material pronto para
-                  estudar.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <BookOpen size={17} />{" "}
-                <strong className="text-foreground">{dashboardMaterials.length}</strong>{" "}
-                {dashboardMaterials.length === 1 ? "material" : "materiais"} na biblioteca
-              </div>
-            </section>
-
-            {(completedOnboardingSteps < onboardingSteps.length || installPrompt) && (
-              <section className="mb-6 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-                {completedOnboardingSteps < onboardingSteps.length && (
-                  <article className="rounded-xl border border-primary/25 bg-green-soft/45 p-5 shadow-card sm:p-6">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-sm font-bold text-green-strong">Primeiros passos</p>
-                        <h2 className="mt-1 text-xl font-extrabold">
-                          Deixe sua central pronta para estudar
-                        </h2>
-                      </div>
-                      <span className="rounded-full bg-background px-3 py-1 text-xs font-bold text-green-strong">
-                        {completedOnboardingSteps}/{onboardingSteps.length}
-                      </span>
-                    </div>
-                    <div className="mt-5 grid gap-2 sm:grid-cols-3">
-                      {onboardingSteps.map((step) => (
-                        <button
-                          key={step.label}
-                          type="button"
-                          onClick={step.action}
-                          className="flex min-h-16 items-center gap-3 rounded-lg border border-primary/15 bg-card px-3 text-left text-sm font-medium transition hover:border-primary/45"
-                        >
-                          {step.complete ? (
-                            <CheckCircle2 className="shrink-0 text-green-strong" size={20} />
-                          ) : (
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-primary/40 text-[11px] text-primary">
-                              {onboardingSteps.indexOf(step) + 1}
-                            </span>
-                          )}
-                          <span>{step.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </article>
-                )}
-                {installPrompt && (
-                  <article className="flex flex-col justify-between rounded-xl border border-violet-border bg-violet-soft p-5 shadow-card sm:p-6">
-                    <div>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-violet text-brand-violet-foreground">
-                        <Download size={19} />
-                      </div>
-                      <h2 className="mt-4 text-lg font-extrabold">Leve o Pineapple com você</h2>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        Instale para abrir como app e acessar mais rápido.
-                      </p>
-                    </div>
-                    <Button
-                      variant="violet"
-                      className="mt-5 w-full"
-                      onClick={() => void requestInstall()}
-                    >
-                      Instalar aplicativo
-                    </Button>
-                  </article>
-                )}
-              </section>
-            )}
-
-            <section
-              id="novo-material"
-              className="overflow-hidden rounded-xl border border-border bg-card shadow-soft"
-            >
-              <div className="grid lg:grid-cols-[1.5fr_1fr]">
-                <div className="p-5 sm:p-7 lg:p-8">
-                  <div className="mb-5 flex items-start gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-green-soft text-green-strong">
-                      <Plus size={22} />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-bold">Criar novo material</h2>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        Escolha de onde vem o seu conteúdo.
-                      </p>
-                    </div>
-                  </div>
-
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    className="sr-only"
-                    accept={
-                      selectedType === "Gravar áudio"
-                        ? "audio/*"
-                        : selectedType === "Enviar vídeo"
-                          ? "video/*"
-                          : ".pdf,.doc,.docx,.ppt,.pptx,.txt,.md"
-                    }
-                    onChange={(event) => handleFileSelection(event.target.files?.[0] ?? null)}
-                  />
-
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    {[
-                      { label: "Gravar áudio", detail: "Aula ou explicação", icon: Mic2 },
-                      { label: "Enviar vídeo", detail: "Arquivo de vídeo", icon: Video },
-                      { label: "Documento", detail: "PDF, DOC ou slides", icon: FileText },
-                      { label: "Colar um link", detail: "Site, artigo ou página", icon: Download },
-                    ].map((item) => (
-                      <button
-                        key={item.label}
-                        type="button"
-                        onClick={() =>
-                          item.label === "Colar um link"
-                            ? openNewNote("link")
-                            : item.label === "Gravar áudio"
-                              ? openNewNote("record")
-                              : item.label === "Enviar vídeo"
-                                ? chooseFile(item.label)
-                                : openNewNote("document")
-                        }
-                        className={`group flex min-h-32 flex-col items-start justify-between rounded-lg border p-4 text-left transition ${
-                          selectedType === item.label
-                            ? "border-primary bg-green-soft/70"
-                            : "border-border bg-background hover:border-primary/40 hover:bg-secondary/50"
-                        }`}
-                      >
-                        {item.label === "Gravar áudio" && recording ? (
-                          <div className="flex items-center gap-2 text-destructive">
-                            <CircleStop size={23} />
-                            <span className="text-sm font-extrabold tabular-nums">
-                              {formatRecordingTime(recordingSeconds)}
-                            </span>
-                          </div>
-                        ) : (
-                          <item.icon className="text-green-strong" size={23} />
-                        )}
-                        <span>
-                          <strong className="block text-sm">{item.label}</strong>
-                          <span className="mt-1 block text-xs text-muted-foreground">
-                            {item.detail}
-                          </span>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {selectedFile && (
-                    <div
-                      className="mt-4 rounded-lg border border-primary/30 bg-green-soft p-4 text-sm"
-                      aria-live="polite"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="min-w-0 truncate font-medium">{selectedFile.name}</span>
-                        <span className="shrink-0 font-semibold text-green-strong">
-                          {uploadingMaterial ? "Enviando..." : "Pronto"}
-                        </span>
-                      </div>
-                      {uploadingMaterial && (
-                        <div
-                          className="mt-3 h-1.5 overflow-hidden rounded-full bg-background/70"
-                          aria-label="Enviando material"
-                        >
-                          <div className="h-full w-2/5 animate-[pulse_1.4s_ease-in-out_infinite] rounded-full bg-primary" />
-                        </div>
-                      )}
-                      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <Button
-                          type="button"
-                          className="w-full sm:w-auto"
-                          onClick={() => void saveMaterial()}
-                          disabled={uploadingMaterial}
-                        >
-                          {uploadingMaterial && <Loader2 className="animate-spin" size={17} />}
-                          {uploadingMaterial ? "Salvando..." : "Salvar na biblioteca"}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          className="w-full sm:w-auto"
-                          onClick={() => {
-                            setSelectedFile(null);
-                            if (fileRef.current) fileRef.current.value = "";
-                          }}
-                        >
-                          Remover
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="relative flex min-h-56 flex-col justify-between overflow-hidden bg-ink p-6 text-ink-foreground sm:min-h-64 sm:p-7 lg:p-8">
-                  <div className="pineapple-grid absolute inset-0 opacity-20" />
-                  <div className="relative">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/20 px-3 py-1 text-xs font-semibold">
-                      <BookOpen size={14} /> Organização inteligente
-                    </span>
-                    <h2 className="mt-4 max-w-sm text-[1.35rem] font-bold leading-tight sm:mt-5 sm:text-2xl">
-                      Do conteúdo bruto ao estudo organizado.
-                    </h2>
-                    <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-muted">
-                      Resumos, tópicos essenciais, perguntas e flashcards em poucos instantes.
-                    </p>
-                  </div>
-                  <Button
-                    variant="violet"
-                    className="relative mt-6 w-fit"
-                    onClick={() => chooseFile("Documento")}
-                  >
-                    <Upload size={17} /> Importar conteúdo
-                  </Button>
-                </div>
-              </div>
-            </section>
-
-            <section id="materiais" className="mt-10 scroll-mt-24">
-              <div className="mb-5 flex items-center justify-between gap-4">
+      {(completedOnboardingSteps < onboardingSteps.length || installPrompt) && (
+        <section className="mt-4 grid gap-3 lg:grid-cols-[1.6fr_1fr]">
+          {completedOnboardingSteps < onboardingSteps.length && (
+            <article className="rounded-3xl border border-[#E5E7EB] bg-white p-5">
+              <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-bold">Continue estudando</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {search ? `Resultados para “${search.trim()}”` : "Seus materiais mais recentes"}
-                  </p>
+                  <p className="text-sm font-semibold text-[#7C3AED]">Primeiros passos</p>
+                  <h2 className="mt-1 text-lg font-semibold">
+                    Deixe sua central pronta para estudar
+                  </h2>
                 </div>
-                <Button
-                  variant="ghost"
-                  className="hidden min-h-10 sm:inline-flex"
-                  onClick={() => navigate({ to: "/library" })}
-                >
-                  Ver biblioteca <ArrowRight size={16} />
-                </Button>
+                <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold text-[#7C3AED]">
+                  {completedOnboardingSteps}/{onboardingSteps.length}
+                </span>
               </div>
-
-              {materialsLoading ? (
-                <div
-                  className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-                  aria-label="Carregando materiais"
-                >
-                  {[1, 2, 3, 4, 5, 6].map((item) => (
-                    <div
-                      key={item}
-                      className="rounded-xl border border-border bg-card p-5 shadow-card"
-                      aria-hidden="true"
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="skeleton-shimmer h-11 w-11 rounded-full" />
-                        <div className="skeleton-shimmer h-6 w-24 rounded-full" />
-                      </div>
-                      <div className="skeleton-shimmer mt-5 h-3 w-16 rounded" />
-                      <div className="skeleton-shimmer mt-2 h-5 w-4/5 rounded" />
-                      <div className="skeleton-shimmer mt-3 h-4 w-3/5 rounded" />
-                      <div className="skeleton-shimmer mt-5 h-11 w-full rounded-lg" />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {visibleMaterials.map((material) => {
-                    const progress = dashboardProgress[material.id] ?? 0;
-                    const Icon =
-                      material.source_type === "audio"
-                        ? AudioLines
-                        : material.source_type === "video"
-                          ? Video
-                          : FileText;
-                    return (
-                      <article
-                        key={material.id}
-                        className="rounded-xl border border-border bg-card p-5 shadow-card"
-                      >
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="material-icon material-icon-green">
-                            <Icon size={21} />
-                          </div>
-                          <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-                            {progress}% concluído
-                          </span>
-                        </div>
-                        <p className="mt-5 text-xs font-bold uppercase text-muted-foreground">
-                          {material.source_type === "audio"
-                            ? "Áudio"
-                            : material.source_type === "video"
-                              ? "Vídeo"
-                              : "Documento"}
-                        </p>
-                        <h3 className="mt-1 min-h-12 truncate text-base font-bold leading-snug">
-                          {material.title}
-                        </h3>
-                        {material.status === "processing" ? (
-                          <div className="mt-3 rounded-xl bg-secondary/70 p-3" aria-live="polite">
-                            <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-                              <Loader2 className="animate-spin text-primary" size={14} />
-                              Organizando seu material
-                            </div>
-                            <div className="mt-2 grid grid-cols-3 gap-1.5 text-[10px] font-semibold text-muted-foreground">
-                              <span className="rounded-md bg-card px-2 py-1.5 text-primary">
-                                1 · Conteúdo
-                              </span>
-                              <span className="rounded-md bg-card px-2 py-1.5">2 · Tópicos</span>
-                              <span className="rounded-md bg-card px-2 py-1.5">3 · Revisão</span>
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="mt-2 text-sm text-muted-foreground">
-                            {material.status === "ready"
-                              ? "Pronto para estudar"
-                              : material.status === "failed"
-                                ? "Não foi possível organizar. Tente novamente."
-                                : "Pronto para organizar"}
-                          </p>
-                        )}
-                        <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
-                          <span>{new Date(material.created_at).toLocaleDateString("pt-BR")}</span>
-                          <strong className="text-foreground">{progress}%</strong>
-                        </div>
-                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
-                          <div
-                            className="h-full rounded-full bg-primary transition-[width] duration-500"
-                            style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-                          />
-                        </div>
-                        <Button
-                          variant="secondary"
-                          className="mt-5 w-full min-h-11"
-                          onClick={() =>
-                            navigate({
-                              to: "/material/$materialId",
-                              params: { materialId: material.id },
-                            })
-                          }
-                        >
-                          <Play size={16} /> Continuar
-                        </Button>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-
-              {visibleMaterials.length === 0 && !materialsLoading && (
-                <div className="rounded-xl border border-dashed border-border py-14 text-center">
-                  <Search className="mx-auto text-muted-foreground" size={24} />
-                  <p className="mt-3 font-semibold">Nenhum material encontrado</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {search
-                      ? "Nenhum material da sua biblioteca corresponde à busca."
-                      : "Adicione seu primeiro material para começar."}
-                  </p>
-                </div>
-              )}
-            </section>
-
-            {readyMaterials.length > 0 && (
-              <section className="mt-8 rounded-xl border border-border bg-card p-5 shadow-card sm:p-6">
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                  <div>
-                    <p className="flex items-center gap-2 text-sm font-bold text-brand-violet">
-                      <CalendarClock size={17} /> Fila de revisão
-                    </p>
-                    <h2 className="mt-1 text-xl font-extrabold">Volte ao que já está pronto</h2>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Uma revisão curta agora ajuda o conteúdo a fixar.
-                    </p>
-                  </div>
-                  <span className="text-sm font-semibold text-muted-foreground">
-                    {readyMaterials.length}{" "}
-                    {readyMaterials.length === 1 ? "material pronto" : "materiais prontos"}
-                  </span>
-                </div>
-                <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {readyMaterials.slice(0, 3).map((material) => (
-                    <button
-                      key={material.id}
-                      type="button"
-                      onClick={() =>
-                        navigate({
-                          to: "/material/$materialId",
-                          params: { materialId: material.id },
-                        })
-                      }
-                      className="rounded-lg border border-border bg-background p-4 text-left transition hover:border-primary/45 hover:shadow-card"
-                    >
-                      <p className="truncate font-bold">{material.title}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        Pronto para resumo, flashcards e quiz
-                      </p>
-                      <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-green-strong">
-                        Revisar <ArrowRight size={15} />
+              <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                {onboardingSteps.map((step, index) => (
+                  <button
+                    key={step.label}
+                    type="button"
+                    onClick={step.action}
+                    className="flex min-h-14 items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F3F4F8] px-3 text-left text-sm font-medium transition hover:border-[#DDD6FE]"
+                  >
+                    {step.complete ? (
+                      <CheckCircle2 className="shrink-0 text-[#7C3AED]" size={20} />
+                    ) : (
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#DDD6FE] text-[11px] font-bold text-[#7C3AED]">
+                        {index + 1}
                       </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <section className="mt-8 grid gap-4 sm:mt-10 lg:grid-cols-[1fr_1.4fr]">
-              <div className="rounded-xl border border-border bg-card p-6 shadow-card">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-muted-foreground">Sua biblioteca</p>
-                    <p className="mt-1 text-3xl font-extrabold">{dashboardMaterials.length}</p>
-                  </div>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-yellow-soft text-yellow-strong">
-                    <BookOpen size={22} />
-                  </div>
-                </div>
-                <p className="mt-6 text-sm leading-6 text-muted-foreground">
-                  {dashboardMaterials.length
-                    ? "Seus materiais recentes ficam aqui para você continuar de onde parou."
-                    : "Adicione sua primeira aula ou documento para começar sua biblioteca."}
+                    )}
+                    <span>{step.label}</span>
+                  </button>
+                ))}
+              </div>
+            </article>
+          )}
+          {installPrompt && (
+            <article className="flex flex-col justify-between rounded-3xl border border-[#E5E7EB] bg-white p-5">
+              <div>
+                <span className="pastel-circle pastel-lavender h-11 w-11">
+                  <Download size={19} />
+                </span>
+                <h2 className="mt-3 text-lg font-semibold">Leve o Pineapple com você</h2>
+                <p className="mt-1 text-sm text-[#6B7280]">
+                  Instale para abrir como app e acessar mais rápido.
                 </p>
-                <Button
-                  variant="secondary"
-                  className="mt-5"
-                  onClick={() => navigate({ to: "/library" })}
-                >
-                  Ver biblioteca <ArrowRight size={16} />
-                </Button>
               </div>
+              <Button className="mt-4 w-full" onClick={() => void requestInstall()}>
+                Instalar aplicativo
+              </Button>
+            </article>
+          )}
+        </section>
+      )}
 
-              <div className="flex flex-col justify-between rounded-xl border border-violet-border bg-violet-soft p-6 sm:flex-row sm:items-center sm:gap-8">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-violet text-brand-violet-foreground">
-                    <BookOpen size={22} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-brand-violet">Seu próximo passo</p>
-                    <h3 className="mt-1 text-lg font-bold">Adicione um conteúdo para começar.</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      O Pineapple Note organiza o material e prepara a revisão.
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  variant="violet"
-                  className="mt-5 w-full sm:mt-0 sm:w-auto"
-                  onClick={() =>
-                    document.getElementById("novo-material")?.scrollIntoView({ behavior: "smooth" })
-                  }
-                >
-                  Adicionar material <Plus size={16} />
-                </Button>
+      <section id="novo-material" className="mt-6 scroll-mt-24">
+        <h1 className="text-2xl font-semibold tracking-tight">Nova nota</h1>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {creationCards.map((card) => (
+            <button
+              key={card.label}
+              type="button"
+              onClick={card.action}
+              className="flex min-h-[110px] items-center gap-4 rounded-3xl border border-[#E5E7EB] bg-white px-5 text-left transition hover:border-[#DDD6FE] active:scale-[0.99]"
+            >
+              <span className={`pastel-circle ${card.pastel} h-14 w-14`}>
+                <card.icon size={24} strokeWidth={1.9} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <strong className="block text-[15px] font-semibold leading-snug">
+                  {card.label}
+                </strong>
+                <span className="mt-0.5 block text-[13px] text-[#6B7280]">{card.detail}</span>
+              </span>
+              <ChevronRight className="shrink-0 text-[#9CA3AF]" size={20} />
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => chooseFile("Enviar vídeo")}
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+          >
+            <Video size={16} className="text-[#7C3AED]" /> Enviar vídeo
+          </button>
+          <button
+            type="button"
+            onClick={() => void openDemoLesson()}
+            disabled={loadingDemo}
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] disabled:opacity-60"
+          >
+            <BookOpen size={16} className="text-[#7C3AED]" />
+            {loadingDemo ? "Preparando aula exemplo…" : "Experimentar aula exemplo"}
+          </button>
+        </div>
+
+        {selectedFile && !newNoteOpen && (
+          <div
+            className="mt-4 rounded-3xl border border-[#DDD6FE] bg-white p-4 text-sm"
+            aria-live="polite"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate font-medium">{selectedFile.name}</span>
+              <span className="shrink-0 font-semibold text-[#7C3AED]">
+                {uploadingMaterial ? "Enviando..." : "Pronto"}
+              </span>
+            </div>
+            {uploadingMaterial && (
+              <div
+                className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#ECEEF2]"
+                aria-label="Enviando material"
+              >
+                <div className="h-full w-2/5 animate-[pulse_1.4s_ease-in-out_infinite] rounded-full bg-[#A855F7]" />
               </div>
-            </section>
+            )}
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Button
+                type="button"
+                className="w-full sm:w-auto"
+                onClick={() => void saveMaterial()}
+                disabled={uploadingMaterial}
+              >
+                {uploadingMaterial && <Loader2 className="animate-spin" size={17} />}
+                {uploadingMaterial ? "Salvando..." : "Salvar na biblioteca"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full sm:w-auto"
+                onClick={() => {
+                  setSelectedFile(null);
+                  if (fileRef.current) fileRef.current.value = "";
+                }}
+              >
+                Remover
+              </Button>
+            </div>
           </div>
-        </main>
-      </div>
+        )}
+      </section>
 
-      <div className="mt-10 border-t border-border pt-6 text-center text-xs text-muted-foreground">
-        Pineapple Note · Desenvolvido pela Decode Analytics
-      </div>
+      <section id="materiais" className="mt-10 scroll-mt-24">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-xl font-semibold tracking-tight">Minhas notas</h2>
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/library" })}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[#7C3AED] hover:underline"
+          >
+            Ver biblioteca <ArrowRight size={15} />
+          </button>
+        </div>
 
-      <div className="fixed inset-x-3 bottom-[max(5.25rem,calc(env(safe-area-inset-bottom)+4.5rem))] z-20 md:hidden">
-        <div className="flex min-h-12 items-center rounded-2xl border border-border bg-card p-1.5 shadow-soft">
-          <Search className="ml-2 text-muted-foreground" size={18} />
+        <div className="relative mt-4">
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9CA3AF]"
+            size={18}
+          />
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Buscar materiais"
-            aria-label="Buscar materiais"
-            className="h-10 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
+            aria-label="Buscar notas"
+            placeholder="Buscar notas"
+            className="h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-11 pr-4 text-[15px] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
           />
         </div>
-      </div>
 
-      <AppBottomNav onCreate={() => openNewNote("menu")} />
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo">
+          {[
+            ["all", "Todas"],
+            ["audio", "Áudios"],
+            ["document", "Documentos"],
+            ["url", "Links"],
+            ["video", "Vídeos"],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={typeFilter === value}
+              onClick={() => setTypeFilter(value)}
+              className={`h-9 rounded-full px-4 text-sm font-medium transition ${
+                typeFilter === value
+                  ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
+                  : "border border-[#E5E7EB] bg-white text-[#374151] hover:border-[#DDD6FE]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {materialsLoading ? (
+          <div
+            className="mt-4 overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white"
+            aria-label="Carregando notas"
+          >
+            {[1, 2, 3, 4].map((item) => (
+              <div
+                key={item}
+                className="flex items-center gap-4 border-b border-[#E5E7EB] px-5 py-4 last:border-b-0"
+                aria-hidden="true"
+              >
+                <div className="skeleton-shimmer h-11 w-11 rounded-full" />
+                <div className="flex-1">
+                  <div className="skeleton-shimmer h-4 w-2/5 rounded" />
+                  <div className="skeleton-shimmer mt-2 h-3 w-1/4 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : visibleMaterials.length > 0 ? (
+          <ul className="mt-4 overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+            {visibleMaterials.map((material) => {
+              const progress = dashboardProgress[material.id] ?? 0;
+              return (
+                <li key={material.id} className="border-b border-[#E5E7EB] last:border-b-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate({ to: "/material/$materialId", params: { materialId: material.id } })
+                    }
+                    className="flex w-full items-center gap-4 px-5 py-4 text-left transition hover:bg-[#F9FAFB]"
+                  >
+                    <span
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
+                      aria-hidden="true"
+                    >
+                      {noteEmoji(material.title, material.source_type)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <strong className="block truncate text-[15px] font-semibold">
+                        {material.title}
+                      </strong>
+                      <span className="mt-0.5 block truncate text-[13px] text-[#6B7280]">
+                        {new Date(material.created_at).toLocaleDateString("pt-BR")} ·{" "}
+                        {sourceLabel(material.source_type)} ·{" "}
+                        {material.status === "ready"
+                          ? progress > 0
+                            ? `${progress}% concluído`
+                            : "Pronto para estudar"
+                          : material.status === "processing"
+                            ? "Organizando..."
+                            : material.status === "failed"
+                              ? "Falhou ao organizar"
+                              : "Pronto para organizar"}
+                      </span>
+                    </span>
+                    <ChevronRight className="shrink-0 text-[#9CA3AF]" size={20} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white px-6 py-14 text-center">
+            <p className="text-6xl" aria-hidden="true">
+              🍍
+            </p>
+            <p className="mt-4 text-lg font-semibold">
+              {dashboardMaterials.length === 0 ? "Nenhuma nota ainda" : "Nenhuma nota encontrada"}
+            </p>
+            <p className="mx-auto mt-1 max-w-sm text-sm text-[#6B7280]">
+              {dashboardMaterials.length === 0
+                ? "Grave uma aula, envie um arquivo ou cole um link para criar sua primeira nota."
+                : "Nenhuma nota corresponde à busca ou ao filtro. Tente outro termo."}
+            </p>
+            {dashboardMaterials.length === 0 && (
+              <Button className="mt-5" onClick={() => openNewNote("menu")}>
+                <Plus size={16} /> Criar nota
+              </Button>
+            )}
+          </div>
+        )}
+      </section>
+
+      <p className="mt-10 text-center text-xs text-[#9CA3AF]">
+        Pineapple Note · Desenvolvido pela Decode Analytics
+      </p>
+
+      <form
+        onSubmit={askNotes}
+        className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-3xl items-center gap-2 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] md:bottom-6"
+      >
+        <input
+          value={chatQuestion}
+          onChange={(event) => setChatQuestion(event.target.value)}
+          aria-label="Pergunte qualquer coisa sobre suas notas"
+          placeholder="Pergunte qualquer coisa sobre suas notas..."
+          className="h-11 min-w-0 flex-1 bg-transparent px-4 text-[15px] outline-none placeholder:text-[#9CA3AF]"
+        />
+        <button
+          type="submit"
+          disabled={!chatQuestion.trim()}
+          aria-label="Enviar pergunta"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white transition hover:opacity-90 disabled:opacity-40"
+        >
+          <ArrowUp size={20} strokeWidth={2.4} />
+        </button>
+      </form>
 
       {newNoteOpen && (
-        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/20 sm:items-center">
-          <div className="relative flex max-h-[96dvh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-[34px] bg-[#f2f2f7] text-black shadow-2xl sm:max-h-[900px] sm:rounded-[34px]">
-            <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-[#b8b8be] sm:hidden" />
-            <div className="flex items-center justify-center px-5 pb-4 pt-5">
-              <h2 className="text-[22px] font-bold tracking-[-0.5px]">
+        <div className="fixed inset-0 z-[80] flex items-end justify-center bg-[#111827]/30 sm:items-center sm:p-4">
+          <div className="relative flex max-h-[96dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-t-[24px] bg-white text-[#111827] shadow-2xl sm:rounded-[24px]">
+            <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-[#E5E7EB] sm:hidden" />
+            <div className="flex items-center justify-between px-6 pb-2 pt-5">
+              <h2 className="text-2xl font-semibold tracking-tight">
                 {noteFlow === "menu"
                   ? "Nova nota"
                   : noteFlow === "record"
-                    ? ""
+                    ? "Gravar áudio"
                     : noteFlow === "audio"
                       ? "Enviar áudio"
                       : noteFlow === "document"
-                        ? "Nova nota"
+                        ? "PDF, arquivo ou texto"
                         : "Link da web"}
               </h2>
               <button
                 type="button"
                 onClick={closeNewNote}
-                className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-[#d4d4d8] bg-white/80"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
                 aria-label="Fechar"
               >
-                <X size={25} />
+                <X size={20} />
               </button>
             </div>
+
             {noteFlow === "menu" && (
-              <div className="space-y-4 overflow-y-auto px-5 pb-8 pt-2">
-                {[
-                  { label: "Gravar áudio", icon: Mic2, action: () => setNoteFlow("record") },
-                  { label: "Enviar áudio", icon: AudioLines, action: () => setNoteFlow("audio") },
-                  {
-                    label: "PDF, arquivo ou texto",
-                    icon: FileUp,
-                    action: () => setNoteFlow("document"),
-                  },
-                  { label: "Link da web", icon: Link2, action: () => setNoteFlow("link") },
-                  {
-                    label: loadingDemo ? "Preparando aula exemplo…" : "Experimentar aula exemplo",
-                    icon: BookOpen,
-                    action: () => void openDemoLesson(),
-                  },
-                ].map((item) => (
+              <div className="space-y-3 overflow-y-auto px-6 pb-8 pt-3">
+                {creationCards.map((card) => (
                   <button
-                    key={item.label}
+                    key={card.label}
                     type="button"
-                    onClick={item.action}
-                    className="flex min-h-[112px] w-full min-w-0 items-center gap-4 rounded-[24px] bg-white px-4 text-left shadow-sm active:scale-[0.99] sm:gap-5 sm:px-6"
+                    onClick={() =>
+                      setNoteFlow(
+                        card.label === "Gravar áudio"
+                          ? "record"
+                          : card.label === "Link da web"
+                            ? "link"
+                            : card.label === "Enviar áudio"
+                              ? "audio"
+                              : "document",
+                      )
+                    }
+                    className="flex min-h-[88px] w-full items-center gap-4 rounded-3xl border border-[#E5E7EB] bg-white px-5 text-left transition hover:border-[#DDD6FE] active:scale-[0.99]"
                   >
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#f1f1f6] text-black">
-                      <item.icon size={25} strokeWidth={1.8} />
+                    <span className={`pastel-circle ${card.pastel} h-14 w-14`}>
+                      <card.icon size={24} strokeWidth={1.9} />
                     </span>
-                    <span className="min-w-0 text-[18px] font-semibold tracking-[-0.4px] sm:text-[22px]">
-                      {item.label}
+                    <span className="min-w-0 flex-1">
+                      <strong className="block text-[15px] font-semibold">{card.label}</strong>
+                      <span className="mt-0.5 block text-[13px] text-[#6B7280]">{card.detail}</span>
                     </span>
+                    <ChevronRight className="shrink-0 text-[#9CA3AF]" size={20} />
                   </button>
                 ))}
-              </div>
-            )}
-            {noteFlow === "record" && (
-              <div className="flex min-h-[min(690px,calc(100dvh-8rem))] flex-col items-center justify-between overflow-y-auto px-5 pb-8 pt-20 text-center sm:min-h-[690px] sm:px-8 sm:pt-24">
-                <div className="flex flex-1 flex-col items-center justify-center">
-                  <div className="mb-8 text-[#8e8e93]">
-                    <AudioLines size={76} strokeWidth={1.25} />
-                  </div>
-                  <h3 className="text-[22px] font-bold">Comece a gravar para criar uma nota</h3>
-                  <p className="mt-1 text-[19px] text-[#8e8e93]">
-                    Toque abaixo para começar a gravar
-                  </p>
-                  {recording && (
-                    <p className="mt-5 text-2xl font-semibold tabular-nums">
-                      {formatRecordingTime(recordingSeconds)}
-                    </p>
-                  )}
-                </div>
-                <div className="w-full">
-                  <p className="mb-5 text-center text-xs leading-5 text-[#8e8e93]">
-                    Ao gravar, você confirma que tem permissão para gravar de acordo com nossa{" "}
-                    <button
-                      type="button"
-                      className="font-medium text-black underline"
-                      onClick={() => navigate({ to: "/settings" })}
-                    >
-                      Política de Privacidade
-                    </button>{" "}
-                    e nossos{" "}
-                    <button
-                      type="button"
-                      className="font-medium text-black underline"
-                      onClick={() => navigate({ to: "/settings" })}
-                    >
-                      Termos de Uso
-                    </button>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => void toggleRecording()}
-                    className={`min-h-16 w-full rounded-full px-8 text-lg font-bold shadow-lg ${recording ? "bg-[#ff453a] text-white" : "bg-black text-white"}`}
-                  >
-                    {recording ? "Parar gravação" : "Iniciar gravação"}
-                  </button>
-                  {selectedFile && !recording && (
-                    <Button
-                      className="mt-3 w-full rounded-full"
-                      onClick={() => void saveMaterial()}
-                    >
-                      Salvar gravação
-                    </Button>
-                  )}
-                </div>
-              </div>
-            )}
-            {noteFlow === "audio" && (
-              <div className="overflow-y-auto px-5 pb-8">
                 <button
                   type="button"
-                  onClick={() =>
-                    toast.info(
-                      "No Gravador do celular, abra a gravação, toque em Compartilhar e salve o arquivo. Depois selecione esse arquivo aqui em Arquivo de áudio.",
-                      { duration: 8000 },
-                    )
-                  }
-                  className="mb-5 flex h-14 w-full items-center justify-between rounded-2xl bg-black px-5 text-white"
+                  onClick={() => void openDemoLesson()}
+                  disabled={loadingDemo}
+                  className="flex min-h-[72px] w-full items-center gap-4 rounded-3xl border border-dashed border-[#DDD6FE] bg-[#F5F3FF] px-5 text-left transition hover:border-[#A855F7] disabled:opacity-60"
                 >
-                  <span className="flex items-center gap-3">
-                    <CircleHelp size={20} /> Como importar do Gravador
+                  <span className="pastel-circle pastel-lavender h-12 w-12">
+                    <BookOpen size={21} />
                   </span>
-                  <ChevronRight size={20} />
+                  <span className="flex-1 text-[15px] font-semibold text-[#7C3AED]">
+                    {loadingDemo ? "Preparando aula exemplo…" : "Experimentar aula exemplo"}
+                  </span>
+                  <ChevronRight className="shrink-0 text-[#A855F7]" size={20} />
                 </button>
-                <label className="block text-[17px] font-medium">Arquivo de áudio</label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedType("Gravar áudio");
-                    if (fileRef.current) {
-                      fileRef.current.accept = "audio/*";
-                      fileRef.current.click();
-                    }
-                  }}
-                  className="mt-3 flex h-16 w-full items-center justify-between rounded-2xl bg-white px-5 text-left"
-                >
-                  <span>{selectedFile?.name ?? "Selecione um arquivo"}</span>
-                  <ChevronDown size={23} />
-                </button>
-                {selectedFile && (
-                  <Button
-                    className="mt-8 w-full min-h-14 rounded-full"
-                    onClick={() => void saveMaterial()}
-                    disabled={uploadingMaterial}
-                  >
-                    {uploadingMaterial ? "Enviando..." : "Continuar"}
-                  </Button>
-                )}
               </div>
             )}
-            {noteFlow === "document" && (
-              <div className="px-5 pb-8">
-                <label className="block text-[17px] font-medium">Tipo de nota</label>
-                <div className="mt-3 flex h-16 items-center justify-between rounded-2xl bg-white px-5">
-                  <span>Documento</span>
-                  <ChevronDown size={23} />
-                </div>
-                <label className="mt-7 block text-[17px] font-medium">Documento</label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedType("Documento");
-                    if (fileRef.current) {
-                      fileRef.current.accept = ".pdf,.doc,.docx,.ppt,.pptx,.txt,.md";
-                      fileRef.current.click();
-                    }
-                  }}
-                  className="mt-3 flex h-16 w-full items-center justify-between rounded-2xl bg-white px-5 text-left"
-                >
-                  <span className="truncate">{selectedFile?.name ?? "Selecione um arquivo"}</span>
-                  <ChevronDown size={23} />
-                </button>
-                <p className="mt-7 text-[17px] font-medium">Tipos compatíveis</p>
-                <p className="mt-2 text-[17px] leading-6 text-[#8e8e93]">
-                  pdf, doc, docx, ppt, pptx, txt, md
-                </p>
-                {selectedFile && (
-                  <Button
-                    className="mt-8 w-full min-h-14 rounded-full"
-                    onClick={() => void saveMaterial()}
-                    disabled={uploadingMaterial}
-                  >
-                    {uploadingMaterial ? "Enviando..." : "Salvar nota"}
-                  </Button>
-                )}
-              </div>
-            )}
-            {noteFlow === "link" && (
-              <div className="px-5 pb-8">
-                <label className="block text-[22px] font-medium">Cole um link da web</label>
-                <Input
-                  value={sourceUrl}
-                  onChange={(event) => setSourceUrl(event.target.value)}
-                  placeholder="https://exemplo.com/artigo-da-aula"
-                  inputMode="url"
-                  className="mt-5 h-16 rounded-2xl border-0 bg-white px-5 text-[17px]"
+
+            {noteFlow !== "menu" && (
+              <div className="overflow-y-auto px-6 pb-8 pt-3">
+                <label htmlFor="note-title" className="block text-sm font-semibold">
+                  Título (opcional)
+                </label>
+                <input
+                  id="note-title"
+                  value={noteTitle}
+                  onChange={(event) => setNoteTitle(event.target.value)}
+                  placeholder="Adicione um título..."
+                  maxLength={120}
+                  className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-[15px] outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
                 />
-                <p className="mt-2 px-1 text-[17px] text-[#8e8e93]">
-                  Funciona com páginas e artigos da web
-                </p>
-                <Button
-                  className="mt-8 min-h-14 w-full rounded-full bg-black text-white hover:bg-black/90"
-                  onClick={() => void saveUrlMaterial()}
-                  disabled={uploadingMaterial || !sourceUrl.trim()}
-                >
-                  {uploadingMaterial ? "Adicionando..." : "Continuar"}
-                </Button>
+
+                {noteFlow === "record" && (
+                  <div className="mt-6 flex flex-col items-center text-center">
+                    <button
+                      type="button"
+                      onClick={() => void toggleRecording()}
+                      aria-label={recording ? "Parar gravação" : "Iniciar gravação"}
+                      className={`flex h-24 w-24 items-center justify-center rounded-full text-white shadow-lg transition active:scale-95 ${
+                        recording
+                          ? "bg-[#DC2626]"
+                          : "bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)]"
+                      }`}
+                    >
+                      {recording ? <CircleStop size={38} /> : <Mic2 size={38} />}
+                    </button>
+                    <p className="mt-5 text-lg font-semibold">
+                      {recording
+                        ? `Gravando · ${formatRecordingTime(recordingSeconds)}`
+                        : selectedFile
+                          ? "Gravação pronta"
+                          : "Toque para começar a gravar"}
+                    </p>
+                    <p className="mt-1 max-w-sm text-sm text-[#6B7280]">
+                      Grave a aula ou uma explicação e o Pineapple transforma em nota organizada.
+                    </p>
+                    {selectedFile && !recording && (
+                      <Button
+                        className="mt-6 min-h-12 w-full"
+                        onClick={() => void saveMaterial()}
+                        disabled={uploadingMaterial}
+                      >
+                        {uploadingMaterial ? "Enviando..." : "Criar nota da gravação"}
+                      </Button>
+                    )}
+                    <p className="mt-6 text-center text-xs leading-5 text-[#9CA3AF]">
+                      Ao gravar, você confirma que tem permissão para gravar de acordo com nossa{" "}
+                      <a href="/privacidade" className="font-medium text-[#7C3AED] underline">
+                        Política de Privacidade
+                      </a>{" "}
+                      e nossos{" "}
+                      <a href="/termos" className="font-medium text-[#7C3AED] underline">
+                        Termos de Uso
+                      </a>
+                      .
+                    </p>
+                  </div>
+                )}
+
+                {noteFlow === "audio" && (
+                  <div className="mt-6">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        toast.info(
+                          "No Gravador do celular, abra a gravação, toque em Compartilhar e salve o arquivo. Depois selecione esse arquivo aqui em Arquivo de áudio.",
+                          { duration: 8000 },
+                        )
+                      }
+                      className="mb-4 flex h-12 w-full items-center justify-between rounded-full border border-[#E5E7EB] bg-white px-5 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+                    >
+                      <span className="flex items-center gap-2">
+                        <CircleHelp size={18} className="text-[#7C3AED]" /> Como importar do
+                        Gravador
+                      </span>
+                      <ChevronRight size={18} className="text-[#9CA3AF]" />
+                    </button>
+                    <label className="block text-sm font-semibold">Arquivo de áudio</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedType("Gravar áudio");
+                        if (fileRef.current) {
+                          fileRef.current.accept = "audio/*";
+                          fileRef.current.click();
+                        }
+                      }}
+                      className="mt-2 flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#DDD6FE] bg-[#F5F3FF] px-5 py-6 text-center transition hover:border-[#A855F7]"
+                    >
+                      <span className="pastel-circle pastel-mint h-12 w-12">
+                        <AudioLines size={21} />
+                      </span>
+                      <span className="max-w-full truncate text-[15px] font-medium">
+                        {selectedFile?.name ?? "Selecionar arquivo de áudio"}
+                      </span>
+                      <span className="text-[13px] text-[#6B7280]">
+                        MP3, M4A, WAV e outros · até 200 MB
+                      </span>
+                    </button>
+                    <Button
+                      className="mt-6 min-h-12 w-full disabled:bg-[#EDE9FE] disabled:bg-none disabled:text-[#A78BFA] disabled:opacity-100"
+                      onClick={() => void saveMaterial()}
+                      disabled={!selectedFile || uploadingMaterial}
+                    >
+                      {uploadingMaterial ? "Enviando..." : "Criar nota"}
+                    </Button>
+                  </div>
+                )}
+
+                {noteFlow === "document" && (
+                  <div className="mt-6">
+                    <div
+                      className="grid grid-cols-2 rounded-full bg-[#ECEEF2] p-1"
+                      role="tablist"
+                      aria-label="Tipo de conteúdo"
+                    >
+                      {(
+                        [
+                          ["document", "Documento"],
+                          ["text", "Texto"],
+                        ] as const
+                      ).map(([value, label]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          role="tab"
+                          aria-selected={docTab === value}
+                          onClick={() => setDocTab(value)}
+                          className={`h-10 rounded-full text-sm font-semibold transition ${
+                            docTab === value
+                              ? "bg-white text-[#111827] shadow-sm"
+                              : "text-[#6B7280] hover:text-[#111827]"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {docTab === "document" ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedType("Documento");
+                            if (fileRef.current) {
+                              fileRef.current.accept = ".pdf,.doc,.docx,.ppt,.pptx,.txt,.md";
+                              fileRef.current.click();
+                            }
+                          }}
+                          className="mt-4 flex min-h-36 w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#DDD6FE] bg-[#F5F3FF] px-5 py-6 text-center transition hover:border-[#A855F7]"
+                        >
+                          <span className="pastel-circle pastel-yellow h-12 w-12">
+                            <FileUp size={21} />
+                          </span>
+                          <span className="max-w-full truncate text-[15px] font-medium">
+                            {selectedFile?.name ?? "Selecionar documento"}
+                          </span>
+                          <span className="text-[13px] text-[#6B7280]">
+                            PDF, DOC, DOCX, PPT, PPTX, TXT ou MD · até 200 MB
+                          </span>
+                        </button>
+                        <Button
+                          className="mt-6 min-h-12 w-full disabled:bg-[#EDE9FE] disabled:bg-none disabled:text-[#A78BFA] disabled:opacity-100"
+                          onClick={() => void saveMaterial()}
+                          disabled={!selectedFile || uploadingMaterial}
+                        >
+                          {uploadingMaterial ? "Enviando..." : "Criar nota"}
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <label htmlFor="note-text" className="mt-4 block text-sm font-semibold">
+                          Seu texto
+                        </label>
+                        <textarea
+                          id="note-text"
+                          value={noteText}
+                          onChange={(event) => setNoteText(event.target.value)}
+                          placeholder="Cole ou digite seu texto aqui..."
+                          rows={8}
+                          className="mt-2 w-full resize-y rounded-2xl border border-[#E5E7EB] bg-white px-4 py-3 text-[15px] leading-6 outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+                        />
+                        <Button
+                          className="mt-4 min-h-12 w-full disabled:bg-[#EDE9FE] disabled:bg-none disabled:text-[#A78BFA] disabled:opacity-100"
+                          onClick={() => void saveTextMaterial()}
+                          disabled={!noteText.trim() || uploadingMaterial}
+                        >
+                          {uploadingMaterial ? "Criando..." : "Criar nota"}
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {noteFlow === "link" && (
+                  <div className="mt-6">
+                    <label htmlFor="note-link" className="block text-sm font-semibold">
+                      Link da web
+                    </label>
+                    <input
+                      id="note-link"
+                      value={sourceUrl}
+                      onChange={(event) => setSourceUrl(event.target.value)}
+                      placeholder="https://exemplo.com/artigo-da-aula"
+                      inputMode="url"
+                      autoComplete="url"
+                      className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-[15px] outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+                    />
+                    <p className="mt-2 text-[13px] text-[#6B7280]">
+                      Funciona com páginas e artigos da web, como YouTube e TikTok quando o conteúdo
+                      está acessível.
+                    </p>
+                    <Button
+                      className="mt-6 min-h-12 w-full disabled:bg-[#EDE9FE] disabled:bg-none disabled:text-[#A78BFA] disabled:opacity-100"
+                      onClick={() => void saveUrlMaterial()}
+                      disabled={uploadingMaterial || !sourceUrl.trim()}
+                    >
+                      {uploadingMaterial ? "Adicionando..." : "Criar nota"}
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
       )}
-
-      <Dialog open={urlOpen} onOpenChange={setUrlOpen}>
-        <DialogContent className="w-[calc(100%-1rem)] rounded-2xl sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Adicionar conteúdo por link</DialogTitle>
-            <DialogDescription>
-              Cole uma página, artigo ou endereço de vídeo que você quer transformar em material de
-              estudo.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Label htmlFor="source-url">URL</Label>
-            <Input
-              id="source-url"
-              value={sourceUrl}
-              onChange={(event) => setSourceUrl(event.target.value)}
-              placeholder="https://..."
-              inputMode="url"
-              autoComplete="url"
-            />
-            <p className="text-xs leading-5 text-muted-foreground">
-              O Pineapple extrai o texto acessível da página e cria resumo, tópicos, flashcards e
-              quiz.
-            </p>
-            <Button
-              className="w-full"
-              onClick={() => void saveUrlMaterial()}
-              disabled={uploadingMaterial || !sourceUrl.trim()}
-            >
-              {uploadingMaterial ? (
-                <Loader2 className="animate-spin" size={17} />
-              ) : (
-                <Download size={17} />
-              )}
-              {uploadingMaterial ? "Adicionando..." : "Adicionar link"}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-        <DialogContent className="w-[calc(100%-1rem)] rounded-2xl sm:max-w-md">
-          <DialogHeader>
-            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-lg bg-green-soft text-green-strong">
-              <CircleHelp size={21} />
-            </div>
-            <DialogTitle>Ajuda do Pineapple Note</DialogTitle>
-            <DialogDescription>Um resumo rápido para você começar.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3 text-sm text-muted-foreground">
-            <p>
-              <strong className="text-foreground">1. Adicione um conteúdo.</strong> Grave uma aula
-              ou envie um vídeo ou documento.
-            </p>
-            <p>
-              <strong className="text-foreground">2. Abra o material.</strong> A partir dele você
-              pode gerar e revisar os materiais de estudo disponíveis.
-            </p>
-            <p>
-              <strong className="text-foreground">3. Continue estudando.</strong> Seu progresso fica
-              associado ao material.
-            </p>
-            <p className="rounded-lg bg-secondary p-3 text-xs">
-              Se um processamento falhar, abra o material novamente para tentar de novo.
-            </p>
-          </div>
-          <Button className="w-full" onClick={() => setHelpOpen(false)}>
-            Entendi
-          </Button>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
         <DialogContent className="max-h-[85dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-2xl p-5 sm:w-[calc(100%-2rem)] sm:max-w-md sm:p-6">
@@ -1700,6 +1534,6 @@ function Index() {
           </form>
         </DialogContent>
       </Dialog>
-    </div>
+    </AppShell>
   );
 }

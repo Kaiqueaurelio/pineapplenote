@@ -5,14 +5,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-primary",
+          "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white hover:opacity-90 focus-visible:ring-primary",
         primary:
-          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-primary",
+          "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white hover:opacity-90 focus-visible:ring-primary",
         secondary:
           "border border-border bg-card text-foreground hover:border-primary/30 hover:bg-secondary focus-visible:ring-primary",
         outline:
@@ -20,7 +20,7 @@ const buttonVariants = cva(
         ghost:
           "text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:ring-ring",
         violet:
-          "bg-brand-violet text-brand-violet-foreground shadow-sm hover:bg-brand-violet/90 focus-visible:ring-brand-violet",
+          "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white hover:opacity-90 focus-visible:ring-brand-violet",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline",
       },

@@ -36,7 +36,7 @@ export function AppBottomNav({ onCreate }: { onCreate?: () => void }) {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E5E7EB] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       aria-label="Navegação principal"
     >
       <div className="mx-auto flex h-[4.5rem] max-w-md items-center justify-between px-4">
@@ -48,7 +48,7 @@ export function AppBottomNav({ onCreate }: { onCreate?: () => void }) {
           type="button"
           onClick={create}
           aria-label="Criar nova nota"
-          className="-mt-9 flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.6rem] bg-brand-violet text-brand-violet-foreground shadow-card ring-[6px] ring-background transition-transform duration-150 active:scale-90"
+          className="-mt-9 flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white shadow-lg ring-[6px] ring-[#F3F4F8] transition-transform duration-150 active:scale-90"
         >
           <Plus size={30} strokeWidth={2.6} />
         </button>
@@ -68,11 +68,11 @@ function TabButton({ tab, active, onSelect }: { tab: Tab; active: boolean; onSel
       onClick={onSelect}
       aria-current={active ? "page" : undefined}
       className={`relative flex min-w-[3.75rem] flex-col items-center gap-1 rounded-xl px-1 py-1 text-[11px] transition-all duration-150 active:scale-90 ${
-        active ? "font-extrabold text-primary" : "font-semibold text-muted-foreground"
+        active ? "font-bold text-[#7C3AED]" : "font-medium text-[#6B7280]"
       }`}
     >
       {active && (
-        <span className="absolute -top-2.5 h-1 w-7 rounded-full bg-primary transition-all duration-200" />
+        <span className="absolute -top-2.5 h-1 w-7 rounded-full bg-[#A855F7] transition-all duration-200" />
       )}
       <tab.icon size={21} strokeWidth={active ? 2.5 : 2} />
       {tab.label}

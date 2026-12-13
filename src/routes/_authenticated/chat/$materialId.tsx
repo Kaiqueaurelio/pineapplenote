@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Bot, Mic, Send, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowUp, Bot, Loader2, Mic, UserRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,12 +10,19 @@ type Message = { id?: string; role: "user" | "assistant"; content: string; creat
 
 export const Route = createFileRoute("/_authenticated/chat/$materialId")({
   head: () => ({ meta: [{ title: "Conversar com esta nota — Pineapple Note" }] }),
+  validateSearch: (search: Record<string, unknown>): { pergunta?: string | undefined } => ({
+    pergunta:
+      typeof search.pergunta === "string" && search.pergunta.trim()
+        ? search.pergunta.slice(0, 8000)
+        : undefined,
+  }),
   component: ChatPage,
 });
 
 function ChatPage() {
   const { user } = Route.useRouteContext();
   const { materialId } = Route.useParams();
+  const { pergunta } = Route.useSearch();
   const navigate = useNavigate();
   const [title, setTitle] = useState("Conversar com esta nota");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -109,9 +116,18 @@ function ChatPage() {
     setMessages((current) => [...current, assistantMessage as Message]);
   }
 
+  const autoSentRef = useRef(false);
+  useEffect(() => {
+    if (!pergunta || autoSentRef.current) return;
+    autoSentRef.current = true;
+    void sendQuestion(pergunta);
+    // sendQuestion é estável o bastante para o envio único inicial.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pergunta]);
+
   return (
-    <div className="min-h-[100dvh] bg-[#f2f2f7] text-black">
-      <header className="sticky top-0 z-20 border-b border-[#d8d8dd] bg-[#f2f2f7]">
+    <div className="min-h-[100dvh] bg-[#F3F4F8] text-[#111827]">
+      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
         <div className="mx-auto flex h-[74px] max-w-3xl items-center gap-3 px-4">
           <Button
             variant="ghost"
@@ -133,8 +149,8 @@ function ChatPage() {
 
       <main className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-3xl flex-col px-4 pb-28 pt-5">
         {messages.length === 0 && (
-          <section className="my-auto rounded-[28px] bg-white p-7 text-center shadow-sm sm:p-10">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f2f2f7] text-black">
+          <section className="my-auto rounded-3xl border border-[#E5E7EB] bg-white p-7 text-center sm:p-10">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
               <Bot size={28} />
             </div>
             <h2 className="mt-5 text-2xl font-black">Converse com seu material</h2>
@@ -152,7 +168,7 @@ function ChatPage() {
                   key={suggestion}
                   type="button"
                   onClick={() => void sendQuestion(suggestion)}
-                  className="rounded-full border border-[#d8d8dd] bg-white px-4 py-2 text-sm font-semibold hover:bg-[#f2f2f7]"
+                  className="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-medium hover:border-[#DDD6FE]"
                 >
                   {suggestion}
                 </button>
@@ -168,12 +184,12 @@ function ChatPage() {
               className={`flex gap-3 ${message.role === "user" ? "justify-end" : "justify-start"}`}
             >
               {message.role === "assistant" && (
-                <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-soft text-green-strong">
+                <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
                   <Bot size={18} />
                 </span>
               )}
               <div
-                className={`max-w-[86%] whitespace-pre-wrap rounded-3xl px-4 py-3 text-sm leading-6 ${message.role === "user" ? "rounded-br-md bg-foreground text-background" : "rounded-bl-md border border-border bg-card shadow-card"}`}
+                className={`max-w-[86%] whitespace-pre-wrap rounded-3xl px-4 py-3 text-sm leading-6 ${message.role === "user" ? "rounded-br-md bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white" : "rounded-bl-md border border-[#E5E7EB] bg-white"}`}
               >
                 {message.content}
               </div>
@@ -186,7 +202,7 @@ function ChatPage() {
           ))}
           {sending && (
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-green-soft text-green-strong">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
                 <Bot size={18} />
               </span>
               Pineapple está pensando…
@@ -195,17 +211,17 @@ function ChatPage() {
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#d8d8dd] bg-[#f2f2f7] px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-[#F3F4F8] px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3">
         <form
           onSubmit={(event) => {
             event.preventDefault();
             void sendQuestion();
           }}
-          className="mx-auto flex max-w-3xl items-center gap-2"
+          className="mx-auto flex max-w-3xl items-center gap-2 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)]"
         >
           <button
             type="button"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#636366]"
+            className="pastel-circle pastel-blue h-11 w-11"
             aria-label="Entrada por voz"
             onClick={() => {
               const Recognition =
@@ -250,8 +266,8 @@ function ChatPage() {
           <Input
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
-            placeholder="Pergunte algo sobre esta nota…"
-            className="h-11 rounded-full border-0 bg-white px-5"
+            placeholder="Pergunte qualquer coisa sobre esta nota..."
+            className="h-11 rounded-full border-0 bg-transparent px-3 shadow-none focus-visible:ring-0"
             disabled={sending}
           />
           <Button
@@ -261,7 +277,11 @@ function ChatPage() {
             disabled={sending || !question.trim()}
             aria-label="Enviar"
           >
-            <Send size={18} />
+            {sending ? (
+              <Loader2 className="animate-spin" size={18} />
+            ) : (
+              <ArrowUp size={19} strokeWidth={2.4} />
+            )}
           </Button>
         </form>
       </div>
