@@ -88,7 +88,7 @@ export function FolderMenu({
   };
 
   return (
-    <div className="w-[min(320px,calc(100vw-2rem))] rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-[0_16px_40px_rgb(17_24_39/0.16)]">
+    <div className="flex max-h-[min(70dvh,32rem)] w-[min(320px,calc(100vw-2rem))] flex-col rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-[0_16px_40px_rgb(17_24_39/0.16)]">
       <div className="relative">
         <Search
           className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]"
@@ -99,19 +99,19 @@ export function FolderMenu({
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Buscar pastas..."
           aria-label="Buscar pastas"
-          className="h-10 w-full rounded-full border border-[#E5E7EB] bg-[#F3F4F8] pl-9 pr-3 text-sm outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7]"
+          className="h-11 w-full min-w-0 rounded-full border border-[#E5E7EB] bg-[#F3F4F8] pl-9 pr-3 text-base outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] sm:text-sm"
         />
       </div>
 
-      <div className="mt-2 max-h-64 overflow-y-auto">
+      <div className="mt-2 max-h-64 min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {allowAll && (
           <button
             type="button"
             onClick={() => onSelect(null)}
-            className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[#F3F4F8]"
+            className="flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[#F3F4F8]"
           >
             <span aria-hidden="true">🗂️</span>
-            <span className="flex-1">Todas as pastas</span>
+            <span className="min-w-0 flex-1 truncate">Todas as pastas</span>
             {selectedId === null && <Check size={16} className="text-[#7C3AED]" />}
           </button>
         )}
@@ -131,11 +131,11 @@ export function FolderMenu({
                 onChange={(event) => setRenameValue(event.target.value)}
                 maxLength={60}
                 aria-label="Novo nome da pasta"
-                className="h-10 min-w-0 flex-1 rounded-full border border-[#A855F7] px-3 text-sm outline-none"
+                className="h-11 min-w-0 flex-1 rounded-full border border-[#A855F7] px-3 text-base outline-none sm:text-sm"
               />
               <button
                 type="submit"
-                className="h-10 shrink-0 rounded-full bg-[#7C3AED] px-4 text-sm font-semibold text-white"
+                className="h-11 shrink-0 rounded-full bg-[#7C3AED] px-4 text-sm font-semibold text-white"
               >
                 Salvar
               </button>
@@ -148,7 +148,7 @@ export function FolderMenu({
               <button
                 type="button"
                 onClick={() => onSelect(folder.id)}
-                className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left text-sm font-medium"
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left text-sm font-medium"
               >
                 <span aria-hidden="true">📁</span>
                 <span className="min-w-0 flex-1 truncate">{folder.name}</span>
@@ -164,7 +164,7 @@ export function FolderMenu({
                   setRenamingId(folder.id);
                   setRenameValue(folder.name);
                 }}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] transition hover:bg-white hover:text-[#7C3AED]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] transition hover:bg-white hover:text-[#7C3AED]"
               >
                 <Pencil size={14} />
               </button>
@@ -172,7 +172,7 @@ export function FolderMenu({
                 type="button"
                 aria-label={`Excluir pasta ${folder.name}`}
                 onClick={() => remove(folder)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] transition hover:bg-white hover:text-[#DC2626]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] transition hover:bg-white hover:text-[#DC2626]"
               >
                 <Trash2 size={14} />
               </button>
@@ -201,12 +201,12 @@ export function FolderMenu({
             placeholder="Nome da pasta"
             maxLength={60}
             aria-label="Nome da nova pasta"
-            className="h-10 min-w-0 flex-1 rounded-full border border-[#A855F7] px-3 text-sm outline-none"
+            className="h-11 min-w-0 flex-1 rounded-full border border-[#A855F7] px-3 text-base outline-none sm:text-sm"
           />
           <button
             type="submit"
             disabled={!newName.trim()}
-            className="h-10 shrink-0 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 text-sm font-semibold text-white disabled:opacity-40"
+            className="h-11 shrink-0 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 text-sm font-semibold text-white disabled:opacity-40"
           >
             Criar
           </button>
@@ -215,7 +215,7 @@ export function FolderMenu({
         <button
           type="button"
           onClick={() => setCreating(true)}
-          className="mt-2 flex w-full items-center gap-2 rounded-2xl border-t border-[#E5E7EB] px-3 py-3 text-left text-sm font-semibold text-[#7C3AED] transition hover:bg-[#F5F3FF]"
+          className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-2xl border-t border-[#E5E7EB] px-3 py-3 text-left text-sm font-semibold text-[#7C3AED] transition hover:bg-[#F5F3FF]"
         >
           <FolderPlus size={17} /> Criar nova pasta
         </button>
