@@ -1464,7 +1464,7 @@ function MaterialPage() {
 
         <section aria-label="Fontes" className="mt-6">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[15px] font-semibold text-[#7C3AED]">
+            <h2 className="coco-title w-fit text-[15px] font-bold">
               Fontes ({1 + extraSources.length})
             </h2>
             <button
@@ -1777,7 +1777,7 @@ function MaterialPage() {
               className="mt-4 scroll-mt-36 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-7"
             >
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold text-[#7C3AED]">Resumo</h2>
+                <h2 className="coco-title w-fit text-lg font-bold">Resumo</h2>
                 <button
                   type="button"
                   onClick={() => navigate({ to: "/editor/$materialId", params: { materialId } })}
@@ -2651,7 +2651,7 @@ function MaterialPage() {
       )}
 
       {output && (
-        <div className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl md:bottom-6 md:left-[6.5rem] lg:left-[15rem]">
+        <div className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl md:bottom-6 md:left-[6.5rem]">
           {chatOpen && chatMessages.length > 0 && (
             <div className="mb-3 max-h-44 space-y-2 overflow-y-auto rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-[0_8px_30px_rgb(17_24_39/0.12)]">
               {chatMessages.slice(-4).map((message) => (
