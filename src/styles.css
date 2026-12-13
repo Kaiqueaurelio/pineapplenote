@@ -77,35 +77,35 @@
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.972 0.008 285);
-  --foreground: oklch(0.15 0.01 285);
+  --radius: 1rem;
+  --background: oklch(0.968 0.005 264); /* #F3F4F8 */
+  --foreground: oklch(0.21 0.034 264.665); /* #111827 */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.5 0.14 300);
+  --primary: oklch(0.627 0.233 303.9); /* #A855F7 */
   --primary-foreground: oklch(0.99 0.01 300);
-  --secondary: oklch(0.93 0.013 285);
+  --secondary: oklch(0.945 0.006 264); /* #ECEEF2 */
   --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.93 0.013 285);
-  --muted-foreground: oklch(0.55 0.018 285);
-  --accent: oklch(0.92 0.035 300);
+  --muted: oklch(0.945 0.006 264);
+  --muted-foreground: oklch(0.551 0.027 264.364); /* #6B7280 */
+  --accent: oklch(0.943 0.029 294.588); /* #EDE9FE */
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.89 0.012 285);
-  --input: oklch(0.89 0.012 285);
-  --ring: oklch(0.5 0.14 300);
+  --border: oklch(0.928 0.006 264.531); /* #E5E7EB */
+  --input: oklch(0.928 0.006 264.531);
+  --ring: oklch(0.627 0.233 303.9);
   --green-soft: oklch(0.93 0.075 150);
   --green-strong: oklch(0.45 0.15 150);
   --brand-yellow: oklch(0.8 0.11 87);
   --yellow-soft: oklch(0.95 0.09 91);
   --yellow-strong: oklch(0.54 0.14 72);
-  --brand-violet: oklch(0.5 0.14 300);
+  --brand-violet: oklch(0.541 0.281 293.009); /* #7C3AED */
   --brand-violet-foreground: oklch(0.99 0.01 291);
-  --violet-soft: oklch(0.94 0.03 300);
-  --violet-border: oklch(0.85 0.06 300);
+  --violet-soft: oklch(0.943 0.029 294.588); /* #EDE9FE */
+  --violet-border: oklch(0.876 0.045 294.713); /* #DDD6FE */
   --ink: oklch(0.19 0.055 269);
   --ink-foreground: oklch(0.98 0.01 105);
   --ink-muted: oklch(0.79 0.025 270);
@@ -333,7 +333,7 @@ body,
   }
 
   .pineapple-ios-surface {
-    background: #f2f2f7;
+    background: #f3f4f8;
     color: #000;
   }
 
@@ -359,8 +359,40 @@ body,
 
   .pineapple-ios-sheet {
     border-radius: 2.125rem 2.125rem 0 0;
-    background: #f2f2f7;
+    background: #f3f4f8;
     box-shadow: 0 -20px 60px rgb(0 0 0 / 12%);
+  }
+
+  .bg-brand-gradient {
+    background-image: linear-gradient(90deg, #a855f7, #7c3aed, #4f46e5);
+  }
+
+  .pastel-circle {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid #ddd6fe;
+    color: #7c3aed;
+  }
+  .pastel-pink {
+    background: #fce7f3;
+  }
+  .pastel-yellow {
+    background: #fef3c7;
+  }
+  .pastel-mint {
+    background: #d1fae5;
+  }
+  .pastel-peach {
+    background: #ffedd5;
+  }
+  .pastel-blue {
+    background: #dbeafe;
+  }
+  .pastel-lavender {
+    background: #ede9fe;
   }
 
   .material-icon {
