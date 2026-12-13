@@ -199,7 +199,7 @@ function AuthPage() {
 
   return (
     <main className="min-h-[100dvh] bg-background lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]">
-      <section className="relative hidden overflow-hidden bg-[#f4f1e9] p-12 text-[#191815] lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden bg-[#F3F4F8] p-12 text-[#111827] lg:flex lg:flex-col lg:justify-between">
         <Link
           to="/"
           className="relative flex w-fit items-center gap-3"
@@ -213,7 +213,7 @@ function AuthPage() {
           <span className="text-lg font-bold tracking-[-0.03em]">Pineapple Note</span>
         </Link>
         <div className="relative max-w-xl">
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-lg bg-[#171714] text-white">
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white">
             <GraduationCap size={28} />
           </div>
           <h1 className="text-4xl font-extrabold leading-tight">
@@ -221,11 +221,23 @@ function AuthPage() {
             <br />
             Organizada pela IA.
           </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#66635d]">
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#6B7280]">
             Transforme aulas, áudios, vídeos e documentos em materiais prontos para estudar.
           </p>
+          <div className="mt-7 flex flex-wrap gap-2">
+            {["🎙️ Transcrição", "📝 Resumo", "🃏 Flashcards", "❓ Quiz", "💬 Chat com a nota"].map(
+              (seal) => (
+                <span
+                  key={seal}
+                  className="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-medium text-[#374151]"
+                >
+                  {seal}
+                </span>
+              ),
+            )}
+          </div>
         </div>
-        <p className="relative text-sm text-[#77746d]">
+        <p className="relative text-sm text-[#6B7280]">
           Estude com clareza. Revise com constância.
         </p>
       </section>
@@ -245,7 +257,7 @@ function AuthPage() {
             <span className="text-base font-bold tracking-[-0.03em]">Pineapple Note</span>
           </Link>
           <div
-            className="mb-8 grid grid-cols-2 rounded-lg bg-secondary p-1"
+            className="mb-8 grid grid-cols-2 rounded-full bg-[#ECEEF2] p-1"
             aria-label="Escolher acesso ou cadastro"
           >
             <Button
@@ -288,7 +300,7 @@ function AuthPage() {
           </p>
 
           {message && (
-            <div className="mt-6 flex gap-3 rounded-lg border border-primary/30 bg-green-soft p-4 text-sm text-green-strong">
+            <div className="mt-6 flex gap-3 rounded-2xl border border-[#DDD6FE] bg-[#EDE9FE] p-4 text-sm text-[#7C3AED]">
               <CheckCircle2 className="shrink-0" size={20} />
               <span>{message}</span>
             </div>
@@ -296,7 +308,7 @@ function AuthPage() {
           {error && (
             <p
               role="alert"
-              className="mt-6 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+              className="mt-6 rounded-2xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
             >
               {error}
             </p>
@@ -427,7 +439,7 @@ function AuthPage() {
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className="min-h-12 w-full text-[15px]"
             onClick={signInWithGoogle}
             disabled={pending}
           >
