@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUp, Bot, Loader2, Mic, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, Loader2, Mic, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,11 +10,22 @@ type Message = { id?: string; role: "user" | "assistant"; content: string; creat
 
 export const Route = createFileRoute("/_authenticated/chat/$materialId")({
   head: () => ({ meta: [{ title: "Conversar com esta nota — Pineapple Note" }] }),
-  validateSearch: (search: Record<string, unknown>): { pergunta?: string | undefined } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): {
+    pergunta?: string | undefined;
+    rascunho?: string | undefined;
+    modo?: string | undefined;
+  } => ({
     pergunta:
       typeof search.pergunta === "string" && search.pergunta.trim()
         ? search.pergunta.slice(0, 8000)
         : undefined,
+    rascunho:
+      typeof search.rascunho === "string" && search.rascunho
+        ? search.rascunho.slice(0, 500)
+        : undefined,
+    modo: search.modo === "reescrever" ? "reescrever" : undefined,
   }),
   component: ChatPage,
 });
@@ -22,11 +33,14 @@ export const Route = createFileRoute("/_authenticated/chat/$materialId")({
 function ChatPage() {
   const { user } = Route.useRouteContext();
   const { materialId } = Route.useParams();
-  const { pergunta } = Route.useSearch();
+  const { pergunta, rascunho, modo } = Route.useSearch();
   const navigate = useNavigate();
   const [title, setTitle] = useState("Conversar com esta nota");
   const [messages, setMessages] = useState<Message[]>([]);
-  const [question, setQuestion] = useState("");
+  const [question, setQuestion] = useState(rascunho ?? "");
+  const [topics, setTopics] = useState<string[]>([]);
+  const [applyingId, setApplyingId] = useState<string | null>(null);
+  const [appliedIds, setAppliedIds] = useState<Set<string>>(new Set());
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
@@ -39,14 +53,33 @@ function ChatPage() {
         .eq("user_id", user.id)
         .maybeSingle(),
       supabase
+        .from("material_outputs")
+        .select("topics")
+        .eq("material_id", materialId)
+        .eq("user_id", user.id)
+        .maybeSingle(),
+      supabase
         .from("material_chat_messages")
         .select("id,role,content,created_at")
         .eq("material_id", materialId)
         .eq("user_id", user.id)
         .order("created_at", { ascending: true }),
-    ]).then(([materialResult, messagesResult]) => {
+    ]).then(([materialResult, outputResult, messagesResult]) => {
       if (!active) return;
       if (materialResult.data?.title) setTitle(materialResult.data.title);
+      const rawTopics = outputResult.data?.topics;
+      if (Array.isArray(rawTopics)) {
+        setTopics(
+          rawTopics
+            .map((topic) =>
+              typeof topic === "object" && topic !== null
+                ? String((topic as Record<string, unknown>)["title"] ?? "")
+                : "",
+            )
+            .filter(Boolean)
+            .slice(0, 4),
+        );
+      }
       if (messagesResult.error) {
         toast.error("Não foi possível carregar o histórico desta conversa.");
         return;
@@ -116,6 +149,30 @@ function ChatPage() {
     setMessages((current) => [...current, assistantMessage as Message]);
   }
 
+  async function applyToSummary(message: Message) {
+    const key = message.id ?? message.content.slice(0, 40);
+    if (applyingId || appliedIds.has(key)) return;
+    if (
+      !window.confirm(
+        "Substituir o resumo da nota por esta resposta? A transcrição e os tópicos continuam os mesmos.",
+      )
+    )
+      return;
+    setApplyingId(key);
+    const { error } = await supabase
+      .from("material_outputs")
+      .update({ summary: message.content })
+      .eq("material_id", materialId)
+      .eq("user_id", user.id);
+    setApplyingId(null);
+    if (error) {
+      toast.error("Não foi possível aplicar ao resumo.");
+      return;
+    }
+    setAppliedIds((current) => new Set(current).add(key));
+    toast.success("Resumo da nota atualizado.");
+  }
+
   const autoSentRef = useRef(false);
   useEffect(() => {
     if (!pergunta || autoSentRef.current) return;
@@ -141,8 +198,11 @@ function ChatPage() {
             <p className="text-xs font-bold text-brand-violet">Pineapple Tutor</p>
             <h1 className="truncate text-base font-black">{title}</h1>
           </div>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black shadow-sm">
-            <Bot size={20} />
+          <span
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EDE9FE] text-2xl"
+            aria-hidden="true"
+          >
+            🍍
           </span>
         </div>
       </header>
@@ -150,20 +210,35 @@ function ChatPage() {
       <main className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-3xl flex-col px-4 pb-28 pt-5">
         {messages.length === 0 && (
           <section className="my-auto rounded-3xl border border-[#E5E7EB] bg-white p-7 text-center sm:p-10">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
-              <Bot size={28} />
+            <div
+              className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EDE9FE] text-5xl"
+              aria-hidden="true"
+            >
+              🍍
             </div>
-            <h2 className="mt-5 text-2xl font-black">Converse com seu material</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-              Pergunte sobre conceitos, peça exemplos, compare ideias ou peça uma explicação mais
-              simples.
+            <h2 className="mt-5 text-2xl font-bold">
+              {modo === "reescrever" ? "Reescrever suas notas" : "Converse com esta nota"}
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6B7280]">
+              {modo === "reescrever"
+                ? "Complete o pedido abaixo ou toque numa sugestão. Depois, aplique o resultado ao resumo com um toque."
+                : "Pergunte sobre conceitos, peça exemplos, compare ideias ou peça uma explicação mais simples."}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
-              {[
-                "Explique o assunto principal",
-                "Quais pontos devo revisar?",
-                "Dê um exemplo prático",
-              ].map((suggestion) => (
+              {(modo === "reescrever"
+                ? [
+                    "Reescreva minhas notas de forma mais clara e organizada",
+                    "Reescreva minhas notas gerando uma tabela com os pontos principais",
+                    "Reescreva minhas notas mais longas, com mais detalhes e exemplos",
+                    "Reescreva minhas notas mais curtas, só com o essencial",
+                  ]
+                : [
+                    "Explique o assunto principal",
+                    ...topics.map((topic) => `Explique: ${topic}`),
+                    "Quais pontos devo revisar?",
+                    "Dê um exemplo prático",
+                  ].slice(0, 6)
+              ).map((suggestion) => (
                 <button
                   key={suggestion}
                   type="button"
@@ -184,14 +259,35 @@ function ChatPage() {
               className={`flex gap-3 ${message.role === "user" ? "justify-end" : "justify-start"}`}
             >
               {message.role === "assistant" && (
-                <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
-                  <Bot size={18} />
+                <span
+                  className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-lg"
+                  aria-hidden="true"
+                >
+                  🍍
                 </span>
               )}
               <div
-                className={`max-w-[86%] whitespace-pre-wrap rounded-3xl px-4 py-3 text-sm leading-6 ${message.role === "user" ? "rounded-br-md bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white" : "rounded-bl-md border border-[#E5E7EB] bg-white"}`}
+                className={`max-w-[86%] rounded-3xl px-4 py-3 text-sm leading-6 ${message.role === "user" ? "rounded-br-md bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white" : "rounded-bl-md border border-[#E5E7EB] bg-white"}`}
               >
-                {message.content}
+                <p className="whitespace-pre-wrap">{message.content}</p>
+                {message.role === "assistant" && (
+                  <button
+                    type="button"
+                    disabled={
+                      applyingId !== null ||
+                      appliedIds.has(message.id ?? message.content.slice(0, 40))
+                    }
+                    onClick={() => void applyToSummary(message)}
+                    className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#EDE9FE] px-3.5 text-xs font-semibold text-[#7C3AED] transition hover:bg-[#DDD6FE] disabled:opacity-60"
+                  >
+                    <Check size={14} />
+                    {appliedIds.has(message.id ?? message.content.slice(0, 40))
+                      ? "Aplicado ao resumo"
+                      : applyingId === (message.id ?? message.content.slice(0, 40))
+                        ? "Aplicando…"
+                        : "Aplicar ao resumo da nota"}
+                  </button>
+                )}
               </div>
               {message.role === "user" && (
                 <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-soft text-brand-violet">
@@ -202,8 +298,11 @@ function ChatPage() {
           ))}
           {sending && (
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
-                <Bot size={18} />
+              <span
+                className="flex h-9 w-9 animate-bounce items-center justify-center rounded-full bg-[#EDE9FE] text-lg"
+                aria-hidden="true"
+              >
+                🍍
               </span>
               Pineapple está pensando…
             </div>

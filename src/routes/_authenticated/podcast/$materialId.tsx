@@ -6,10 +6,48 @@ import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 
 const voices = [
-  { id: "astra", name: "Astra", tone: "Clara e objetiva", pitch: 1.05 },
-  { id: "kira", name: "Kira", tone: "Calma e acolhedora", pitch: 0.95 },
-  { id: "pip", name: "Pip", tone: "Leve e didática", pitch: 1.15 },
-  { id: "bella", name: "Bella", tone: "Natural e expressiva", pitch: 1 },
+  { id: "astra", name: "Astra", tone: "Clara e objetiva", pitch: 1.05, emoji: "🎙️", bg: "#EDE9FE" },
+  { id: "kira", name: "Kira", tone: "Calma e acolhedora", pitch: 0.95, emoji: "🌙", bg: "#DBEAFE" },
+  { id: "pip", name: "Pip", tone: "Leve e didática", pitch: 1.15, emoji: "🍍", bg: "#FEF3C7" },
+  {
+    id: "bella",
+    name: "Bella",
+    tone: "Natural e expressiva",
+    pitch: 1,
+    emoji: "🌸",
+    bg: "#FCE7F3",
+  },
+];
+
+const formats = [
+  {
+    id: "conversa",
+    name: "Conversa de estudo",
+    emoji: "💬",
+    bg: "#EDE9FE",
+    style: "duas vozes, conversa natural e didática, com perguntas e retomadas",
+  },
+  {
+    id: "aula",
+    name: "Aula rápida",
+    emoji: "⚡",
+    bg: "#FEF3C7",
+    style: "explicação direta e rápida dos pontos principais, como uma revisão de véspera",
+  },
+  {
+    id: "revisao",
+    name: "Revisão guiada",
+    emoji: "🧠",
+    bg: "#D1FAE5",
+    style: "revisão guiada com perguntas de recuperação ativa e pausas para pensar",
+  },
+  {
+    id: "historia",
+    name: "Conta como história",
+    emoji: "📖",
+    bg: "#FFEDD5",
+    style: "narrativa envolvente que conecta os conceitos como uma história",
+  },
 ];
 
 export const Route = createFileRoute("/_authenticated/podcast/$materialId")({
@@ -32,6 +70,12 @@ function PodcastPage() {
   );
   const [loaded, setLoaded] = useState(false);
   const [twoVoices, setTwoVoices] = useState(true);
+  const [format, setFormat] = useState(
+    () =>
+      formats.find(
+        (item) => item.id === localStorage.getItem(`pineapple-podcast-format-${materialId}`),
+      ) ?? formats[0],
+  );
   const [audioUrl, setAudioUrl] = useState("");
   const [audioGenerating, setAudioGenerating] = useState(false);
 
@@ -77,7 +121,7 @@ function PodcastPage() {
       body: {
         action: "podcast",
         materialId,
-        style: twoVoices ? "duas vozes, conversa natural e didática" : voice.tone,
+        style: `${format.style}${twoVoices ? ", com duas vozes (Kai e Lia)" : `, voz ${voice.tone}`}`,
       },
     });
     setGenerating(false);
@@ -105,7 +149,7 @@ function PodcastPage() {
       body: {
         action: "podcast-audio",
         materialId,
-        style: twoVoices ? "conversa de estudo natural" : voice.tone,
+        style: `${format.style}${twoVoices ? ", com duas vozes (Kai e Lia)" : `, voz ${voice.tone}`}`,
       },
     });
     setAudioGenerating(false);
@@ -113,7 +157,16 @@ function PodcastPage() {
       toast.error(data?.error ?? "Não foi possível gerar o áudio.");
       return;
     }
-    setGeneratedScript(String(data.script ?? ""));
+    setGeneratedScript(
+      Array.isArray(data.turns)
+        ? data.turns
+            .map(
+              (turn: { speaker?: string; text?: string }) =>
+                `${turn.speaker ?? "Pineapple"}: ${turn.text ?? ""}`,
+            )
+            .join("\n\n")
+        : String(data.script ?? ""),
+    );
     setAudioUrl(`data:${data.mimeType ?? "audio/wav"};base64,${data.audio}`);
     toast.success("Podcast em áudio pronto.");
   }
@@ -130,24 +183,37 @@ function PodcastPage() {
       return;
     }
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(script);
-    utterance.lang = "pt-BR";
-    utterance.rate = 0.95;
-    utterance.pitch = voice.pitch;
-    utterance.onstart = () => {
-      setSpeaking(true);
-      setPaused(false);
-    };
-    utterance.onend = () => {
-      setSpeaking(false);
-      setPaused(false);
-    };
-    utterance.onerror = () => {
-      setSpeaking(false);
-      setPaused(false);
-      toast.error("Não foi possível reproduzir o podcast.");
-    };
-    window.speechSynthesis.speak(utterance);
+    const turns = script
+      .split(/\n\s*\n/)
+      .map((turn) => turn.trim())
+      .filter(Boolean);
+    let remaining = turns.length;
+    setSpeaking(true);
+    setPaused(false);
+    for (const turn of turns) {
+      const speakerMatch = turn.match(/^([^:]{1,30}):\s*([\s\S]+)$/);
+      const speaker = speakerMatch?.[1]?.trim().toLowerCase() ?? "";
+      const text = speakerMatch ? speakerMatch[2] : turn;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "pt-BR";
+      utterance.rate = 0.98;
+      // Duas vozes no TTS do aparelho: pitch diferente por apresentador.
+      utterance.pitch = twoVoices
+        ? speaker.includes("lia")
+          ? Math.min(1.4, voice.pitch + 0.18)
+          : Math.max(0.6, voice.pitch - 0.22)
+        : voice.pitch;
+      const finish = () => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          setSpeaking(false);
+          setPaused(false);
+        }
+      };
+      utterance.onend = finish;
+      utterance.onerror = finish;
+      window.speechSynthesis.speak(utterance);
+    }
   }
 
   function stop() {
@@ -213,20 +279,77 @@ function PodcastPage() {
                 onClick={() => setVoice(item)}
                 className={`overflow-hidden rounded-3xl border bg-card text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-soft ${voice.id === item.id ? "border-brand-violet ring-2 ring-brand-violet/25" : "border-border"}`}
               >
-                <div className="flex aspect-square items-center justify-center bg-violet-soft">
-                  <div className="flex h-24 w-24 items-center justify-center rounded-full border border-border bg-card text-brand-violet shadow-card sm:h-32 sm:w-32">
-                    <Volume2 size={38} />
-                  </div>
+                <div
+                  className="flex aspect-[4/3] items-center justify-center"
+                  style={{ background: item.bg }}
+                >
+                  <span className="text-7xl" aria-hidden="true">
+                    {item.emoji}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 p-4">
                   <div>
                     <p className="font-black">{item.name}</p>
                     <p className="text-xs text-muted-foreground">{item.tone}</p>
                   </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-background">
+                  <span
+                    role="button"
+                    aria-label={`Ouvir prévia da voz ${item.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setVoice(item);
+                      if (!("speechSynthesis" in window)) {
+                        toast.error("Prévia de voz não suportada neste navegador.");
+                        return;
+                      }
+                      window.speechSynthesis.cancel();
+                      const sample = new SpeechSynthesisUtterance(
+                        `Olá! Eu sou ${item.name} e vou revisar esta nota com você.`,
+                      );
+                      sample.lang = "pt-BR";
+                      sample.pitch = item.pitch;
+                      window.speechSynthesis.speak(sample);
+                    }}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#111827] text-white transition hover:opacity-85"
+                  >
                     <Play size={15} fill="currentColor" />
                   </span>
                 </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-10">
+          <h3 className="text-2xl font-black">Formato do episódio</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Ouça suas notas como um podcast, no formato que combina com o seu momento.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {formats.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={format.id === item.id}
+                onClick={() => {
+                  setFormat(item);
+                  localStorage.setItem(`pineapple-podcast-format-${materialId}`, item.id);
+                }}
+                className={`overflow-hidden rounded-3xl border bg-card text-left shadow-card transition hover:-translate-y-0.5 ${
+                  format.id === item.id
+                    ? "border-brand-violet ring-2 ring-brand-violet/25"
+                    : "border-border"
+                }`}
+              >
+                <div
+                  className="flex aspect-[4/3] items-center justify-center"
+                  style={{ background: item.bg }}
+                >
+                  <span className="text-6xl" aria-hidden="true">
+                    {item.emoji}
+                  </span>
+                </div>
+                <p className="p-4 font-black">{item.name}</p>
               </button>
             ))}
           </div>

@@ -1,9 +1,18 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Check, Download, Presentation } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Presentation,
+  Printer,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
+import { escapeHtml, printHtml, safeFilename } from "@/lib/export-note";
 
 const styles = [
   {
@@ -11,24 +20,40 @@ const styles = [
     name: "Pineapple Clean",
     description: "Clareza e blocos limpos.",
     classes: "bg-green-soft",
+    bg: "#ECFDF5",
+    panel: "#FFFFFF",
+    text: "#064E3B",
+    accent: "#10B981",
   },
   {
     id: "violet",
     name: "Pineapple Focus",
     description: "Contraste para conceitos-chave.",
     classes: "bg-violet-soft",
+    bg: "#EDE9FE",
+    panel: "#FFFFFF",
+    text: "#2E1065",
+    accent: "#7C3AED",
   },
   {
     id: "paper",
     name: "Papel de estudo",
     description: "Visual editorial para teoria.",
     classes: "bg-yellow-soft",
+    bg: "#FEF3C7",
+    panel: "#FFFBEB",
+    text: "#78350F",
+    accent: "#F59E0B",
   },
   {
     id: "dark",
     name: "Pineapple Night",
     description: "Apresentação com fundo escuro.",
     classes: "bg-foreground text-background",
+    bg: "#111827",
+    panel: "#1F2937",
+    text: "#F9FAFB",
+    accent: "#A855F7",
   },
 ];
 
@@ -48,7 +73,15 @@ function SlidesPage() {
   const [style, setStyle] = useState(styles[0]);
   const [instructions, setInstructions] = useState("");
   const [generating, setGenerating] = useState(false);
-  const [slides, setSlides] = useState<Slide[]>([]);
+  const [slides, setSlides] = useState<Slide[]>(() => {
+    try {
+      const saved = localStorage.getItem(`pineapple-slides-${materialId}`);
+      return saved ? (JSON.parse(saved) as Slide[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [slideIndex, setSlideIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -84,8 +117,31 @@ function SlidesPage() {
       toast.error(data?.error ?? "Não foi possível gerar os slides.");
       return;
     }
-    setSlides(Array.isArray(data.slides) ? data.slides : []);
+    const generated = Array.isArray(data.slides) ? data.slides : [];
+    if (!generated.length) {
+      toast.error("A IA não retornou slides. Tente novamente.");
+      return;
+    }
+    setSlides(generated);
+    setSlideIndex(0);
+    localStorage.setItem(`pineapple-slides-${materialId}`, JSON.stringify(generated));
     toast.success("Slides gerados.");
+  }
+
+  function deckHtml() {
+    if (!material) return "";
+    return slides
+      .map(
+        (
+          slide,
+          index,
+        ) => `<section class="slide" style="background:${style.panel};color:${style.text}">
+<p style="color:${style.accent};font-weight:700">🍍 Slide ${index + 1} de ${slides.length} · Pineapple Note</p>
+<h2>${escapeHtml(slide.title)}</h2><p>${escapeHtml(slide.body)}</p>
+<p class="takeaway" style="background:${style.bg};border-left:6px solid ${style.accent}">${escapeHtml(slide.takeaway)}</p>
+</section>`,
+      )
+      .join("");
   }
 
   function downloadOutline() {
@@ -94,17 +150,27 @@ function SlidesPage() {
       toast.error("Gere a apresentação antes de exportar.");
       return;
     }
-    const source = slides;
-    const escapeHtml = (value: string) =>
-      value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(material.title)}</title><style>body{font-family:Arial,sans-serif;margin:0;padding:32px;background:#f7f7f7}.slide{min-height:480px;padding:48px;margin-bottom:24px;border-radius:28px;background:white;border:1px solid #ddd;page-break-after:always}h1{font-size:42px}h2{font-size:30px}p{font-size:20px;line-height:1.6}.takeaway{padding:16px;border-radius:16px;background:#eef8f0;font-weight:bold}</style></head><body>${source.map((slide, index) => `<section class="slide"><p>Slide ${index + 1} · Pineapple Note</p><h2>${escapeHtml(slide.title)}</h2><p>${escapeHtml(slide.body)}</p><p class="takeaway">${escapeHtml(slide.takeaway)}</p></section>`).join("")}</body></html>`;
+    const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escapeHtml(material.title)}</title><style>body{font-family:system-ui,sans-serif;margin:0;padding:32px;background:${style.bg}}.slide{min-height:480px;padding:48px;margin-bottom:24px;border-radius:28px;page-break-after:always}h2{font-size:32px;line-height:1.2}p{font-size:20px;line-height:1.6;white-space:pre-line}.takeaway{padding:16px;border-radius:16px;font-weight:bold}</style></head><body>${deckHtml()}</body></html>`;
     const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "pineapple-note-slides.html";
+    a.download = `${safeFilename(material.title)}-slides.html`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("Apresentação exportada.");
+    toast.success("Apresentação exportada com o estilo escolhido.");
+  }
+
+  function printDeck() {
+    if (!material || !slides.length) {
+      toast.error("Gere a apresentação antes de imprimir.");
+      return;
+    }
+    const opened = printHtml(
+      material.title,
+      deckHtml(),
+      `body{background:${style.bg}} .slide{min-height:70vh;padding:48px;margin-bottom:24px;border-radius:28px;page-break-after:always} h2{font-size:32px} p{font-size:20px;line-height:1.6} .takeaway{padding:16px;border-radius:16px;font-weight:bold}`,
+    );
+    if (!opened) toast.error("Permita pop-ups para imprimir ou salvar em PDF.");
   }
 
   if (!material)
@@ -139,14 +205,24 @@ function SlidesPage() {
             <ArrowLeft size={18} /> Voltar
           </button>
           <h1 className="text-lg font-black">Criar slides</h1>
-          <button
-            type="button"
-            onClick={downloadOutline}
-            disabled={generating || !slides.length}
-            className="flex h-11 items-center gap-2 rounded-full bg-brand-violet disabled:opacity-50 px-5 font-black text-brand-violet-foreground"
-          >
-            <Download size={17} /> Exportar
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={printDeck}
+              disabled={generating || !slides.length}
+              className="flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 font-black disabled:opacity-50"
+            >
+              <Printer size={17} /> <span className="hidden sm:inline">PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={downloadOutline}
+              disabled={generating || !slides.length}
+              className="flex h-11 items-center gap-2 rounded-full bg-brand-violet disabled:opacity-50 px-5 font-black text-brand-violet-foreground"
+            >
+              <Download size={17} /> Exportar
+            </button>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-7 sm:px-6 sm:pt-10">
@@ -219,29 +295,79 @@ function SlidesPage() {
               <h3 className="font-black">{material.title}</h3>
             </div>
           </div>
-          <div className={`mt-6 space-y-4 rounded-3xl p-5 sm:p-8 ${style.classes}`}>
-            {(slides.length
-              ? slides
-              : [
-                  {
-                    title: material.title,
-                    body: output?.summary ?? "Gere a apresentação para criar os slides.",
-                    takeaway: "Resumo do material.",
-                  },
-                ]
-            ).map((slide, index) => (
-              <article key={index} className="rounded-2xl border border-border bg-card p-5">
-                <p className="text-xs font-black uppercase text-brand-violet">Slide {index + 1}</p>
-                <h4 className="mt-2 text-xl font-black">{slide.title}</h4>
-                <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted-foreground">
-                  {slide.body}
+          {slides.length ? (
+            <div className="mt-6">
+              <div
+                className="flex min-h-[340px] flex-col rounded-3xl p-6 transition-colors sm:p-10"
+                style={{ background: style.bg, color: style.text }}
+              >
+                <p className="text-sm font-bold" style={{ color: style.accent }}>
+                  🍍 Slide {slideIndex + 1} de {slides.length}
                 </p>
-                <p className="mt-3 rounded-xl bg-secondary p-3 text-xs font-bold">
-                  {slide.takeaway}
+                <h4 className="mt-3 text-3xl font-black leading-tight">
+                  {slides[slideIndex]?.title}
+                </h4>
+                <p className="mt-4 flex-1 whitespace-pre-line text-base leading-7">
+                  {slides[slideIndex]?.body}
                 </p>
-              </article>
-            ))}
-          </div>
+                <p
+                  className="mt-5 rounded-2xl p-4 font-bold"
+                  style={{ background: style.panel, borderLeft: `6px solid ${style.accent}` }}
+                >
+                  {slides[slideIndex]?.takeaway}
+                </p>
+              </div>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  disabled={slideIndex === 0}
+                  onClick={() => setSlideIndex((value) => value - 1)}
+                  className="inline-flex h-11 items-center gap-1 rounded-full border border-border bg-card px-4 font-bold disabled:opacity-40"
+                >
+                  <ChevronLeft size={17} /> Anterior
+                </button>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {slides.map((slide, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      aria-label={`Ir para o slide ${index + 1}: ${slide.title}`}
+                      aria-current={index === slideIndex}
+                      onClick={() => setSlideIndex(index)}
+                      className={`h-9 min-w-9 rounded-full px-2 text-sm font-bold transition ${
+                        index === slideIndex
+                          ? "bg-brand-violet text-brand-violet-foreground"
+                          : "bg-secondary text-muted-foreground hover:bg-violet-soft"
+                      }`}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={slideIndex >= slides.length - 1}
+                  onClick={() => setSlideIndex((value) => value + 1)}
+                  className="inline-flex h-11 items-center gap-1 rounded-full bg-brand-violet px-4 font-bold text-brand-violet-foreground disabled:opacity-40"
+                >
+                  Próximo <ChevronRight size={17} />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div
+              className="mt-6 rounded-3xl p-6 sm:p-8"
+              style={{ background: style.bg, color: style.text }}
+            >
+              <p className="text-sm font-bold" style={{ color: style.accent }}>
+                🍍 Prévia do estilo
+              </p>
+              <h4 className="mt-2 text-2xl font-black">{material.title}</h4>
+              <p className="mt-3 line-clamp-4 leading-7">
+                {output?.summary ?? "Gere a apresentação para criar os slides."}
+              </p>
+            </div>
+          )}
         </section>
       </main>
     </div>

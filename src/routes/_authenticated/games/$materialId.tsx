@@ -1,11 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, CheckCircle2, Gamepad2, RotateCcw, XCircle } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Heart, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { MascotLoading } from "@/components/mascot-loading";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json, Tables } from "@/integrations/supabase/types";
 
 type Quiz = { question: string; options: string[]; answer: string };
 type Flashcard = { question: string; answer: string };
+type Pair = { term: string; definition: string };
 
 function asQuiz(value: Json): Quiz[] {
   return Array.isArray(value)
@@ -17,6 +20,7 @@ function asQuiz(value: Json): Quiz[] {
             typeof x.answer === "number" ? (options[x.answer] ?? "") : String(x.answer ?? "");
           return { question: String(x.question ?? ""), options, answer };
         })
+        .filter((item) => item.question && item.answer && item.options.length >= 2)
     : [];
 }
 function asFlashcards(value: Json): Flashcard[] {
@@ -24,26 +28,53 @@ function asFlashcards(value: Json): Flashcard[] {
     ? value
         .filter((x): x is Record<string, Json | undefined> => typeof x === "object" && x !== null)
         .map((x) => ({ question: String(x.question ?? ""), answer: String(x.answer ?? "") }))
+        .filter((item) => item.question && item.answer)
     : [];
+}
+
+function shuffle<T>(items: T[]): T[] {
+  const deck = [...items];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
 }
 
 export const Route = createFileRoute("/_authenticated/games/$materialId")({
   head: () => ({ meta: [{ title: "Jogos de estudo — Pineapple Note" }] }),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { jogo?: "combinar" | "gravidade" | "blocos" | "cobrinha" | undefined } => ({
+    jogo:
+      search.jogo === "gravidade" ||
+      search.jogo === "blocos" ||
+      search.jogo === "cobrinha" ||
+      search.jogo === "combinar"
+        ? search.jogo
+        : undefined,
+  }),
   component: GamesPage,
 });
+
+type GameMode = "combinar" | "gravidade" | "blocos" | "cobrinha";
+
+const GAMES: { id: GameMode; label: string; emoji: string; detail: string }[] = [
+  { id: "combinar", label: "Jogo de combinar", emoji: "🧩", detail: "Ache pergunta e resposta" },
+  { id: "gravidade", label: "Jogo da gravidade", emoji: "🪐", detail: "Responda antes de cair" },
+  { id: "blocos", label: "Jogo de blocos", emoji: "🧱", detail: "Quebre a parede acertando" },
+  { id: "cobrinha", label: "Jogo da cobrinha", emoji: "🐍", detail: "Coma a resposta certa" },
+];
 
 function GamesPage() {
   const { user } = Route.useRouteContext();
   const { materialId } = Route.useParams();
+  const { jogo } = Route.useSearch();
   const navigate = useNavigate();
   const [output, setOutput] = useState<Tables<"material_outputs"> | null>(null);
-  const [mode, setMode] = useState<"match" | "run">("match");
-  const [selected, setSelected] = useState<{ pair: number; side: "question" | "answer" } | null>(
-    null,
-  );
-  const [matched, setMatched] = useState<number[]>([]);
-  const [runIndex, setRunIndex] = useState(0);
-  const [score, setScore] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const [mode, setMode] = useState<GameMode>(jogo ?? "combinar");
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     void supabase
@@ -52,194 +83,781 @@ function GamesPage() {
       .eq("material_id", materialId)
       .eq("user_id", user.id)
       .maybeSingle()
-      .then(({ data }) => setOutput(data));
+      .then(({ data }) => {
+        setOutput(data);
+        setLoaded(true);
+      });
   }, [materialId, user.id]);
 
-  const cards = useMemo(
-    () => (output ? asFlashcards(output.flashcards).slice(0, 6) : []),
-    [output],
+  const flashcards = useMemo(() => (output ? asFlashcards(output.flashcards) : []), [output]);
+  const quiz = useMemo(() => (output ? asQuiz(output.quiz) : []), [output]);
+  const pairs: Pair[] = useMemo(
+    () =>
+      flashcards.length >= 3
+        ? flashcards.map((card) => ({ term: card.question, definition: card.answer }))
+        : quiz.map((item) => ({ term: item.question, definition: item.answer })),
+    [flashcards, quiz],
   );
-  const shuffledCards = useMemo(() => {
-    const deck = cards.flatMap((card, pair) => [
-      { pair, side: "question" as const, text: card.question },
-      { pair, side: "answer" as const, text: card.answer },
-    ]);
-    // Embaralha uma vez por material para os pares não ficarem lado a lado.
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-    return deck;
-  }, [cards]);
-  const quiz = useMemo(() => (output ? asQuiz(output.quiz).slice(0, 8) : []), [output]);
-
-  function chooseCard(pair: number, side: "question" | "answer") {
-    if (matched.includes(pair)) return;
-    if (selected === null) {
-      setSelected({ pair, side });
-      return;
-    }
-    const correct = selected.pair === pair && selected.side !== side;
-    if (correct) setMatched((items) => [...items, pair]);
-    setSelected(null);
-  }
-
-  function answerRun(answer: string) {
-    const item = quiz[runIndex];
-    if (!item) return;
-    if (answer === item.answer) setScore((s) => s + 1);
-    setRunIndex((i) => Math.min(quiz.length, i + 1));
-  }
-
-  function reset() {
-    setSelected(null);
-    setMatched([]);
-    setRunIndex(0);
-    setScore(0);
-  }
+  const hasData = pairs.length >= 3;
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-background">
-        <div className="mx-auto flex h-16 max-w-4xl items-center gap-3 px-4 sm:h-[72px] sm:px-6">
+    <div className="min-h-[100dvh] bg-[#F3F4F8] text-[#111827]">
+      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
+        <div className="mx-auto flex h-16 max-w-4xl items-center gap-3 px-4 sm:px-6">
           <button
             type="button"
             onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card shadow-card"
-            aria-label="Voltar"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
+            aria-label="Voltar para a nota"
           >
             <ArrowLeft size={20} />
           </button>
-          <h1 className="flex-1 text-center text-lg font-black">Jogos de estudo</h1>
+          <h1 className="flex-1 text-center text-lg font-bold">Jogos de estudo</h1>
           <button
             type="button"
-            onClick={reset}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card shadow-card"
-            aria-label="Reiniciar"
+            onClick={() => setRound((value) => value + 1)}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
+            aria-label="Reiniciar jogo"
           >
             <RotateCcw size={18} />
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
-        <div className="text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-yellow-soft text-yellow-strong shadow-card">
-            <Gamepad2 size={30} />
-          </div>
-          <h2 className="mt-6 text-4xl font-black tracking-tight sm:text-6xl">
-            Jogos para estudar
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
-            Pratique o conteúdo de um jeito diferente usando os flashcards e quizzes do seu
-            material.
-          </p>
-        </div>
-        <div className="mt-10 grid grid-cols-1 gap-1 rounded-2xl bg-secondary p-1 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => setMode("match")}
-            className={`rounded-xl py-3 text-sm font-black ${mode === "match" ? "bg-card shadow-card" : "text-muted-foreground"}`}
-          >
-            Card Match
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode("run")}
-            className={`rounded-xl py-3 text-sm font-black ${mode === "run" ? "bg-card shadow-card" : "text-muted-foreground"}`}
-          >
-            Study Run
-          </button>
-        </div>
-        {mode === "match" && (
-          <section className="mt-6 rounded-3xl border border-border bg-card p-5 shadow-card sm:p-7">
-            <div className="mb-5 flex items-center justify-between">
-              <div>
-                <h3 className="font-black">Card Match</h3>
-                <p className="text-xs text-muted-foreground">Encontre pergunta e resposta.</p>
-              </div>
-              <span className="text-xs font-bold text-muted-foreground">
-                {matched.length} de {cards.length} pares
+
+      <main className="mx-auto max-w-4xl px-4 pb-20 pt-6 sm:px-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="tablist" aria-label="Jogos">
+          {GAMES.map((game) => (
+            <button
+              key={game.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === game.id}
+              onClick={() => {
+                setMode(game.id);
+                setRound((value) => value + 1);
+              }}
+              className={`rounded-3xl border bg-white p-4 text-left transition ${
+                mode === game.id
+                  ? "border-[#A855F7] ring-2 ring-[#A855F7]/25"
+                  : "border-[#E5E7EB] hover:border-[#DDD6FE]"
+              }`}
+            >
+              <span className="text-3xl" aria-hidden="true">
+                {game.emoji}
               </span>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {shuffledCards.map(({ pair, side, text }, index) => {
-                const isMatched = matched.includes(pair);
-                const isSelected = selected?.pair === pair && selected.side === side;
-                return (
-                  <button
-                    key={`${pair}-${side}`}
-                    type="button"
-                    onClick={() => chooseCard(pair, side)}
-                    className={`min-h-36 rounded-2xl border p-4 text-left text-sm font-bold transition ${isMatched ? "border-primary/30 bg-green-soft text-green-strong" : isSelected ? "border-brand-violet bg-violet-soft" : "border-border bg-background hover:border-brand-violet/30"}`}
-                  >
-                    <span className="text-xs text-muted-foreground">Card {index + 1}</span>
-                    <span className="mt-3 block line-clamp-5">{text}</span>
-                  </button>
-                );
-              })}
-            </div>
-            {cards.length > 0 && matched.length === cards.length && (
-              <div className="mt-5 rounded-2xl bg-green-soft p-4 text-center text-sm font-bold text-green-strong">
-                Você encontrou todos os pares. Bom trabalho!
-              </div>
-            )}
-            {!cards.length && (
-              <p className="py-12 text-center text-sm text-muted-foreground">
-                Gere os flashcards do material para jogar.
-              </p>
-            )}
+              <span className="mt-2 block text-sm font-bold">{game.label}</span>
+              <span className="block text-xs text-[#6B7280]">{game.detail}</span>
+            </button>
+          ))}
+        </div>
+
+        {!loaded ? (
+          <MascotLoading text="Preparando os jogos…" />
+        ) : !hasData ? (
+          <section className="mt-6 rounded-3xl border border-[#E5E7EB] bg-white px-6 py-14 text-center">
+            <p className="text-6xl" aria-hidden="true">
+              🍍
+            </p>
+            <h2 className="mt-4 text-lg font-bold">Faltam flashcards ou quiz nesta nota</h2>
+            <p className="mx-auto mt-1 max-w-sm text-sm text-[#6B7280]">
+              Os jogos usam os flashcards e o quiz gerados da nota. Volte para a nota e gere esse
+              conteúdo primeiro.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
+              className="mt-5 inline-flex h-11 items-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white"
+            >
+              Voltar para a nota
+            </button>
           </section>
-        )}
-        {mode === "run" && (
-          <section className="mt-6 rounded-3xl border border-border bg-card p-5 shadow-card sm:p-7">
-            {runIndex < quiz.length ? (
-              <>
-                <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
-                  <span>Questão {runIndex + 1}</span>
-                  <span>{score} acertos</span>
-                </div>
-                <h3 className="mt-5 text-2xl font-black leading-tight">
-                  {quiz[runIndex].question}
-                </h3>
-                <div className="mt-7 space-y-3">
-                  {quiz[runIndex].options.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => answerRun(option)}
-                      className="w-full rounded-2xl border border-border bg-background p-4 text-left font-bold transition hover:border-brand-violet/40 hover:bg-violet-soft"
-                    >
-                      {option}
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div className="py-12 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-soft text-green-strong">
-                  <CheckCircle2 size={30} />
-                </div>
-                <h3 className="mt-5 text-3xl font-black">Fim da rodada</h3>
-                <p className="mt-2 text-muted-foreground">
-                  Você acertou {score} de {quiz.length} questões.
-                </p>
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-violet px-5 font-black text-brand-violet-foreground"
-                >
-                  Jogar novamente
-                </button>
-              </div>
-            )}
-            {!quiz.length && (
-              <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-                <XCircle size={18} /> Gere o quiz do material para jogar.
-              </div>
-            )}
-          </section>
+        ) : (
+          <div key={`${mode}-${round}`} className="mt-6">
+            {mode === "combinar" && <MatchGame pairs={pairs} />}
+            {mode === "gravidade" && <GravityGame pairs={pairs} quiz={quiz} />}
+            {mode === "blocos" && <BlocksGame pairs={pairs} quiz={quiz} />}
+            {mode === "cobrinha" && <SnakeGame pairs={pairs} quiz={quiz} />}
+          </div>
         )}
       </main>
     </div>
+  );
+}
+
+function ScoreBar({ score, lives, label }: { score: number; lives?: number; label: string }) {
+  return (
+    <div className="mb-4 flex items-center justify-between text-sm font-semibold">
+      <span className="text-[#6B7280]">{label}</span>
+      <span className="flex items-center gap-3">
+        {typeof lives === "number" && (
+          <span className="flex items-center gap-1" aria-label={`${lives} vidas`}>
+            {Array.from({ length: Math.max(0, lives) }).map((_, index) => (
+              <Heart key={index} size={16} className="fill-[#EC4899] text-[#EC4899]" />
+            ))}
+          </span>
+        )}
+        <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-[#7C3AED]">{score} pontos</span>
+      </span>
+    </div>
+  );
+}
+
+function EndCard({
+  title,
+  text,
+  onRestart,
+}: {
+  title: string;
+  text: string;
+  onRestart: () => void;
+}) {
+  return (
+    <div className="py-10 text-center">
+      <p className="text-6xl" aria-hidden="true">
+        🍍
+      </p>
+      <h3 className="mt-4 text-2xl font-bold">{title}</h3>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6B7280]">{text}</p>
+      <button
+        type="button"
+        onClick={onRestart}
+        className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white"
+      >
+        <RotateCcw size={16} /> Jogar novamente
+      </button>
+    </div>
+  );
+}
+
+/** Opções de resposta: a certa + distrações de outros pares (ou do quiz). */
+function optionsFor(pair: Pair, pairs: Pair[], quiz: Quiz[]): string[] {
+  const fromQuiz = quiz.find((item) => item.question === pair.term);
+  if (fromQuiz) return shuffle(fromQuiz.options).slice(0, 4);
+  const distractors = shuffle(pairs.filter((item) => item !== pair).map((item) => item.definition));
+  return shuffle([pair.definition, ...distractors.slice(0, 3)]);
+}
+
+/* ---------------- Jogo de combinar ---------------- */
+
+function MatchGame({ pairs }: { pairs: Pair[] }) {
+  const cards = useMemo(() => shuffle(pairs).slice(0, 6), [pairs]);
+  const deck = useMemo(
+    () =>
+      shuffle(
+        cards.flatMap((card, pair) => [
+          { pair, side: "term" as const, text: card.term },
+          { pair, side: "definition" as const, text: card.definition },
+        ]),
+      ),
+    [cards],
+  );
+  const [selected, setSelected] = useState<{ pair: number; side: string } | null>(null);
+  const [matched, setMatched] = useState<number[]>([]);
+  const [mistakes, setMistakes] = useState(0);
+  const [seed, setSeed] = useState(0);
+  void seed;
+
+  const choose = (pair: number, side: string) => {
+    if (matched.includes(pair)) return;
+    if (!selected) {
+      setSelected({ pair, side });
+      return;
+    }
+    if (selected.pair === pair && selected.side !== side) {
+      setMatched((items) => [...items, pair]);
+    } else if (!(selected.pair === pair && selected.side === side)) {
+      setMistakes((value) => value + 1);
+    }
+    setSelected(null);
+  };
+
+  const finished = matched.length === cards.length && cards.length > 0;
+
+  return (
+    <section className="rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7">
+      <ScoreBar
+        score={matched.length * 100 - mistakes * 20}
+        label={`${matched.length} de ${cards.length} pares · ${mistakes} erros`}
+      />
+      {finished ? (
+        <EndCard
+          title="Você combinou tudo! 🎉"
+          text={`Todos os ${cards.length} pares encontrados com ${mistakes} ${mistakes === 1 ? "erro" : "erros"}.`}
+          onRestart={() => {
+            setMatched([]);
+            setMistakes(0);
+            setSelected(null);
+            setSeed((value) => value + 1);
+          }}
+        />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {deck.map(({ pair, side, text }) => {
+            const isMatched = matched.includes(pair);
+            const isSelected = selected?.pair === pair && selected.side === side;
+            return (
+              <button
+                key={`${pair}-${side}`}
+                type="button"
+                onClick={() => choose(pair, side)}
+                aria-pressed={isSelected}
+                className={`min-h-32 rounded-3xl border p-4 text-left text-sm font-medium transition ${
+                  isMatched
+                    ? "border-[#6EE7B7] bg-[#D1FAE5] text-[#065F46]"
+                    : isSelected
+                      ? "border-[#A855F7] bg-[#EDE9FE]"
+                      : "border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#DDD6FE]"
+                }`}
+              >
+                <span className="text-[11px] font-bold uppercase tracking-wide text-[#9CA3AF]">
+                  {side === "term" ? "Pergunta" : "Resposta"}
+                </span>
+                <span className="mt-2 line-clamp-5 block">{text}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ---------------- Jogo da gravidade ---------------- */
+
+function GravityGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
+  const queue = useMemo(() => shuffle(pairs), [pairs]);
+  const [index, setIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [lives, setLives] = useState(3);
+  const [fall, setFall] = useState(0); // 0..1
+  const [feedback, setFeedback] = useState<"right" | "wrong" | null>(null);
+  const stateRef = useRef({ index: 0, lives: 3, locked: false });
+  const pair = queue[index % queue.length];
+  const options = useMemo(
+    () => (pair ? optionsFor(pair, pairs, quiz) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [index, pairs, quiz],
+  );
+  const over = lives <= 0 || index >= queue.length * 2;
+
+  const advance = useCallback((correct: boolean) => {
+    if (stateRef.current.locked) return;
+    stateRef.current.locked = true;
+    setFeedback(correct ? "right" : "wrong");
+    if (correct) setScore((value) => value + 100);
+    else {
+      stateRef.current.lives -= 1;
+      setLives(stateRef.current.lives);
+    }
+    window.setTimeout(() => {
+      stateRef.current.locked = false;
+      setFeedback(null);
+      setFall(0);
+      setIndex((value) => value + 1);
+    }, 650);
+  }, []);
+
+  useEffect(() => {
+    if (over) return;
+    let frame = 0;
+    let last = performance.now();
+    const speed = 1 / (9000 - Math.min(4500, index * 350)); // acelera aos poucos
+    const tick = (now: number) => {
+      const delta = now - last;
+      last = now;
+      if (!stateRef.current.locked) {
+        setFall((value) => {
+          const next = value + delta * speed;
+          if (next >= 1) {
+            advance(false);
+            return 1;
+          }
+          return next;
+        });
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [index, over, advance]);
+
+  const restart = () => {
+    stateRef.current = { index: 0, lives: 3, locked: false };
+    setIndex(0);
+    setScore(0);
+    setLives(3);
+    setFall(0);
+    setFeedback(null);
+  };
+
+  return (
+    <section className="rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7">
+      <ScoreBar
+        score={score}
+        lives={lives}
+        label={`Rodada ${Math.min(index + 1, queue.length * 2)}`}
+      />
+      {over ? (
+        <EndCard
+          title={lives > 0 ? "Você venceu a gravidade! 🪐" : "A gravidade venceu desta vez"}
+          text={`Pontuação final: ${score} pontos em ${index} perguntas.`}
+          onRestart={restart}
+        />
+      ) : (
+        <>
+          <div className="relative h-64 overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#EDE9FE,#F3F4F8)]">
+            <div
+              className={`absolute left-1/2 w-[min(88%,520px)] -translate-x-1/2 rounded-3xl border px-5 py-4 text-center shadow-sm transition-colors ${
+                feedback === "right"
+                  ? "border-[#6EE7B7] bg-[#D1FAE5]"
+                  : feedback === "wrong"
+                    ? "border-[#FCA5A5] bg-[#FEF2F2]"
+                    : "border-[#DDD6FE] bg-white"
+              }`}
+              style={{ top: `${fall * 68}%` }}
+            >
+              <p className="text-[11px] font-bold uppercase tracking-wide text-[#7C3AED]">
+                Responda antes de cair
+              </p>
+              <p className="mt-1 line-clamp-3 font-semibold">{pair?.term}</p>
+            </div>
+            <div className="absolute inset-x-0 bottom-0 h-2 bg-[#DDD6FE]" />
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => advance(option === pair?.definition)}
+                className="min-h-12 rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-left text-sm font-medium transition hover:border-[#A855F7] hover:bg-[#EDE9FE]"
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+/* ---------------- Jogo de blocos ---------------- */
+
+function BlocksGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
+  const queue = useMemo(() => shuffle(pairs).slice(0, 8), [pairs]);
+  const [index, setIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [lives, setLives] = useState(3);
+  const [broken, setBroken] = useState<number[]>([]);
+  const [shake, setShake] = useState(false);
+  const pair = queue[index];
+  const options = useMemo(
+    () => (pair ? optionsFor(pair, pairs, quiz) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [index, pairs, quiz],
+  );
+  const won = broken.length === queue.length && queue.length > 0;
+  const over = won || lives <= 0;
+
+  const answer = (option: string) => {
+    if (over || !pair) return;
+    if (option === pair.definition) {
+      setBroken((items) => [...items, index]);
+      setScore((value) => value + 100);
+      setIndex((value) => value + 1);
+    } else {
+      setLives((value) => value - 1);
+      setShake(true);
+      window.setTimeout(() => setShake(false), 400);
+    }
+  };
+
+  const restart = () => {
+    setIndex(0);
+    setScore(0);
+    setLives(3);
+    setBroken([]);
+  };
+
+  return (
+    <section className="rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7">
+      <ScoreBar
+        score={score}
+        lives={lives}
+        label={`${broken.length} de ${queue.length} blocos quebrados`}
+      />
+      {over ? (
+        <EndCard
+          title={won ? "Parede derrubada! 🧱🎉" : "A parede resistiu"}
+          text={`Você quebrou ${broken.length} de ${queue.length} blocos e fez ${score} pontos.`}
+          onRestart={restart}
+        />
+      ) : (
+        <>
+          <div
+            className="mx-auto flex max-w-md flex-col-reverse gap-1.5"
+            style={shake ? { animation: "pineapple-shake .4s ease" } : undefined}
+            aria-hidden="true"
+          >
+            {queue.map((item, row) => (
+              <div key={row} className="flex gap-1.5">
+                {[0, 1, 2].map((col) => (
+                  <div
+                    key={col}
+                    className={`h-9 flex-1 rounded-lg border transition-all duration-300 ${
+                      broken.includes(row)
+                        ? "scale-90 border-transparent bg-transparent opacity-0"
+                        : row === index
+                          ? "border-[#A855F7] bg-[#EDE9FE]"
+                          : "border-[#E5E7EB] bg-[#F3F4F8]"
+                    }`}
+                  >
+                    {col === 1 && !broken.includes(row) && (
+                      <span className="flex h-full items-center justify-center text-sm">
+                        {row === index ? "🎯" : "🧱"}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p className="mx-auto mt-6 max-w-xl text-center text-lg font-semibold">{pair?.term}</p>
+          <div className="mx-auto mt-4 grid max-w-xl gap-2 sm:grid-cols-2">
+            {options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => answer(option)}
+                className="min-h-12 rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-left text-sm font-medium transition hover:border-[#A855F7] hover:bg-[#EDE9FE]"
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          <style>{`@keyframes pineapple-shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}`}</style>
+        </>
+      )}
+    </section>
+  );
+}
+
+/* ---------------- Jogo da cobrinha ---------------- */
+
+const GRID = 16;
+type Point = { x: number; y: number };
+
+function SnakeGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
+  const queue = useMemo(() => shuffle(pairs), [pairs]);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [index, setIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [lives, setLives] = useState(3);
+  const [running, setRunning] = useState(false);
+  const [message, setMessage] = useState("Toque em começar e coma a resposta certa 🍍");
+  const pair = queue[index % queue.length];
+  const options = useMemo(
+    () => (pair ? optionsFor(pair, pairs, quiz) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [index, pairs, quiz],
+  );
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+  const pairRef = useRef(pair);
+  pairRef.current = pair;
+
+  const stateRef = useRef({
+    snake: [
+      { x: 8, y: 8 },
+      { x: 7, y: 8 },
+      { x: 6, y: 8 },
+    ] as Point[],
+    dir: { x: 1, y: 0 },
+    foods: [] as (Point & { option: number })[],
+    lives: 3,
+    over: false,
+  });
+
+  const placeFoods = useCallback(() => {
+    const state = stateRef.current;
+    const foods: (Point & { option: number })[] = [];
+    let guard = 0;
+    while (foods.length < optionsRef.current.length && guard < 300) {
+      guard += 1;
+      const candidate = {
+        x: Math.floor(Math.random() * GRID),
+        y: Math.floor(Math.random() * GRID),
+        option: foods.length,
+      };
+      const clash =
+        state.snake.some((part) => part.x === candidate.x && part.y === candidate.y) ||
+        foods.some((food) => food.x === candidate.x && food.y === candidate.y);
+      if (!clash) foods.push(candidate);
+    }
+    state.foods = foods;
+  }, []);
+
+  const draw = useCallback(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const cell = canvas.width / GRID;
+    ctx.fillStyle = "#F3F4F8";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#E5E7EB";
+    for (let i = 1; i < GRID; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * cell, 0);
+      ctx.lineTo(i * cell, canvas.height);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, i * cell);
+      ctx.lineTo(canvas.width, i * cell);
+      ctx.stroke();
+    }
+    const state = stateRef.current;
+    for (const food of state.foods) {
+      ctx.fillStyle = "#A855F7";
+      ctx.beginPath();
+      ctx.arc((food.x + 0.5) * cell, (food.y + 0.5) * cell, cell * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `bold ${Math.round(cell * 0.55)}px system-ui`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("ABCD"[food.option] ?? "?", (food.x + 0.5) * cell, (food.y + 0.55) * cell);
+    }
+    state.snake.forEach((part, partIndex) => {
+      ctx.fillStyle = partIndex === 0 ? "#7C3AED" : "#C4B5FD";
+      ctx.beginPath();
+      ctx.roundRect(part.x * cell + 1.5, part.y * cell + 1.5, cell - 3, cell - 3, 6);
+      ctx.fill();
+      if (partIndex === 0) {
+        ctx.font = `${Math.round(cell * 0.7)}px system-ui`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("🍍", (part.x + 0.5) * cell, (part.y + 0.55) * cell);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    placeFoods();
+    draw();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  useEffect(() => {
+    if (!running) return;
+    const interval = window.setInterval(() => {
+      const state = stateRef.current;
+      if (state.over) return;
+      const head = {
+        x: state.snake[0].x + state.dir.x,
+        y: state.snake[0].y + state.dir.y,
+      };
+      const hitWall = head.x < 0 || head.y < 0 || head.x >= GRID || head.y >= GRID;
+      const hitSelf = state.snake.some((part) => part.x === head.x && part.y === head.y);
+      if (hitWall || hitSelf) {
+        state.lives -= 1;
+        setLives(state.lives);
+        if (state.lives <= 0) {
+          state.over = true;
+          setRunning(false);
+          setMessage("Fim de jogo! A cobrinha bateu. 🐍");
+        } else {
+          state.snake = [
+            { x: 8, y: 8 },
+            { x: 7, y: 8 },
+            { x: 6, y: 8 },
+          ];
+          state.dir = { x: 1, y: 0 };
+          setMessage(`Bateu! Restam ${state.lives} ${state.lives === 1 ? "vida" : "vidas"}.`);
+        }
+        draw();
+        return;
+      }
+      state.snake.unshift(head);
+      const foodIndex = state.foods.findIndex((food) => food.x === head.x && food.y === head.y);
+      if (foodIndex >= 0) {
+        const eaten = optionsRef.current[state.foods[foodIndex].option];
+        if (eaten === pairRef.current?.definition) {
+          setScore((value) => value + 100);
+          setMessage("Acertou! Próxima pergunta 🎉");
+          setIndex((value) => value + 1);
+        } else {
+          state.lives -= 1;
+          setLives(state.lives);
+          state.snake.pop();
+          state.snake.pop();
+          if (state.lives <= 0) {
+            state.over = true;
+            setRunning(false);
+            setMessage("Fim de jogo! Respostas erradas demais. 🐍");
+          } else {
+            setMessage(
+              `Essa não era a resposta certa. Restam ${state.lives} ${state.lives === 1 ? "vida" : "vidas"}.`,
+            );
+            placeFoods();
+          }
+        }
+      } else {
+        state.snake.pop();
+      }
+      draw();
+    }, 190);
+    return () => window.clearInterval(interval);
+  }, [running, draw, placeFoods]);
+
+  const steer = useCallback((x: number, y: number) => {
+    const state = stateRef.current;
+    if (state.dir.x === -x && state.dir.y === -y) return;
+    state.dir = { x, y };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const map: Record<string, [number, number]> = {
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        w: [0, -1],
+        s: [0, 1],
+        a: [-1, 0],
+        d: [1, 0],
+      };
+      const dir = map[event.key];
+      if (dir) {
+        event.preventDefault();
+        steer(dir[0], dir[1]);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steer]);
+
+  const restart = () => {
+    stateRef.current = {
+      snake: [
+        { x: 8, y: 8 },
+        { x: 7, y: 8 },
+        { x: 6, y: 8 },
+      ],
+      dir: { x: 1, y: 0 },
+      foods: [],
+      lives: 3,
+      over: false,
+    };
+    setIndex(0);
+    setScore(0);
+    setLives(3);
+    setMessage("Toque em começar e coma a resposta certa 🍍");
+    placeFoods();
+    draw();
+  };
+
+  const over = lives <= 0;
+
+  return (
+    <section className="rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7">
+      <ScoreBar score={score} lives={lives} label={`Pergunta ${index + 1}`} />
+      <p className="text-center text-lg font-semibold">{pair?.term}</p>
+      <div className="mx-auto mt-3 grid max-w-lg gap-1.5 text-left">
+        {options.map((option, optionIndex) => (
+          <p key={option} className="flex items-start gap-2 text-sm text-[#374151]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#A855F7] text-xs font-bold text-white">
+              {"ABCD"[optionIndex]}
+            </span>
+            <span className="line-clamp-2">{option}</span>
+          </p>
+        ))}
+      </div>
+      <p className="mt-3 text-center text-sm font-medium text-[#7C3AED]" aria-live="polite">
+        {message}
+      </p>
+      <div className="mx-auto mt-4 w-full max-w-[420px]">
+        <canvas
+          ref={canvasRef}
+          width={480}
+          height={480}
+          className="aspect-square w-full touch-none rounded-3xl border border-[#E5E7EB]"
+          aria-label="Tabuleiro do jogo da cobrinha"
+          onTouchStart={(event) => {
+            const touch = event.touches[0];
+            (event.currentTarget as HTMLCanvasElement).dataset.x = String(touch.clientX);
+            (event.currentTarget as HTMLCanvasElement).dataset.y = String(touch.clientY);
+          }}
+          onTouchEnd={(event) => {
+            const touch = event.changedTouches[0];
+            const startX = Number(event.currentTarget.dataset.x ?? touch.clientX);
+            const startY = Number(event.currentTarget.dataset.y ?? touch.clientY);
+            const dx = touch.clientX - startX;
+            const dy = touch.clientY - startY;
+            if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+            if (Math.abs(dx) > Math.abs(dy)) steer(dx > 0 ? 1 : -1, 0);
+            else steer(0, dy > 0 ? 1 : -1);
+          }}
+        />
+      </div>
+      <div className="mt-4 flex items-center justify-center gap-2">
+        {over ? (
+          <button
+            type="button"
+            onClick={restart}
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white"
+          >
+            <RotateCcw size={16} /> Jogar novamente
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setRunning((value) => !value)}
+            className="inline-flex h-11 items-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 text-sm font-semibold text-white"
+          >
+            {running ? "Pausar" : "Começar"}
+          </button>
+        )}
+      </div>
+      <div className="mx-auto mt-4 grid w-44 grid-cols-3 gap-1.5 sm:hidden" aria-label="Controles">
+        <span />
+        <button
+          type="button"
+          aria-label="Para cima"
+          onClick={() => steer(0, -1)}
+          className="h-12 rounded-2xl bg-[#F3F4F8] text-lg"
+        >
+          ↑
+        </button>
+        <span />
+        <button
+          type="button"
+          aria-label="Para esquerda"
+          onClick={() => steer(-1, 0)}
+          className="h-12 rounded-2xl bg-[#F3F4F8] text-lg"
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          aria-label="Para baixo"
+          onClick={() => steer(0, 1)}
+          className="h-12 rounded-2xl bg-[#F3F4F8] text-lg"
+        >
+          ↓
+        </button>
+        <button
+          type="button"
+          aria-label="Para direita"
+          onClick={() => steer(1, 0)}
+          className="h-12 rounded-2xl bg-[#F3F4F8] text-lg"
+        >
+          →
+        </button>
+      </div>
+      <p className="mt-3 hidden text-center text-xs text-[#9CA3AF] sm:block">
+        Use as setas do teclado ou WASD para guiar a cobrinha.
+      </p>
+    </section>
   );
 }

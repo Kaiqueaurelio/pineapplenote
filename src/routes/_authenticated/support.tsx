@@ -1,0 +1,139 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ChevronDown, Mail } from "lucide-react";
+import { useState } from "react";
+
+import { AppShell } from "@/components/app-shell";
+
+export const Route = createFileRoute("/_authenticated/support")({
+  head: () => ({ meta: [{ title: "Suporte — Pineapple Note" }] }),
+  component: SupportPage,
+});
+
+const FAQ = [
+  {
+    question: "Como crio uma nota?",
+    answer:
+      "Na tela inicial, em “Nova nota”, escolha Gravar áudio, Link da web, PDF/arquivo/texto ou Enviar áudio. Ao salvar, a transcrição e a organização começam sozinhas — você não precisa apertar mais nada.",
+  },
+  {
+    question: "A transcrição não terminou. E agora?",
+    answer:
+      "Áudios longos continuam processando no servidor mesmo se você fechar a tela. Ao voltar para a nota, ela atualiza sozinha. Se aparecer “Falhou ao organizar”, toque em “Tentar novamente”: o arquivo continua salvo.",
+  },
+  {
+    question: "Quais formatos posso enviar?",
+    answer:
+      "Áudio e vídeo nos formatos comuns do celular (MP3, M4A, WAV, MP4 etc.) e documentos PDF, DOC, DOCX, PPT, PPTX, TXT e MD, até 200 MB por arquivo. Também dá para colar um link de página ou artigo.",
+  },
+  {
+    question: "Como organizo minhas notas em pastas?",
+    answer:
+      "Em “Minhas notas”, toque em “Todas as pastas” para criar e filtrar por pasta. Dentro de uma nota, o botão “Adicionar à pasta” coloca aquela nota na pasta que você escolher. Você também pode escolher a pasta ao criar a nota.",
+  },
+  {
+    question: "O chat da tela inicial responde sobre todas as notas?",
+    answer:
+      "Sim. A barra “Pergunte qualquer coisa sobre suas notas...” busca nas suas notas organizadas e responde citando de quais notas veio a resposta. Para conversar sobre uma nota só, use “Chat com a nota” dentro dela.",
+  },
+  {
+    question: "Posso adicionar outra fonte a uma nota que já existe?",
+    answer:
+      "Sim: dentro da nota, em Fontes, toque em “+ Adicionar fonte” e envie outro áudio, documento, link ou texto. O conteúdo é processado e incorporado ao resumo e à transcrição da nota.",
+  },
+  {
+    question: "Como exporto ou compartilho uma nota?",
+    answer:
+      "No topo da nota, “Compartilhar ou exportar” permite copiar o link, baixar o resumo em Markdown ou texto, gerar PDF pela impressão e baixar a transcrição. O link abre a nota para quem estiver logado na própria conta.",
+  },
+  {
+    question: "Preciso de permissão para gravar uma aula?",
+    answer:
+      "Sim. Grave só com permissão de quem está falando e respeite as regras da sua instituição. O Pineapple Note organiza o conteúdo; a responsabilidade pela gravação é sua.",
+  },
+  {
+    question: "Por que o cadastro pede e-mail institucional?",
+    answer:
+      "O Pineapple Note foi feito para estudantes, e o cadastro é restrito aos domínios institucionais liberados. Se o seu domínio não é aceito, fale com a gente pelo e-mail abaixo.",
+  },
+];
+
+function SupportPage() {
+  const navigate = useNavigate();
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  return (
+    <AppShell active="suporte">
+      <h1 className="text-2xl font-semibold tracking-tight">Suporte</h1>
+      <p className="mt-1 max-w-2xl text-sm text-[#6B7280]">
+        Respostas rápidas sobre como o Pineapple Note funciona. Não achou o que precisava? Fale com
+        a Decode Analytics.
+      </p>
+
+      <section className="mt-6 overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+        {FAQ.map((item, index) => {
+          const open = openIndex === index;
+          return (
+            <div key={item.question} className="border-b border-[#E5E7EB] last:border-b-0">
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpenIndex(open ? null : index)}
+                className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-[#F9FAFB]"
+              >
+                <span className="flex-1 text-[15px] font-semibold">{item.question}</span>
+                <ChevronDown
+                  size={19}
+                  className={`shrink-0 text-[#9CA3AF] transition-transform ${open ? "rotate-180" : ""}`}
+                />
+              </button>
+              {open && <p className="px-5 pb-5 text-sm leading-6 text-[#6B7280]">{item.answer}</p>}
+            </div>
+          );
+        })}
+      </section>
+
+      <section className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="pastel-circle pastel-lavender h-12 w-12">
+            <Mail size={20} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold">Falar com a Decode Analytics</h2>
+            <p className="mt-0.5 text-sm text-[#6B7280]">
+              Conte o que aconteceu e, se der, o título da nota envolvida.
+            </p>
+          </div>
+          <a
+            href="mailto:decoanalytics@outlook.com.br?subject=Suporte%20Pineapple%20Note"
+            className="inline-flex h-11 items-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            Enviar e-mail
+          </a>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/termos" })}
+            className="inline-flex h-10 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+          >
+            Termos de serviço
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/privacidade" })}
+            className="inline-flex h-10 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+          >
+            Política de Privacidade
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate({ to: "/settings" })}
+            className="inline-flex h-10 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+          >
+            Configurações da conta
+          </button>
+        </div>
+      </section>
+    </AppShell>
+  );
+}

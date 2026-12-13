@@ -291,7 +291,16 @@ Deno.serve(async (req) => {
   let materialOwnerId = user.id;
 
   try {
-    const { materialId } = await req.json();
+    const { materialId, language: requestedLanguage } = await req.json();
+    const language =
+      typeof requestedLanguage === "string" &&
+      requestedLanguage.trim() &&
+      requestedLanguage !== "auto"
+        ? requestedLanguage.trim().slice(0, 60)
+        : null;
+    const languageInstruction = language
+      ? ` O conteúdo original está em ${language}: transcreva fielmente nesse idioma e gere resumo, tópicos, flashcards e quiz em português brasileiro.`
+      : " Detecte o idioma do conteúdo automaticamente; transcreva fielmente no idioma original e gere resumo, tópicos, flashcards e quiz em português brasileiro.";
     processingMaterialId = materialId;
     if (typeof materialId !== "string") return json({ error: "materialId é obrigatório." }, 400);
 
@@ -348,7 +357,7 @@ Deno.serve(async (req) => {
           role: "user",
           parts: [
             {
-              text: `Transforme o conteúdo abaixo em um material de estudo completo. Gere um resumo claro, 5 a 10 tópicos, 8 a 15 flashcards e 5 a 10 questões de múltipla escolha. O campo transcript deve conter o texto-fonte quando aplicável. Preserve fatos e não invente informações. Responda em português brasileiro.
+              text: `Transforme o conteúdo abaixo em um material de estudo completo. Gere um resumo claro, 5 a 10 tópicos, 8 a 15 flashcards e 5 a 10 questões de múltipla escolha. O campo transcript deve conter o texto-fonte quando aplicável. Preserve fatos e não invente informações.${languageInstruction}
 
 URL: ${pageUrl}
 
@@ -396,7 +405,7 @@ ${textContent}`,
               },
             },
             {
-              text: `Analise este ${kind} como material acadêmico. Gere um resumo claro, 5 a 10 tópicos, 8 a 15 flashcards e 5 a 10 questões de múltipla escolha. Se houver fala, transcreva-a integralmente no campo transcript, palavra por palavra, em parágrafos, com marcadores de tempo [mm:ss] a cada trecho de cerca de 30 segundos; não resuma a transcrição. Preserve fatos, nomes, fórmulas e termos técnicos; não invente informações. Responda em português brasileiro.`,
+              text: `Analise este ${kind} como material acadêmico. Gere um resumo claro, 5 a 10 tópicos, 8 a 15 flashcards e 5 a 10 questões de múltipla escolha. Se houver fala, transcreva-a integralmente no campo transcript, palavra por palavra, em parágrafos, com marcadores de tempo [mm:ss] a cada trecho de cerca de 30 segundos; não resuma a transcrição. Preserve fatos, nomes, fórmulas e termos técnicos; não invente informações.${languageInstruction}`,
             },
           ],
         },

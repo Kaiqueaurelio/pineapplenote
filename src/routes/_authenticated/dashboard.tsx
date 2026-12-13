@@ -41,6 +41,17 @@ import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { noteEmoji, sourceLabel } from "@/lib/note-emoji";
+import { FolderMenu } from "@/components/folder-picker";
+import { NOTE_LANGUAGES } from "@/lib/languages";
+import {
+  assignFolder,
+  assignmentsMap,
+  defaultLanguage,
+  emojiOverride,
+  listFolders,
+  recordingPrefs,
+  setMaterialLanguage,
+} from "@/lib/note-folders";
 import { ensureDemoMaterial } from "@/lib/demo-material";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -101,6 +112,13 @@ function Index() {
   const [noteText, setNoteText] = useState("");
   const [docTab, setDocTab] = useState<"document" | "text">("document");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [folderFilter, setFolderFilter] = useState<string | null>(null);
+  const [folderMenuOpen, setFolderMenuOpen] = useState(false);
+  const [foldersVersion, setFoldersVersion] = useState(0);
+  const [noteFolderId, setNoteFolderId] = useState<string | null>(null);
+  const [noteLanguage, setNoteLanguage] = useState(() => defaultLanguage(user.id));
+  const [micDevices, setMicDevices] = useState<MediaDeviceInfo[]>([]);
+  const [micDeviceId, setMicDeviceId] = useState("");
   const [chatQuestion, setChatQuestion] = useState("");
   const MAX_FILE_SIZE = 200 * 1024 * 1024;
   const [recording, setRecording] = useState(false);
@@ -141,6 +159,12 @@ function Index() {
       setLoadingDemo(false);
     }
   }
+
+  useEffect(() => {
+    const refresh = () => setFoldersVersion((value) => value + 1);
+    window.addEventListener("pineapple-folders-changed", refresh);
+    return () => window.removeEventListener("pineapple-folders-changed", refresh);
+  }, []);
 
   useEffect(() => {
     const captureInstallPrompt = (event: Event) => {
@@ -321,10 +345,20 @@ function Index() {
     toast.success("Senha alterada com sucesso.");
   }
 
+  // foldersVersion força reler pastas/atribuições locais quando mudam.
+  void foldersVersion;
+  const folderAssignments = assignmentsMap(user.id);
+  const folderCounts: Record<string, number> = {};
+  for (const material of dashboardMaterials) {
+    const folderId = folderAssignments[material.id];
+    if (folderId) folderCounts[folderId] = (folderCounts[folderId] ?? 0) + 1;
+  }
+  const activeFolder = listFolders(user.id).find((folder) => folder.id === folderFilter);
   const filteredMaterials = dashboardMaterials.filter(
     (material) =>
       material.title.toLowerCase().includes(search.trim().toLowerCase()) &&
-      (typeFilter === "all" || material.source_type === typeFilter),
+      (typeFilter === "all" || material.source_type === typeFilter) &&
+      (!folderFilter || folderAssignments[material.id] === folderFilter),
   );
   const visibleMaterials = filteredMaterials;
 
@@ -339,6 +373,19 @@ function Index() {
     const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
     return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
   }
+
+  async function refreshMicDevices() {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      setMicDevices(devices.filter((device) => device.kind === "audioinput"));
+    } catch {
+      setMicDevices([]);
+    }
+  }
+
+  useEffect(() => {
+    if (newNoteOpen && noteFlow === "record") void refreshMicDevices();
+  }, [newNoteOpen, noteFlow]);
 
   async function toggleRecording() {
     if (recording) {
@@ -355,9 +402,16 @@ function Index() {
     try {
       setSelectedFile(null);
       if (fileRef.current) fileRef.current.value = "";
+      const prefs = recordingPrefs(user.id);
       stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
+        audio: {
+          echoCancellation: prefs.echoCancellation,
+          noiseSuppression: prefs.noiseSuppression,
+          channelCount: 1,
+          ...(micDeviceId ? { deviceId: { exact: micDeviceId } } : {}),
+        },
       });
+      void refreshMicDevices();
       const mimeType = getRecordingMimeType();
       const recorder = new MediaRecorder(stream, {
         ...(mimeType ? { mimeType } : {}),
@@ -535,6 +589,8 @@ function Index() {
     setSelectedFile(null);
     setNoteTitle("");
     if (fileRef.current) fileRef.current.value = "";
+    if (noteFolderId) assignFolder(user.id, savedMaterial.id, noteFolderId);
+    setMaterialLanguage(user.id, savedMaterial.id, noteLanguage);
     toast.success("Material salvo na sua biblioteca.");
     navigate({ to: "/material/$materialId", params: { materialId: savedMaterial.id } });
   }
@@ -588,6 +644,8 @@ function Index() {
     }
     setSourceUrl("");
     setNoteTitle("");
+    if (noteFolderId) assignFolder(user.id, savedMaterial.id, noteFolderId);
+    setMaterialLanguage(user.id, savedMaterial.id, noteLanguage);
     toast.success("Link adicionado. Vamos organizar o conteúdo.");
     navigate({ to: "/material/$materialId", params: { materialId: savedMaterial.id } });
   }
@@ -629,28 +687,19 @@ function Index() {
     }
     setNoteText("");
     setNoteTitle("");
+    if (noteFolderId) assignFolder(user.id, savedMaterial.id, noteFolderId);
+    setMaterialLanguage(user.id, savedMaterial.id, noteLanguage);
     toast.success("Nota criada. Vamos organizar o conteúdo.");
     navigate({ to: "/material/$materialId", params: { materialId: savedMaterial.id } });
   }
 
-  // Barra de chat da home: sem chat global no app, a pergunta vai para a nota
-  // mais recente e é enviada automaticamente na tela de chat dela.
+  // Barra de chat da home: pergunta sobre TODAS as notas na tela /ask.
   function askNotes(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = chatQuestion.trim();
     if (!question) return;
-    const latest = dashboardMaterials[0];
-    if (!latest) {
-      toast.info("Crie sua primeira nota para conversar sobre ela.");
-      openNewNote("menu");
-      return;
-    }
     setChatQuestion("");
-    navigate({
-      to: "/chat/$materialId",
-      params: { materialId: latest.id },
-      search: { pergunta: question },
-    });
+    navigate({ to: "/ask", search: { pergunta: question } });
   }
 
   const isAdmin = profile?.role === "admin";
@@ -919,15 +968,54 @@ function Index() {
       </section>
 
       <section id="materiais" className="mt-10 scroll-mt-24">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold tracking-tight">Minhas notas</h2>
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/library" })}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#7C3AED] hover:underline"
-          >
-            Ver biblioteca <ArrowRight size={15} />
-          </button>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setFolderMenuOpen((open) => !open)}
+                aria-expanded={folderMenuOpen}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+              >
+                📁 {activeFolder ? activeFolder.name : "Todas as pastas"}
+                <ChevronRight
+                  size={15}
+                  className={`text-[#9CA3AF] transition-transform ${folderMenuOpen ? "rotate-90" : ""}`}
+                />
+              </button>
+              {folderMenuOpen && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Fechar menu de pastas"
+                    className="fixed inset-0 z-20 cursor-default"
+                    onClick={() => setFolderMenuOpen(false)}
+                  />
+                  <div className="absolute right-0 z-30 mt-2">
+                    <FolderMenu
+                      userId={user.id}
+                      counts={folderCounts}
+                      selectedId={folderFilter}
+                      allowAll
+                      onSelect={(folderId) => {
+                        setFolderFilter(folderId);
+                        setFolderMenuOpen(false);
+                      }}
+                      onChanged={() => setFoldersVersion((value) => value + 1)}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/library" })}
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#7C3AED] hover:underline"
+            >
+              Ver biblioteca <ArrowRight size={15} />
+            </button>
+          </div>
         </div>
 
         <div className="relative mt-4">
@@ -1004,7 +1092,8 @@ function Index() {
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
                       aria-hidden="true"
                     >
-                      {noteEmoji(material.title, material.source_type)}
+                      {emojiOverride(user.id, material.id) ??
+                        noteEmoji(material.title, material.source_type)}
                     </span>
                     <span className="min-w-0 flex-1">
                       <strong className="block truncate text-[15px] font-semibold">
@@ -1163,6 +1252,44 @@ function Index() {
                   className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-[15px] outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
                 />
 
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="note-folder" className="block text-sm font-semibold">
+                      Pasta
+                    </label>
+                    <select
+                      id="note-folder"
+                      value={noteFolderId ?? ""}
+                      onChange={(event) => setNoteFolderId(event.target.value || null)}
+                      className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#A855F7]"
+                    >
+                      <option value="">Sem pasta</option>
+                      {listFolders(user.id).map((folder) => (
+                        <option key={folder.id} value={folder.id}>
+                          📁 {folder.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="note-language" className="block text-sm font-semibold">
+                      Idioma da gravação
+                    </label>
+                    <select
+                      id="note-language"
+                      value={noteLanguage}
+                      onChange={(event) => setNoteLanguage(event.target.value)}
+                      className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#A855F7]"
+                    >
+                      {NOTE_LANGUAGES.map((item) => (
+                        <option key={item.value} value={item.value}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
                 {noteFlow === "record" && (
                   <div className="mt-6 flex flex-col items-center text-center">
                     <button
@@ -1196,6 +1323,33 @@ function Index() {
                         {uploadingMaterial ? "Enviando..." : "Criar nota da gravação"}
                       </Button>
                     )}
+                    <div className="mt-6 w-full text-left">
+                      <label htmlFor="mic-device" className="block text-sm font-semibold">
+                        Dispositivo de gravação
+                      </label>
+                      <select
+                        id="mic-device"
+                        value={micDeviceId}
+                        onChange={(event) => setMicDeviceId(event.target.value)}
+                        disabled={recording}
+                        className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#A855F7] disabled:opacity-50"
+                      >
+                        <option value="">Microfone padrão do aparelho</option>
+                        {micDevices
+                          .filter((device) => device.deviceId && device.deviceId !== "default")
+                          .map((device, index) => (
+                            <option key={device.deviceId} value={device.deviceId}>
+                              {device.label || `Microfone ${index + 1}`}
+                            </option>
+                          ))}
+                      </select>
+                      {micDevices.length === 0 && (
+                        <p className="mt-1.5 text-[13px] text-[#6B7280]">
+                          Os microfones aparecem aqui depois que você permite o acesso na primeira
+                          gravação.
+                        </p>
+                      )}
+                    </div>
                     <p className="mt-6 text-center text-xs leading-5 text-[#9CA3AF]">
                       Ao gravar, você confirma que tem permissão para gravar de acordo com nossa{" "}
                       <a href="/privacidade" className="font-medium text-[#7C3AED] underline">
@@ -1373,6 +1527,14 @@ function Index() {
                     </Button>
                   </div>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => setNoteFlow("menu")}
+                  className="mt-6 flex h-11 w-full items-center justify-center gap-1 rounded-full text-sm font-semibold text-[#7C3AED] transition hover:bg-[#F5F3FF]"
+                >
+                  Mais opções de nota <ChevronRight size={16} />
+                </button>
               </div>
             )}
           </div>

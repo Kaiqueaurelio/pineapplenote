@@ -1,9 +1,27 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Bell, ChevronRight, CircleHelp, LogOut, Monitor, Shield, Volume2, X } from "lucide-react";
+import {
+  Bell,
+  ChevronRight,
+  CircleHelp,
+  FileText,
+  Languages,
+  Library,
+  LogOut,
+  Mic2,
+  Shield,
+} from "lucide-react";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { AppBottomNav } from "@/components/app-bottom-nav";
+
+import { AppShell } from "@/components/app-shell";
+import { supabase } from "@/integrations/supabase/client";
+import { NOTE_LANGUAGES } from "@/lib/languages";
+import {
+  defaultLanguage,
+  recordingPrefs,
+  setDefaultLanguage,
+  setRecordingPrefs,
+} from "@/lib/note-folders";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({ meta: [{ title: "Configurações — Pineapple Note" }] }),
@@ -13,11 +31,13 @@ export const Route = createFileRoute("/_authenticated/settings")({
 function Row({
   icon: Icon,
   label,
+  detail,
   onClick,
   danger = false,
 }: {
   icon: typeof Bell;
   label: string;
+  detail?: string;
   onClick?: () => void;
   danger?: boolean;
 }) {
@@ -25,15 +45,56 @@ function Row({
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-[72px] w-full items-center gap-4 border-b border-[#e5e5ea] px-5 text-left last:border-b-0 active:bg-[#f2f2f7] ${danger ? "text-[#ff453a]" : "text-black"}`}
+      className={`flex min-h-[68px] w-full items-center gap-4 border-b border-[#E5E7EB] px-5 text-left transition last:border-b-0 hover:bg-[#F9FAFB] ${
+        danger ? "text-[#DC2626]" : "text-[#111827]"
+      }`}
     >
-      <span
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${danger ? "bg-[#f2f2f7]" : "bg-[#f2f2f7]"}`}
-      >
-        <Icon size={22} strokeWidth={2} />
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8]">
+        <Icon size={20} />
       </span>
-      <span className="flex-1 text-[17px] font-medium tracking-[-0.2px]">{label}</span>
-      <ChevronRight className="shrink-0 text-[#8e8e93]" size={22} strokeWidth={2.2} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-medium">{label}</span>
+        {detail && <span className="block truncate text-[13px] text-[#6B7280]">{detail}</span>}
+      </span>
+      <ChevronRight className="shrink-0 text-[#9CA3AF]" size={19} />
+    </button>
+  );
+}
+
+function Toggle({
+  label,
+  detail,
+  checked,
+  onChange,
+}: {
+  label: string;
+  detail: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-[68px] w-full items-center gap-4 border-b border-[#E5E7EB] px-5 text-left transition last:border-b-0 hover:bg-[#F9FAFB]"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-medium">{label}</span>
+        <span className="block text-[13px] text-[#6B7280]">{detail}</span>
+      </span>
+      <span
+        className={`relative h-8 w-14 shrink-0 rounded-full transition ${
+          checked ? "bg-[#A855F7]" : "bg-[#E5E7EB]"
+        }`}
+      >
+        <span
+          className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${
+            checked ? "left-7" : "left-1"
+          }`}
+        />
+      </span>
     </button>
   );
 }
@@ -41,17 +102,33 @@ function Row({
 function SettingsPage() {
   const { user } = Route.useRouteContext();
   const navigate = useNavigate();
+  const [displayName, setDisplayName] = useState("");
+  const [notesCount, setNotesCount] = useState<number | null>(null);
+  const [language, setLanguage] = useState(() => defaultLanguage(user.id));
+  const [prefs, setPrefs] = useState(() => recordingPrefs(user.id));
   const [notifications, setNotifications] = useState(
     () =>
       localStorage.getItem("pineapple-notifications") === "on" &&
       "Notification" in window &&
       Notification.permission === "granted",
   );
-  const [dialog, setDialog] = useState<string | null>(null);
 
   useEffect(() => {
     localStorage.setItem("pineapple-notifications", notifications ? "on" : "off");
   }, [notifications]);
+
+  useEffect(() => {
+    void Promise.all([
+      supabase.from("profiles").select("display_name").eq("user_id", user.id).maybeSingle(),
+      supabase
+        .from("study_materials")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id),
+    ]).then(([profileResult, countResult]) => {
+      if (profileResult.data?.display_name) setDisplayName(profileResult.data.display_name);
+      setNotesCount(countResult.count ?? null);
+    });
+  }, [user.id]);
 
   async function toggleNotifications() {
     if (notifications) {
@@ -84,92 +161,132 @@ function SettingsPage() {
     navigate({ to: "/auth", replace: true });
   }
 
+  const updatePrefs = (patch: Partial<typeof prefs>) => {
+    const next = { ...prefs, ...patch };
+    setPrefs(next);
+    setRecordingPrefs(user.id, next);
+  };
+
   return (
-    <div className="min-h-[100dvh] bg-[#f2f2f7] text-black">
-      <header className="sticky top-0 z-30 border-b border-[#d8d8dd] bg-[#f2f2f7]">
-        <div className="mx-auto flex h-[74px] max-w-3xl items-center px-4">
-          <div className="h-11 w-11" aria-hidden="true" />
-          <h1 className="flex-1 text-center text-[22px] font-bold tracking-[-0.5px]">
-            Configurações
-          </h1>
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/dashboard" })}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#d8d8dd] bg-[#f8f8fa]"
-            aria-label="Fechar"
-          >
-            <X size={25} strokeWidth={2.2} />
-          </button>
-        </div>
-      </header>
+    <AppShell active="configuracoes">
+      <h1 className="text-2xl font-semibold tracking-tight">Configurações</h1>
 
-      <main className="mx-auto max-w-3xl px-4 pb-28 pt-0 sm:px-6">
-        <section className="overflow-hidden rounded-[28px] bg-white">
-          <Row icon={CircleHelp} label="Central de Ajuda" onClick={() => setDialog("help")} />
-        </section>
-
-        <h2 className="mb-2 mt-16 text-[32px] font-bold tracking-[-1px]">Conta</h2>
-        <p className="mb-8 text-[17px]">{user.email}</p>
-
-        <section className="overflow-hidden rounded-[28px] bg-white">
-          <Row
-            icon={Volume2}
-            label="Gravações e materiais"
-            onClick={() => navigate({ to: "/library" })}
-          />
-          <Row
-            icon={Bell}
-            label={"Notificações neste aparelho: " + (notifications ? "ativadas" : "desativadas")}
-            onClick={() => void toggleNotifications()}
-          />
-          <Row
-            icon={Monitor}
-            label="Termos de serviço"
-            onClick={() => navigate({ to: "/termos" })}
-          />
-          <Row
-            icon={Shield}
-            label="Política de Privacidade"
-            onClick={() => navigate({ to: "/privacidade" })}
-          />
-          <Row icon={LogOut} label="Sair" danger onClick={() => void signOut()} />
-        </section>
-
-        <div className="mt-8 text-center text-xs text-[#8e8e93]">
-          Pineapple Note · Desenvolvido pela Decode Analytics
-        </div>
-      </main>
-
-      <AppBottomNav />
-
-      {dialog && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-3 sm:items-center">
-          <div className="w-full max-w-lg rounded-[28px] bg-[#f2f2f7] p-6 shadow-2xl sm:p-8">
-            <div className="flex items-center justify-between gap-4">
-              <h3 className="text-2xl font-bold">"Central de Ajuda"</h3>
-              <button
-                type="button"
-                onClick={() => setDialog(null)}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white"
-              >
-                <X size={20} />
-              </button>
-            </div>
-            <p className="mt-4 text-[15px] leading-7 text-[#636366]">
-              {
-                "Para gravar: no painel, toque em Gravar áudio, permita o microfone e pare ao terminar. Ao salvar, a transcrição começa sozinha. Para arquivo ou link: escolha o tipo, envie e aguarde o status ficar pronto. Se um material falhar, abra ele e toque em Tentar novamente. Grave só com permissão de quem está falando."
-              }
+      <section className="mt-6 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
+        <div className="flex items-center gap-4">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-2xl">
+            🍍
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold">
+              {displayName ||
+                (typeof user.user_metadata["full_name"] === "string"
+                  ? user.user_metadata["full_name"]
+                  : "Sua conta")}
             </p>
-            <button
-              type="button"
-              onClick={() => setDialog(null)}
-              className="mt-6 min-h-12 w-full rounded-full bg-black px-5 font-bold text-white"
-            >
-              Fechar
-            </button>
+            <p className="truncate text-sm text-[#6B7280]">{user.email}</p>
+            <p className="mt-0.5 text-[13px] text-[#6B7280]">
+              {notesCount === null
+                ? "Carregando suas notas…"
+                : notesCount === 1
+                  ? "1 nota na sua conta"
+                  : `${notesCount} notas na sua conta`}
+            </p>
           </div>
         </div>
-      )}
-    </div>
+      </section>
+
+      <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-[#6B7280]">
+        Notas
+      </h2>
+      <section className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+        <div className="flex min-h-[68px] items-center gap-4 border-b border-[#E5E7EB] px-5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8]">
+            <Languages size={20} />
+          </span>
+          <label htmlFor="default-language" className="min-w-0 flex-1">
+            <span className="block text-[15px] font-medium">Idioma das notas</span>
+            <span className="block text-[13px] text-[#6B7280]">Padrão ao gravar e transcrever</span>
+          </label>
+          <select
+            id="default-language"
+            value={language}
+            onChange={(event) => {
+              setLanguage(event.target.value);
+              setDefaultLanguage(user.id, event.target.value);
+              toast.success("Idioma padrão salvo neste aparelho.");
+            }}
+            className="h-11 max-w-[46%] shrink-0 rounded-full border border-[#E5E7EB] bg-[#F3F4F8] px-3 text-sm font-medium outline-none focus:border-[#A855F7]"
+          >
+            {NOTE_LANGUAGES.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Row
+          icon={Library}
+          label="Gravações e materiais"
+          detail="Ver todas as suas notas na biblioteca"
+          onClick={() => navigate({ to: "/library" })}
+        />
+      </section>
+
+      <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-[#6B7280]">
+        Gravação e avisos
+      </h2>
+      <section className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+        <Toggle
+          label="Redução de eco"
+          detail="Melhora a gravação em salas com reverberação"
+          checked={prefs.echoCancellation}
+          onChange={(value) => updatePrefs({ echoCancellation: value })}
+        />
+        <Toggle
+          label="Redução de ruído"
+          detail="Diminui barulhos de fundo na gravação"
+          checked={prefs.noiseSuppression}
+          onChange={(value) => updatePrefs({ noiseSuppression: value })}
+        />
+        <Row
+          icon={Bell}
+          label={`Notificações neste aparelho: ${notifications ? "ativadas" : "desativadas"}`}
+          detail="Avisos do navegador, sem e-mail extra"
+          onClick={() => void toggleNotifications()}
+        />
+        <Row
+          icon={Mic2}
+          label="Testar microfone"
+          detail="Abre a gravação de uma nova nota"
+          onClick={() => navigate({ to: "/dashboard", search: { novo: true } })}
+        />
+      </section>
+
+      <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-[#6B7280]">
+        Ajuda e conta
+      </h2>
+      <section className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+        <Row
+          icon={CircleHelp}
+          label="Suporte e perguntas frequentes"
+          onClick={() => navigate({ to: "/support" })}
+        />
+        <Row
+          icon={FileText}
+          label="Termos de serviço"
+          onClick={() => navigate({ to: "/termos" })}
+        />
+        <Row
+          icon={Shield}
+          label="Política de Privacidade"
+          onClick={() => navigate({ to: "/privacidade" })}
+        />
+        <Row icon={LogOut} label="Sair" danger onClick={() => void signOut()} />
+      </section>
+
+      <p className="mt-8 text-center text-xs text-[#9CA3AF]">
+        Pineapple Note · Desenvolvido pela Decode Analytics
+      </p>
+    </AppShell>
   );
 }

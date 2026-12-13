@@ -10,11 +10,10 @@ const sideItems: {
   id: ShellSection;
   label: string;
   icon: typeof Home;
-  to: "/dashboard" | "/settings";
+  to: "/dashboard" | "/support" | "/settings";
 }[] = [
   { id: "inicio", label: "Início", icon: Home, to: "/dashboard" },
-  // Suporte abre Configurações, onde fica a Central de Ajuda existente.
-  { id: "suporte", label: "Suporte", icon: CircleHelp, to: "/settings" },
+  { id: "suporte", label: "Suporte", icon: CircleHelp, to: "/support" },
   { id: "configuracoes", label: "Configurações", icon: Settings, to: "/settings" },
 ];
 

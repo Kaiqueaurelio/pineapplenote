@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
-import { ArrowLeft, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
+import { ArrowLeft, CheckCircle2, RotateCcw } from "lucide-react";
+import { MascotLoading } from "@/components/mascot-loading";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -50,14 +51,8 @@ function ExamPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-background px-6 text-center">
-        <div>
-          <Loader2 className="mx-auto animate-spin text-brand-violet" size={30} />
-          <p className="mt-4 font-black">Criando sua prova prática</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            O Gemini está preparando questões com base na sua nota.
-          </p>
-        </div>
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#F3F4F8] px-6">
+        <MascotLoading text="Criando sua prova…" />
       </div>
     );
   }
