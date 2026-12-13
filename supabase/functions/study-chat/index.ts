@@ -5,16 +5,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-async function fetchWithTimeout(input: string, init: RequestInit = {}, timeoutMs = 90_000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(input, { ...init, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 // Limite simples por usuário nesta instância (proteção contra loop/abuso).
 const rateBuckets = new Map<string, number[]>();
 function rateLimited(userId: string, limit: number, windowMs = 60_000) {
@@ -33,35 +23,53 @@ function json(body: unknown, status = 200) {
   });
 }
 
-async function askGemini(apiKey: string, prompt: string) {
-  const model = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.8-flash";
-  const response = await fetchWithTimeout(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
-      method: "POST",
-      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [
-            {
-              text: "Você é o assistente do Pineapple Note. Responda somente usando o material fornecido. Se a resposta não estiver no material, diga isso claramente. Responda em português brasileiro, de forma didática e concisa.",
-            },
-          ],
-        },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { thinkingConfig: { thinkingLevel: "low" }, maxOutputTokens: 1200 },
-      }),
-    },
-  );
-  const data = await response.json();
+// Provedor de IA de texto: NVIDIA (API compatível com OpenAI).
+const NVIDIA_CHAT_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+const NVIDIA_DEFAULT_MODEL = "meta/llama-3.3-70b-instruct";
+
+async function callNvidia(
+  apiKey: string,
+  system: string,
+  prompt: string,
+  schema?: unknown,
+  maxTokens = 4096,
+): Promise<string> {
+  const model = Deno.env.get("NVIDIA_MODEL")?.trim() || NVIDIA_DEFAULT_MODEL;
+  const userPrompt = schema
+    ? `${prompt}\n\nResponda SOMENTE com um objeto JSON válido, sem markdown, seguindo exatamente este esquema JSON:\n${JSON.stringify(schema)}`
+    : prompt;
+  const response = await fetch(NVIDIA_CHAT_URL, {
+    method: "POST",
+    signal: AbortSignal.timeout(90_000),
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: userPrompt },
+      ],
+      temperature: 0.3,
+      max_tokens: maxTokens,
+    }),
+  });
+  const data = await response.json().catch(() => null);
   if (!response.ok)
-    throw new Error("O serviço de IA não respondeu agora. Tente novamente em instantes.");
-  const text = data?.candidates?.[0]?.content?.parts
-    ?.map((part: { text?: string }) => part.text ?? "")
-    .join("")
-    .trim();
-  if (!text) throw new Error("O Gemini não retornou uma resposta.");
-  return text.slice(0, 8000);
+    throw new Error("O serviço de IA (NVIDIA) não respondeu agora. Tente novamente em instantes.");
+  const text = data?.choices?.[0]?.message?.content;
+  if (typeof text !== "string" || !text.trim())
+    throw new Error("O serviço de IA (NVIDIA) não retornou conteúdo.");
+  return text;
+}
+
+async function askNvidia(apiKey: string, prompt: string) {
+  const text = await callNvidia(
+    apiKey,
+    "Você é o assistente do Pineapple Note. Responda somente usando o material fornecido. Se a resposta não estiver no material, diga isso claramente. Responda em português brasileiro, de forma didática e concisa.",
+    prompt,
+    undefined,
+    1200,
+  );
+  return text.trim().slice(0, 8000);
 }
 
 Deno.serve(async (req) => {
@@ -85,8 +93,8 @@ Deno.serve(async (req) => {
       { error: "Muitas solicitações seguidas. Aguarde um minuto e tente novamente." },
       429,
     );
-  const apiKey = Deno.env.get("GEMINI_API_KEY");
-  if (!apiKey) return json({ error: "Gemini não está configurado no servidor." }, 503);
+  const apiKey = Deno.env.get("NVIDIA_API_KEY");
+  if (!apiKey) return json({ error: "NVIDIA_API_KEY não configurada no servidor." }, 503);
   try {
     const { materialId, message } = await req.json();
     if (typeof materialId !== "string" || typeof message !== "string" || !message.trim())
@@ -125,7 +133,7 @@ Deno.serve(async (req) => {
       content: message.trim().slice(0, 8000),
     });
     if (questionError) throw new Error("Não foi possível salvar sua pergunta.");
-    const answer = await askGemini(
+    const answer = await askNvidia(
       apiKey,
       `MATERIAL:\n${context}\n\nPERGUNTA DO ESTUDANTE:\n${message.trim()}`,
     );

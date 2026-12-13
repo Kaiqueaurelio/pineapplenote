@@ -45,9 +45,9 @@ function PrivacyPage() {
             <p>
               Para manter sua conta, organizar seus estudos e gerar os recursos do aplicativo. Para
               isso, o conteúdo do material é processado por serviços de inteligência artificial
-              contratados (hoje, modelos Gemini do Google), sempre a partir do servidor, sem expor
-              chaves no seu navegador. Não vendemos seus dados nem usamos seus materiais para
-              publicidade.
+              contratados (hoje, modelos de IA da NVIDIA e, para transcrição de áudio/vídeo e
+              leitura de documentos, do Google), sempre a partir do servidor, sem expor chaves no
+              seu navegador. Não vendemos seus dados nem usamos seus materiais para publicidade.
             </p>
           </section>
           <section>

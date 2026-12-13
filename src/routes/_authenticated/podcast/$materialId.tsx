@@ -153,8 +153,26 @@ function PodcastPage() {
       },
     });
     setAudioGenerating(false);
-    if (error || data?.error || !data?.audio) {
+    if (error || data?.error) {
       toast.error(data?.error ?? "Não foi possível gerar o áudio.");
+      return;
+    }
+    if (!data?.audio) {
+      // Sem TTS de IA (NVIDIA): fica o roteiro, reproduzível com a voz do aparelho.
+      setGeneratedScript(
+        Array.isArray(data.turns)
+          ? data.turns
+              .map(
+                (turn: { speaker?: string; text?: string }) =>
+                  `${turn.speaker ?? "Pineapple"}: ${turn.text ?? ""}`,
+              )
+              .join("\n\n")
+          : String(data.script ?? ""),
+      );
+      toast.info(
+        data?.audioNotice ??
+          "Áudio gerado por IA indisponível; use Reproduzir para ouvir com a voz do aparelho.",
+      );
       return;
     }
     setGeneratedScript(
