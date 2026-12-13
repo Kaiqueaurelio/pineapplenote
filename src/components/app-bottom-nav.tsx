@@ -36,7 +36,7 @@ export function AppBottomNav({ onCreate }: { onCreate?: () => void }) {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-card/85 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_color-mix(in_oklab,var(--foreground)_8%,transparent)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
       aria-label="Navegação principal"
     >
       <div className="mx-auto flex h-[4.5rem] max-w-md items-center justify-between px-4">
@@ -48,7 +48,7 @@ export function AppBottomNav({ onCreate }: { onCreate?: () => void }) {
           type="button"
           onClick={create}
           aria-label="Criar nova nota"
-          className="-mt-9 flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.6rem] bg-[linear-gradient(145deg,var(--brand-violet),var(--primary))] text-primary-foreground shadow-[0_12px_28px_color-mix(in_oklab,var(--brand-violet)_38%,transparent)] ring-[6px] ring-background transition-transform duration-150 active:scale-90"
+          className="-mt-9 flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.6rem] bg-brand-violet text-brand-violet-foreground shadow-card ring-[6px] ring-background transition-transform duration-150 active:scale-90"
         >
           <Plus size={30} strokeWidth={2.6} />
         </button>
