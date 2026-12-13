@@ -69,6 +69,20 @@ function AuthPage() {
   }, [searchParams.mode]);
 
   useEffect(() => {
+    // Recovery links sometimes land here when the Supabase Site URL points to
+    // /auth (redirect allowlist). Forward to /reset-password preserving the
+    // tokens instead of sending the user to the dashboard/login.
+    const query = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    const isRecovery =
+      hash.get("type") === "recovery" ||
+      query.get("type") === "recovery" ||
+      Boolean(query.get("token_hash")) ||
+      Boolean(query.get("code") && query.get("type") !== "signup");
+    if (isRecovery && window.location.pathname !== "/reset-password") {
+      window.location.replace(`/reset-password${window.location.search}${window.location.hash}`);
+      return;
+    }
     supabase.auth.getUser().then(({ data }) => {
       if (data.user?.email_confirmed_at) navigate({ to: "/dashboard", replace: true });
     });

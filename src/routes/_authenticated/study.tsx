@@ -90,15 +90,17 @@ function StudyPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-background pb-36 md:pb-10">
-      <main className="mx-auto max-w-3xl px-4 pt-8 sm:px-6">
+    <div className="min-h-[100dvh] overflow-x-clip bg-background pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-10">
+      <main className="mx-auto w-full max-w-3xl px-3 pt-8 sm:px-6">
         <p className="text-[15px] font-semibold text-muted-foreground">Revisão do dia</p>
-        <h1 className="mt-1 text-[34px] font-bold tracking-[-1.2px]">Estudar</h1>
+        <h1 className="mt-1 break-words text-[32px] font-bold leading-tight tracking-[-1.2px] sm:text-[34px]">
+          Estudar
+        </h1>
 
-        <section className="mt-6 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-[28px] bg-yellow-soft p-5 shadow-sm">
+        <section className="mt-6 grid min-w-0 gap-3 sm:grid-cols-2">
+          <div className="min-w-0 rounded-[28px] bg-yellow-soft p-4 shadow-sm sm:p-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-card text-brand-orange shadow-sm">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card text-brand-orange shadow-sm">
                 <Flame
                   size={24}
                   className={streak > 0 ? "text-[#f97316]" : "text-muted-foreground"}
@@ -111,10 +113,10 @@ function StudyPage() {
                 </p>
               </div>
             </div>
-            <p className="mt-4 text-sm text-foreground/80">{streakMessage(streak)}</p>
+            <p className="mt-4 break-words text-sm text-foreground/80">{streakMessage(streak)}</p>
           </div>
 
-          <div className="rounded-[28px] bg-violet-soft p-5 shadow-sm">
+          <div className="min-w-0 rounded-[28px] bg-violet-soft p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-sm font-bold text-brand-violet">
                 <Target size={18} /> Meta de hoje
@@ -129,7 +131,7 @@ function StudyPage() {
                 style={{ width: `${goalPct}%` }}
               />
             </div>
-            <p className="mt-3 text-sm text-foreground/80">
+            <p className="mt-3 break-words text-sm text-foreground/80">
               {goalPct >= 100
                 ? "Meta batida! Descanse ou adiante a revisão de amanhã."
                 : `Revise ${DAILY_GOAL} materiais hoje.`}
@@ -142,7 +144,7 @@ function StudyPage() {
           {loading ? (
             <MaterialListSkeleton count={2} />
           ) : queue.length === 0 ? (
-            <div className="rounded-[28px] bg-card px-6 py-10 text-center shadow-sm">
+            <div className="rounded-[28px] bg-card px-4 py-10 text-center shadow-sm sm:px-6">
               <img
                 src="/pineapple-note-app-icon.png"
                 alt=""
@@ -154,7 +156,7 @@ function StudyPage() {
                 incluídos.
               </p>
               <Button
-                className="mt-5 rounded-full"
+                className="mt-5 min-h-11 w-full whitespace-normal rounded-full sm:w-auto"
                 onClick={() => void openDemo()}
                 disabled={demoLoading}
               >
@@ -166,20 +168,20 @@ function StudyPage() {
               {queue.map((material) => {
                 const pct = progressById[material.id] ?? 0;
                 return (
-                  <li key={material.id} className="rounded-[24px] bg-card p-4 shadow-sm">
+                  <li key={material.id} className="min-w-0 rounded-[24px] bg-card p-4 shadow-sm">
                     <div className="flex items-center gap-3">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-secondary">
                         <Brain size={20} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-bold">{material.title}</p>
+                        <p className="line-clamp-2 break-words font-bold">{material.title}</p>
                         <p className="text-xs text-muted-foreground">{pct}% revisado</p>
                       </div>
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-2">
                       <Button
                         variant="outline"
-                        className="rounded-full"
+                        className="min-h-11 min-w-0 rounded-full px-2"
                         onClick={() =>
                           navigate({
                             to: "/material/$materialId",
@@ -190,7 +192,7 @@ function StudyPage() {
                         <Layers size={16} /> Flashcards
                       </Button>
                       <Button
-                        className="rounded-full"
+                        className="min-h-11 min-w-0 rounded-full px-2"
                         onClick={() =>
                           navigate({
                             to: "/games/$materialId",
@@ -208,7 +210,7 @@ function StudyPage() {
           )}
         </div>
       </main>
-      <AppBottomNav />
+      <AppBottomNav untilLg />
     </div>
   );
 }

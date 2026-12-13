@@ -126,7 +126,9 @@ function Index() {
   const [uploadingMaterial, setUploadingMaterial] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
-  const [passwordOpen, setPasswordOpen] = useState(false);
+  // Um diálogo só, com etapa: trocar de diálogo no mesmo tick fazia o Radix
+  // tratar o clique como interação externa e fechar o diálogo de senha.
+  const [profileStep, setProfileStep] = useState<"profile" | "password">("profile");
   const [savingPassword, setSavingPassword] = useState(false);
   const [profile, setProfile] = useState<Tables<"profiles"> | null>(null);
   const [dashboardMaterials, setDashboardMaterials] = useState<Tables<"study_materials">[]>([]);
@@ -340,7 +342,8 @@ function Index() {
       toast.error("Não foi possível alterar a senha. Tente novamente.");
       return;
     }
-    setPasswordOpen(false);
+    setProfileOpen(false);
+    setProfileStep("profile");
     event.currentTarget.reset();
     toast.success("Senha alterada com sucesso.");
   }
@@ -774,7 +777,7 @@ function Index() {
       active="inicio"
       onCreate={() => openNewNote("menu")}
       topAction={
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {isAdmin && (
             <button
               type="button"
@@ -787,14 +790,17 @@ function Index() {
           <button
             type="button"
             onClick={() => openNewNote("menu")}
-            className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
+            className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-3.5 text-sm font-semibold text-white transition hover:opacity-90 sm:px-5"
           >
             <Plus size={17} /> Nova nota
           </button>
           <button
             type="button"
             aria-label={`Abrir perfil de ${displayName}`}
-            onClick={() => setProfileOpen(true)}
+            onClick={() => {
+              setProfileStep("profile");
+              setProfileOpen(true);
+            }}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-sm font-bold text-[#7C3AED] ring-1 ring-[#DDD6FE]"
           >
             {initials}
@@ -816,7 +822,7 @@ function Index() {
         onChange={(event) => handleFileSelection(event.target.files?.[0] ?? null)}
       />
 
-      <p className="text-sm text-[#6B7280]">
+      <p className="break-words text-sm text-[#6B7280]">
         {greeting}, {displayName.split(" ")[0]}
         {isAdmin && (
           <span className="ml-2 rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#7C3AED]">
@@ -828,15 +834,15 @@ function Index() {
       {(completedOnboardingSteps < onboardingSteps.length || installPrompt) && (
         <section className="mt-4 grid gap-3 lg:grid-cols-[1.6fr_1fr]">
           {completedOnboardingSteps < onboardingSteps.length && (
-            <article className="rounded-3xl border border-[#E5E7EB] bg-white p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
+            <article className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
                   <p className="text-sm font-semibold text-[#7C3AED]">Primeiros passos</p>
                   <h2 className="mt-1 text-lg font-semibold">
                     Deixe sua central pronta para estudar
                   </h2>
                 </div>
-                <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold text-[#7C3AED]">
+                <span className="shrink-0 rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold text-[#7C3AED]">
                   {completedOnboardingSteps}/{onboardingSteps.length}
                 </span>
               </div>
@@ -862,7 +868,7 @@ function Index() {
             </article>
           )}
           {installPrompt && (
-            <article className="flex flex-col justify-between rounded-3xl border border-[#E5E7EB] bg-white p-5">
+            <article className="flex min-w-0 flex-col justify-between rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
               <div>
                 <span className="pastel-circle pastel-lavender h-11 w-11">
                   <Download size={19} />
@@ -882,15 +888,15 @@ function Index() {
 
       <section id="novo-material" className="mt-6 scroll-mt-24">
         <h1 className="text-2xl font-semibold tracking-tight">Nova nota</h1>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {creationCards.map((card) => (
             <button
               key={card.label}
               type="button"
               onClick={card.action}
-              className="flex min-h-[110px] items-center gap-4 rounded-3xl border border-[#E5E7EB] bg-white px-5 text-left transition hover:border-[#DDD6FE] active:scale-[0.99]"
+              className="flex min-h-[96px] items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#DDD6FE] active:scale-[0.99] sm:min-h-[110px] sm:gap-4 sm:px-5"
             >
-              <span className={`pastel-circle ${card.pastel} h-14 w-14`}>
+              <span className={`pastel-circle ${card.pastel} h-12 w-12 sm:h-14 sm:w-14`}>
                 <card.icon size={24} strokeWidth={1.9} />
               </span>
               <span className="min-w-0 flex-1">
@@ -907,7 +913,7 @@ function Index() {
           <button
             type="button"
             onClick={() => chooseFile("Enviar vídeo")}
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
           >
             <Video size={16} className="text-[#7C3AED]" /> Enviar vídeo
           </button>
@@ -915,7 +921,7 @@ function Index() {
             type="button"
             onClick={() => void openDemoLesson()}
             disabled={loadingDemo}
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] disabled:opacity-60"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] disabled:opacity-60"
           >
             <BookOpen size={16} className="text-[#7C3AED]" />
             {loadingDemo ? "Preparando aula exemplo…" : "Experimentar aula exemplo"}
@@ -970,18 +976,21 @@ function Index() {
       <section id="materiais" className="mt-10 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold tracking-tight">Minhas notas</h2>
-          <div className="flex items-center gap-2">
-            <div className="relative">
+          <div className="flex max-w-full flex-wrap items-center gap-2">
+            <div className="relative min-w-0">
               <button
                 type="button"
                 onClick={() => setFolderMenuOpen((open) => !open)}
                 aria-expanded={folderMenuOpen}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+                className="inline-flex h-11 max-w-[62vw] items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:max-w-xs"
               >
-                📁 {activeFolder ? activeFolder.name : "Todas as pastas"}
+                <span aria-hidden="true">📁</span>
+                <span className="min-w-0 truncate">
+                  {activeFolder ? activeFolder.name : "Todas as pastas"}
+                </span>
                 <ChevronRight
                   size={15}
-                  className={`text-[#9CA3AF] transition-transform ${folderMenuOpen ? "rotate-90" : ""}`}
+                  className={`shrink-0 text-[#9CA3AF] transition-transform ${folderMenuOpen ? "rotate-90" : ""}`}
                 />
               </button>
               {folderMenuOpen && (
@@ -1011,7 +1020,7 @@ function Index() {
             <button
               type="button"
               onClick={() => navigate({ to: "/library" })}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#7C3AED] hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap px-1 text-sm font-semibold text-[#7C3AED] hover:underline"
             >
               Ver biblioteca <ArrowRight size={15} />
             </button>
@@ -1045,7 +1054,7 @@ function Index() {
               type="button"
               aria-pressed={typeFilter === value}
               onClick={() => setTypeFilter(value)}
-              className={`h-9 rounded-full px-4 text-sm font-medium transition ${
+              className={`h-10 rounded-full px-3.5 text-sm font-medium transition sm:px-4 ${
                 typeFilter === value
                   ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
                   : "border border-[#E5E7EB] bg-white text-[#374151] hover:border-[#DDD6FE]"
@@ -1064,11 +1073,11 @@ function Index() {
             {[1, 2, 3, 4].map((item) => (
               <div
                 key={item}
-                className="flex items-center gap-4 border-b border-[#E5E7EB] px-5 py-4 last:border-b-0"
+                className="flex items-center gap-3 border-b border-[#E5E7EB] px-4 py-4 last:border-b-0 sm:gap-4 sm:px-5"
                 aria-hidden="true"
               >
-                <div className="skeleton-shimmer h-11 w-11 rounded-full" />
-                <div className="flex-1">
+                <div className="skeleton-shimmer h-11 w-11 shrink-0 rounded-full" />
+                <div className="min-w-0 flex-1">
                   <div className="skeleton-shimmer h-4 w-2/5 rounded" />
                   <div className="skeleton-shimmer mt-2 h-3 w-1/4 rounded" />
                 </div>
@@ -1086,7 +1095,7 @@ function Index() {
                     onClick={() =>
                       navigate({ to: "/material/$materialId", params: { materialId: material.id } })
                     }
-                    className="flex w-full items-center gap-4 px-5 py-4 text-left transition hover:bg-[#F9FAFB]"
+                    className="flex min-h-[4.5rem] w-full items-center gap-3 px-4 py-4 text-left transition hover:bg-[#F9FAFB] sm:gap-4 sm:px-5"
                   >
                     <span
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
@@ -1120,7 +1129,7 @@ function Index() {
             })}
           </ul>
         ) : (
-          <div className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white px-6 py-14 text-center">
+          <div className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white px-5 py-10 text-center sm:px-6 sm:py-14">
             <p className="text-6xl" aria-hidden="true">
               🍍
             </p>
@@ -1147,14 +1156,14 @@ function Index() {
 
       <form
         onSubmit={askNotes}
-        className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-3xl items-center gap-2 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] md:bottom-6"
+        className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-3xl items-center gap-2 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] md:bottom-6 md:left-[6.5rem] lg:left-[15rem]"
       >
         <input
           value={chatQuestion}
           onChange={(event) => setChatQuestion(event.target.value)}
           aria-label="Pergunte qualquer coisa sobre suas notas"
           placeholder="Pergunte qualquer coisa sobre suas notas..."
-          className="h-11 min-w-0 flex-1 bg-transparent px-4 text-[15px] outline-none placeholder:text-[#9CA3AF]"
+          className="h-11 min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-[#9CA3AF] sm:px-4"
         />
         <button
           type="submit"
@@ -1170,8 +1179,8 @@ function Index() {
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-[#111827]/30 sm:items-center sm:p-4">
           <div className="relative flex max-h-[96dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-t-[24px] bg-white text-[#111827] shadow-2xl sm:rounded-[24px]">
             <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-[#E5E7EB] sm:hidden" />
-            <div className="flex items-center justify-between px-6 pb-2 pt-5">
-              <h2 className="text-2xl font-semibold tracking-tight">
+            <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-5 sm:px-6">
+              <h2 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">
                 {noteFlow === "menu"
                   ? "Nova nota"
                   : noteFlow === "record"
@@ -1185,7 +1194,7 @@ function Index() {
               <button
                 type="button"
                 onClick={closeNewNote}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
                 aria-label="Fechar"
               >
                 <X size={20} />
@@ -1193,7 +1202,7 @@ function Index() {
             </div>
 
             {noteFlow === "menu" && (
-              <div className="space-y-3 overflow-y-auto px-6 pb-8 pt-3">
+              <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
                 {creationCards.map((card) => (
                   <button
                     key={card.label}
@@ -1209,9 +1218,9 @@ function Index() {
                               : "document",
                       )
                     }
-                    className="flex min-h-[88px] w-full items-center gap-4 rounded-3xl border border-[#E5E7EB] bg-white px-5 text-left transition hover:border-[#DDD6FE] active:scale-[0.99]"
+                    className="flex min-h-[88px] w-full items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#DDD6FE] active:scale-[0.99] sm:gap-4 sm:px-5"
                   >
-                    <span className={`pastel-circle ${card.pastel} h-14 w-14`}>
+                    <span className={`pastel-circle ${card.pastel} h-12 w-12 sm:h-14 sm:w-14`}>
                       <card.icon size={24} strokeWidth={1.9} />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -1225,12 +1234,12 @@ function Index() {
                   type="button"
                   onClick={() => void openDemoLesson()}
                   disabled={loadingDemo}
-                  className="flex min-h-[72px] w-full items-center gap-4 rounded-3xl border border-dashed border-[#DDD6FE] bg-[#F5F3FF] px-5 text-left transition hover:border-[#A855F7] disabled:opacity-60"
+                  className="flex min-h-[72px] w-full items-center gap-3 rounded-3xl border border-dashed border-[#DDD6FE] bg-[#F5F3FF] px-4 text-left transition hover:border-[#A855F7] disabled:opacity-60 sm:gap-4 sm:px-5"
                 >
                   <span className="pastel-circle pastel-lavender h-12 w-12">
                     <BookOpen size={21} />
                   </span>
-                  <span className="flex-1 text-[15px] font-semibold text-[#7C3AED]">
+                  <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#7C3AED]">
                     {loadingDemo ? "Preparando aula exemplo…" : "Experimentar aula exemplo"}
                   </span>
                   <ChevronRight className="shrink-0 text-[#A855F7]" size={20} />
@@ -1239,7 +1248,7 @@ function Index() {
             )}
 
             {noteFlow !== "menu" && (
-              <div className="overflow-y-auto px-6 pb-8 pt-3">
+              <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
                 <label htmlFor="note-title" className="block text-sm font-semibold">
                   Título (opcional)
                 </label>
@@ -1376,11 +1385,11 @@ function Index() {
                       }
                       className="mb-4 flex h-12 w-full items-center justify-between rounded-full border border-[#E5E7EB] bg-white px-5 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
                     >
-                      <span className="flex items-center gap-2">
-                        <CircleHelp size={18} className="text-[#7C3AED]" /> Como importar do
-                        Gravador
+                      <span className="flex min-w-0 items-center gap-2 text-left">
+                        <CircleHelp size={18} className="shrink-0 text-[#7C3AED]" /> Como importar
+                        do Gravador
                       </span>
-                      <ChevronRight size={18} className="text-[#9CA3AF]" />
+                      <ChevronRight size={18} className="shrink-0 text-[#9CA3AF]" />
                     </button>
                     <label className="block text-sm font-semibold">Arquivo de áudio</label>
                     <button
@@ -1433,7 +1442,7 @@ function Index() {
                           role="tab"
                           aria-selected={docTab === value}
                           onClick={() => setDocTab(value)}
-                          className={`h-10 rounded-full text-sm font-semibold transition ${
+                          className={`h-11 rounded-full text-sm font-semibold transition ${
                             docTab === value
                               ? "bg-white text-[#111827] shadow-sm"
                               : "text-[#6B7280] hover:text-[#111827]"
@@ -1541,159 +1550,172 @@ function Index() {
         </div>
       )}
 
-      <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
-        <DialogContent className="max-h-[85dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-2xl p-5 sm:w-[calc(100%-2rem)] sm:max-w-md sm:p-6">
-          <DialogHeader>
-            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-lg bg-violet-soft text-brand-violet">
-              <UserRound size={21} />
-            </div>
-            <DialogTitle>Seu perfil acadêmico</DialogTitle>
-            <DialogDescription>
-              Mantenha seus dados atualizados para personalizar seus estudos.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="rounded-lg bg-green-soft p-3 text-sm text-green-strong">
-            <div className="flex items-center justify-between gap-3">
-              <strong className="block">E-mail confirmado</strong>
-              {profile?.role === "admin" && (
-                <span className="shrink-0 rounded-full bg-brand-violet px-2.5 py-1 text-[11px] font-bold text-brand-violet-foreground">
-                  Administrador
-                </span>
+      <Dialog
+        open={profileOpen}
+        onOpenChange={(open) => {
+          setProfileOpen(open);
+          if (!open) setProfileStep("profile");
+        }}
+      >
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-1.5rem)] overflow-y-auto overscroll-contain rounded-2xl p-5 sm:w-[calc(100%-2rem)] sm:max-w-md sm:p-6">
+          {profileStep === "profile" ? (
+            <>
+              <DialogHeader>
+                <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-lg bg-violet-soft text-brand-violet">
+                  <UserRound size={21} />
+                </div>
+                <DialogTitle>Seu perfil acadêmico</DialogTitle>
+                <DialogDescription>
+                  Mantenha seus dados atualizados para personalizar seus estudos.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="rounded-lg bg-green-soft p-3 text-sm text-green-strong">
+                <div className="flex items-center justify-between gap-3">
+                  <strong className="block">E-mail confirmado</strong>
+                  {profile?.role === "admin" && (
+                    <span className="shrink-0 rounded-full bg-brand-violet px-2.5 py-1 text-[11px] font-bold text-brand-violet-foreground">
+                      Administrador
+                    </span>
+                  )}
+                </div>
+                <span className="break-all text-xs">{user.email}</span>
+              </div>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => navigate({ to: "/admin" })}
+                  className="flex w-full items-center justify-between rounded-xl border border-violet-border bg-violet-soft p-4 text-left transition hover:bg-violet-soft/70"
+                >
+                  <span>
+                    <strong className="block text-brand-violet">Central de administração</strong>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      Acessos, domínios institucionais e saúde da plataforma.
+                    </span>
+                  </span>
+                  <ArrowRight className="shrink-0 text-brand-violet" size={19} />
+                </button>
               )}
-            </div>
-            <span className="break-all text-xs">{user.email}</span>
-          </div>
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => navigate({ to: "/admin" })}
-              className="flex w-full items-center justify-between rounded-xl border border-violet-border bg-violet-soft p-4 text-left transition hover:bg-violet-soft/70"
-            >
-              <span>
-                <strong className="block text-brand-violet">Central de administração</strong>
-                <span className="mt-1 block text-xs text-muted-foreground">
-                  Acessos, domínios institucionais e saúde da plataforma.
-                </span>
-              </span>
-              <ArrowRight className="shrink-0 text-brand-violet" size={19} />
-            </button>
+              <form onSubmit={saveProfile} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="display_name">Nome completo</Label>
+                  <Input
+                    id="display_name"
+                    name="display_name"
+                    defaultValue={profile?.display_name ?? displayName}
+                    maxLength={80}
+                    required
+                    className="h-11"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="institution">Instituição</Label>
+                  <Input
+                    id="institution"
+                    name="institution"
+                    defaultValue={profile?.institution ?? ""}
+                    maxLength={120}
+                    placeholder="Sua faculdade ou escola"
+                    className="h-11"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="course">Curso</Label>
+                  <Input
+                    id="course"
+                    name="course"
+                    defaultValue={profile?.course ?? ""}
+                    maxLength={120}
+                    placeholder="Seu curso"
+                    className="h-11"
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={savingProfile}>
+                  <Save size={17} />
+                  {savingProfile ? "Salvando..." : "Salvar perfil"}
+                </Button>
+              </form>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => setProfileStep("password")}
+              >
+                <KeyRound size={17} />
+                Alterar senha
+              </Button>
+              <Button
+                variant="ghost"
+                className="w-full text-destructive hover:text-destructive"
+                onClick={handleSignOut}
+              >
+                <LogOut size={17} />
+                Sair da conta
+              </Button>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-lg bg-violet-soft text-brand-violet">
+                  <KeyRound size={21} />
+                </div>
+                <DialogTitle>Alterar senha</DialogTitle>
+                <DialogDescription>
+                  Por segurança, informe sua senha atual antes de definir uma nova.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={changePassword} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="current_password">Senha atual</Label>
+                  <Input
+                    id="current_password"
+                    name="current_password"
+                    type="password"
+                    autoComplete="current-password"
+                    maxLength={72}
+                    required
+                    className="h-11"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="new_password">Nova senha</Label>
+                  <Input
+                    id="new_password"
+                    name="new_password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={72}
+                    required
+                    className="h-11"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirmation">Confirmar nova senha</Label>
+                  <Input
+                    id="confirmation"
+                    name="confirmation"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={72}
+                    required
+                    className="h-11"
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={savingPassword}>
+                  {savingPassword ? "Validando..." : "Alterar senha"}
+                </Button>
+              </form>
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full"
+                onClick={() => setProfileStep("profile")}
+              >
+                Voltar ao perfil
+              </Button>
+            </>
           )}
-          <form onSubmit={saveProfile} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="display_name">Nome completo</Label>
-              <Input
-                id="display_name"
-                name="display_name"
-                defaultValue={profile?.display_name ?? displayName}
-                maxLength={80}
-                required
-                className="h-11"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="institution">Instituição</Label>
-              <Input
-                id="institution"
-                name="institution"
-                defaultValue={profile?.institution ?? ""}
-                maxLength={120}
-                placeholder="Sua faculdade ou escola"
-                className="h-11"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="course">Curso</Label>
-              <Input
-                id="course"
-                name="course"
-                defaultValue={profile?.course ?? ""}
-                maxLength={120}
-                placeholder="Seu curso"
-                className="h-11"
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={savingProfile}>
-              <Save size={17} />
-              {savingProfile ? "Salvando..." : "Salvar perfil"}
-            </Button>
-          </form>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            onClick={() => {
-              setProfileOpen(false);
-              setPasswordOpen(true);
-            }}
-          >
-            <KeyRound size={17} />
-            Alterar senha
-          </Button>
-          <Button
-            variant="ghost"
-            className="w-full text-destructive hover:text-destructive"
-            onClick={handleSignOut}
-          >
-            <LogOut size={17} />
-            Sair da conta
-          </Button>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={passwordOpen} onOpenChange={setPasswordOpen}>
-        <DialogContent className="max-h-[85dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-2xl p-5 sm:w-[calc(100%-2rem)] sm:max-w-md sm:p-6">
-          <DialogHeader>
-            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-lg bg-violet-soft text-brand-violet">
-              <KeyRound size={21} />
-            </div>
-            <DialogTitle>Alterar senha</DialogTitle>
-            <DialogDescription>
-              Por segurança, informe sua senha atual antes de definir uma nova.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={changePassword} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="current_password">Senha atual</Label>
-              <Input
-                id="current_password"
-                name="current_password"
-                type="password"
-                autoComplete="current-password"
-                maxLength={72}
-                required
-                className="h-11"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="new_password">Nova senha</Label>
-              <Input
-                id="new_password"
-                name="new_password"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                maxLength={72}
-                required
-                className="h-11"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmation">Confirmar nova senha</Label>
-              <Input
-                id="confirmation"
-                name="confirmation"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                maxLength={72}
-                required
-                className="h-11"
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={savingPassword}>
-              {savingPassword ? "Validando..." : "Alterar senha"}
-            </Button>
-          </form>
         </DialogContent>
       </Dialog>
     </AppShell>

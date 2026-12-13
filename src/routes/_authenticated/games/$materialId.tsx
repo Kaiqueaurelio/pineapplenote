@@ -101,22 +101,22 @@ function GamesPage() {
   const hasData = pairs.length >= 3;
 
   return (
-    <div className="min-h-[100dvh] bg-[#F3F4F8] text-[#111827]">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
       <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
-        <div className="mx-auto flex h-16 max-w-4xl items-center gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 w-full max-w-4xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <button
             type="button"
             onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
             aria-label="Voltar para a nota"
           >
             <ArrowLeft size={20} />
           </button>
-          <h1 className="flex-1 text-center text-lg font-bold">Jogos de estudo</h1>
+          <h1 className="min-w-0 flex-1 truncate text-center text-lg font-bold">Jogos de estudo</h1>
           <button
             type="button"
             onClick={() => setRound((value) => value + 1)}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
             aria-label="Reiniciar jogo"
           >
             <RotateCcw size={18} />
@@ -124,8 +124,12 @@ function GamesPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 pb-20 pt-6 sm:px-6">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="tablist" aria-label="Jogos">
+      <main className="mx-auto w-full max-w-4xl px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-6 sm:px-6">
+        <div
+          className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4"
+          role="tablist"
+          aria-label="Jogos"
+        >
           {GAMES.map((game) => (
             <button
               key={game.id}
@@ -136,7 +140,7 @@ function GamesPage() {
                 setMode(game.id);
                 setRound((value) => value + 1);
               }}
-              className={`rounded-3xl border bg-white p-4 text-left transition ${
+              className={`min-h-28 min-w-0 rounded-3xl border bg-white p-3 text-left transition sm:p-4 ${
                 mode === game.id
                   ? "border-[#A855F7] ring-2 ring-[#A855F7]/25"
                   : "border-[#E5E7EB] hover:border-[#DDD6FE]"
@@ -145,8 +149,8 @@ function GamesPage() {
               <span className="text-3xl" aria-hidden="true">
                 {game.emoji}
               </span>
-              <span className="mt-2 block text-sm font-bold">{game.label}</span>
-              <span className="block text-xs text-[#6B7280]">{game.detail}</span>
+              <span className="mt-2 block break-words text-sm font-bold">{game.label}</span>
+              <span className="block break-words text-xs text-[#6B7280]">{game.detail}</span>
             </button>
           ))}
         </div>
@@ -154,7 +158,7 @@ function GamesPage() {
         {!loaded ? (
           <MascotLoading text="Preparando os jogos…" />
         ) : !hasData ? (
-          <section className="mt-6 rounded-3xl border border-[#E5E7EB] bg-white px-6 py-14 text-center">
+          <section className="mt-6 rounded-3xl border border-[#E5E7EB] bg-white px-4 py-12 text-center sm:px-6 sm:py-14">
             <p className="text-6xl" aria-hidden="true">
               🍍
             </p>
@@ -166,7 +170,7 @@ function GamesPage() {
             <button
               type="button"
               onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
-              className="mt-5 inline-flex h-11 items-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white"
+              className="mt-5 inline-flex min-h-11 max-w-full items-center justify-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-center text-sm font-semibold text-white"
             >
               Voltar para a nota
             </button>
@@ -186,9 +190,9 @@ function GamesPage() {
 
 function ScoreBar({ score, lives, label }: { score: number; lives?: number; label: string }) {
   return (
-    <div className="mb-4 flex items-center justify-between text-sm font-semibold">
-      <span className="text-[#6B7280]">{label}</span>
-      <span className="flex items-center gap-3">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+      <span className="min-w-0 break-words text-[#6B7280]">{label}</span>
+      <span className="flex shrink-0 items-center gap-3">
         {typeof lives === "number" && (
           <span className="flex items-center gap-1" aria-label={`${lives} vidas`}>
             {Array.from({ length: Math.max(0, lives) }).map((_, index) => (
@@ -212,16 +216,16 @@ function EndCard({
   onRestart: () => void;
 }) {
   return (
-    <div className="py-10 text-center">
+    <div className="px-2 py-10 text-center">
       <p className="text-6xl" aria-hidden="true">
         🍍
       </p>
-      <h3 className="mt-4 text-2xl font-bold">{title}</h3>
+      <h3 className="mt-4 break-words text-2xl font-bold">{title}</h3>
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6B7280]">{text}</p>
       <button
         type="button"
         onClick={onRestart}
-        className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white"
+        className="mt-6 inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-center text-sm font-semibold text-white"
       >
         <RotateCcw size={16} /> Jogar novamente
       </button>
@@ -274,7 +278,7 @@ function MatchGame({ pairs }: { pairs: Pair[] }) {
   const finished = matched.length === cards.length && cards.length > 0;
 
   return (
-    <section className="rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7">
+    <section className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-7">
       <ScoreBar
         score={matched.length * 100 - mistakes * 20}
         label={`${matched.length} de ${cards.length} pares · ${mistakes} erros`}
@@ -291,7 +295,7 @@ function MatchGame({ pairs }: { pairs: Pair[] }) {
           }}
         />
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
           {deck.map(({ pair, side, text }) => {
             const isMatched = matched.includes(pair);
             const isSelected = selected?.pair === pair && selected.side === side;
@@ -301,7 +305,7 @@ function MatchGame({ pairs }: { pairs: Pair[] }) {
                 type="button"
                 onClick={() => choose(pair, side)}
                 aria-pressed={isSelected}
-                className={`min-h-32 rounded-3xl border p-4 text-left text-sm font-medium transition ${
+                className={`min-h-32 min-w-0 rounded-3xl border p-3 text-left text-sm font-medium transition sm:p-4 ${
                   isMatched
                     ? "border-[#6EE7B7] bg-[#D1FAE5] text-[#065F46]"
                     : isSelected
@@ -312,7 +316,9 @@ function MatchGame({ pairs }: { pairs: Pair[] }) {
                 <span className="text-[11px] font-bold uppercase tracking-wide text-[#9CA3AF]">
                   {side === "term" ? "Pergunta" : "Resposta"}
                 </span>
-                <span className="mt-2 line-clamp-5 block">{text}</span>
+                <span className="mt-2 line-clamp-5 block break-words [overflow-wrap:anywhere]">
+                  {text}
+                </span>
               </button>
             );
           })}
@@ -391,7 +397,7 @@ function GravityGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
   };
 
   return (
-    <section className="rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7">
+    <section className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-7">
       <ScoreBar
         score={score}
         lives={lives}
@@ -405,9 +411,9 @@ function GravityGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
         />
       ) : (
         <>
-          <div className="relative h-64 overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#EDE9FE,#F3F4F8)]">
+          <div className="relative h-56 overflow-hidden rounded-3xl bg-[linear-gradient(180deg,#EDE9FE,#F3F4F8)] sm:h-64">
             <div
-              className={`absolute left-1/2 w-[min(88%,520px)] -translate-x-1/2 rounded-3xl border px-5 py-4 text-center shadow-sm transition-colors ${
+              className={`absolute left-1/2 w-[min(92%,520px)] -translate-x-1/2 rounded-3xl border px-4 py-4 text-center shadow-sm transition-colors sm:px-5 ${
                 feedback === "right"
                   ? "border-[#6EE7B7] bg-[#D1FAE5]"
                   : feedback === "wrong"
@@ -419,7 +425,9 @@ function GravityGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
               <p className="text-[11px] font-bold uppercase tracking-wide text-[#7C3AED]">
                 Responda antes de cair
               </p>
-              <p className="mt-1 line-clamp-3 font-semibold">{pair?.term}</p>
+              <p className="mt-1 line-clamp-3 break-words font-semibold [overflow-wrap:anywhere]">
+                {pair?.term}
+              </p>
             </div>
             <div className="absolute inset-x-0 bottom-0 h-2 bg-[#DDD6FE]" />
           </div>
@@ -429,7 +437,7 @@ function GravityGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
                 key={option}
                 type="button"
                 onClick={() => advance(option === pair?.definition)}
-                className="min-h-12 rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-left text-sm font-medium transition hover:border-[#A855F7] hover:bg-[#EDE9FE]"
+                className="min-h-12 min-w-0 break-words rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-left text-sm font-medium transition hover:border-[#A855F7] hover:bg-[#EDE9FE] [overflow-wrap:anywhere]"
               >
                 {option}
               </button>
@@ -480,7 +488,7 @@ function BlocksGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
   };
 
   return (
-    <section className="rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7">
+    <section className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-7">
       <ScoreBar
         score={score}
         lives={lives}
@@ -495,7 +503,7 @@ function BlocksGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
       ) : (
         <>
           <div
-            className="mx-auto flex max-w-md flex-col-reverse gap-1.5"
+            className="mx-auto flex w-full max-w-md flex-col-reverse gap-1.5"
             style={shake ? { animation: "pineapple-shake .4s ease" } : undefined}
             aria-hidden="true"
           >
@@ -522,14 +530,16 @@ function BlocksGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
               </div>
             ))}
           </div>
-          <p className="mx-auto mt-6 max-w-xl text-center text-lg font-semibold">{pair?.term}</p>
+          <p className="mx-auto mt-6 max-w-xl break-words px-1 text-center text-lg font-semibold [overflow-wrap:anywhere]">
+            {pair?.term}
+          </p>
           <div className="mx-auto mt-4 grid max-w-xl gap-2 sm:grid-cols-2">
             {options.map((option) => (
               <button
                 key={option}
                 type="button"
                 onClick={() => answer(option)}
-                className="min-h-12 rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-left text-sm font-medium transition hover:border-[#A855F7] hover:bg-[#EDE9FE]"
+                className="min-h-12 min-w-0 break-words rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-left text-sm font-medium transition hover:border-[#A855F7] hover:bg-[#EDE9FE] [overflow-wrap:anywhere]"
               >
                 {option}
               </button>
@@ -760,23 +770,30 @@ function SnakeGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
   const over = lives <= 0;
 
   return (
-    <section className="rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-7">
+    <section className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-7">
       <ScoreBar score={score} lives={lives} label={`Pergunta ${index + 1}`} />
-      <p className="text-center text-lg font-semibold">{pair?.term}</p>
+      <p className="break-words px-1 text-center text-lg font-semibold [overflow-wrap:anywhere]">
+        {pair?.term}
+      </p>
       <div className="mx-auto mt-3 grid max-w-lg gap-1.5 text-left">
         {options.map((option, optionIndex) => (
           <p key={option} className="flex items-start gap-2 text-sm text-[#374151]">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#A855F7] text-xs font-bold text-white">
               {"ABCD"[optionIndex]}
             </span>
-            <span className="line-clamp-2">{option}</span>
+            <span className="line-clamp-2 min-w-0 break-words [overflow-wrap:anywhere]">
+              {option}
+            </span>
           </p>
         ))}
       </div>
-      <p className="mt-3 text-center text-sm font-medium text-[#7C3AED]" aria-live="polite">
+      <p
+        className="mt-3 break-words text-center text-sm font-medium text-[#7C3AED]"
+        aria-live="polite"
+      >
         {message}
       </p>
-      <div className="mx-auto mt-4 w-full max-w-[420px]">
+      <div className="mx-auto mt-4 w-full max-w-[min(420px,100%)]">
         <canvas
           ref={canvasRef}
           width={480}
@@ -805,7 +822,7 @@ function SnakeGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
           <button
             type="button"
             onClick={restart}
-            className="inline-flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white"
+            className="inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-center text-sm font-semibold text-white"
           >
             <RotateCcw size={16} /> Jogar novamente
           </button>
@@ -813,19 +830,22 @@ function SnakeGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
           <button
             type="button"
             onClick={() => setRunning((value) => !value)}
-            className="inline-flex h-11 items-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 text-sm font-semibold text-white"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 text-sm font-semibold text-white"
           >
             {running ? "Pausar" : "Começar"}
           </button>
         )}
       </div>
-      <div className="mx-auto mt-4 grid w-44 grid-cols-3 gap-1.5 sm:hidden" aria-label="Controles">
+      <div
+        className="mx-auto mt-4 grid w-full max-w-52 grid-cols-3 gap-2 lg:hidden"
+        aria-label="Controles"
+      >
         <span />
         <button
           type="button"
           aria-label="Para cima"
           onClick={() => steer(0, -1)}
-          className="h-12 rounded-2xl bg-[#F3F4F8] text-lg"
+          className="h-14 min-h-14 rounded-2xl bg-[#F3F4F8] text-xl active:bg-[#EDE9FE]"
         >
           ↑
         </button>
@@ -834,7 +854,7 @@ function SnakeGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
           type="button"
           aria-label="Para esquerda"
           onClick={() => steer(-1, 0)}
-          className="h-12 rounded-2xl bg-[#F3F4F8] text-lg"
+          className="h-14 min-h-14 rounded-2xl bg-[#F3F4F8] text-xl active:bg-[#EDE9FE]"
         >
           ←
         </button>
@@ -842,7 +862,7 @@ function SnakeGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
           type="button"
           aria-label="Para baixo"
           onClick={() => steer(0, 1)}
-          className="h-12 rounded-2xl bg-[#F3F4F8] text-lg"
+          className="h-14 min-h-14 rounded-2xl bg-[#F3F4F8] text-xl active:bg-[#EDE9FE]"
         >
           ↓
         </button>
@@ -850,12 +870,12 @@ function SnakeGame({ pairs, quiz }: { pairs: Pair[]; quiz: Quiz[] }) {
           type="button"
           aria-label="Para direita"
           onClick={() => steer(1, 0)}
-          className="h-12 rounded-2xl bg-[#F3F4F8] text-lg"
+          className="h-14 min-h-14 rounded-2xl bg-[#F3F4F8] text-xl active:bg-[#EDE9FE]"
         >
           →
         </button>
       </div>
-      <p className="mt-3 hidden text-center text-xs text-[#9CA3AF] sm:block">
+      <p className="mt-3 hidden text-center text-xs text-[#9CA3AF] lg:block">
         Use as setas do teclado ou WASD para guiar a cobrinha.
       </p>
     </section>

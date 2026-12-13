@@ -183,9 +183,9 @@ function ChatPage() {
   }, [pergunta]);
 
   return (
-    <div className="min-h-[100dvh] bg-[#F3F4F8] text-[#111827]">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
       <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
-        <div className="mx-auto flex h-[74px] max-w-3xl items-center gap-3 px-4">
+        <div className="mx-auto flex h-[74px] w-full max-w-3xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
           <Button
             variant="ghost"
             size="icon"
@@ -199,7 +199,7 @@ function ChatPage() {
             <h1 className="truncate text-base font-black">{title}</h1>
           </div>
           <span
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EDE9FE] text-2xl"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-2xl"
             aria-hidden="true"
           >
             🍍
@@ -207,16 +207,16 @@ function ChatPage() {
         </div>
       </header>
 
-      <main className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-3xl flex-col px-4 pb-28 pt-5">
+      <main className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-3xl flex-col px-3 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-4">
         {messages.length === 0 && (
-          <section className="my-auto rounded-3xl border border-[#E5E7EB] bg-white p-7 text-center sm:p-10">
+          <section className="my-auto min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-5 text-center sm:p-10">
             <div
               className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EDE9FE] text-5xl"
               aria-hidden="true"
             >
               🍍
             </div>
-            <h2 className="mt-5 text-2xl font-bold">
+            <h2 className="mt-5 break-words text-2xl font-bold">
               {modo === "reescrever" ? "Reescrever suas notas" : "Converse com esta nota"}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6B7280]">
@@ -243,7 +243,7 @@ function ChatPage() {
                   key={suggestion}
                   type="button"
                   onClick={() => void sendQuestion(suggestion)}
-                  className="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-medium hover:border-[#DDD6FE]"
+                  className="min-h-11 max-w-full break-words rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-left text-sm font-medium hover:border-[#DDD6FE] sm:text-center"
                 >
                   {suggestion}
                 </button>
@@ -267,9 +267,11 @@ function ChatPage() {
                 </span>
               )}
               <div
-                className={`max-w-[86%] rounded-3xl px-4 py-3 text-sm leading-6 ${message.role === "user" ? "rounded-br-md bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white" : "rounded-bl-md border border-[#E5E7EB] bg-white"}`}
+                className={`min-w-0 max-w-[calc(100%-3rem)] rounded-3xl px-4 py-3 text-sm leading-6 sm:max-w-[86%] ${message.role === "user" ? "rounded-br-md bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white" : "rounded-bl-md border border-[#E5E7EB] bg-white"}`}
               >
-                <p className="whitespace-pre-wrap">{message.content}</p>
+                <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                  {message.content}
+                </p>
                 {message.role === "assistant" && (
                   <button
                     type="button"
@@ -278,7 +280,7 @@ function ChatPage() {
                       appliedIds.has(message.id ?? message.content.slice(0, 40))
                     }
                     onClick={() => void applyToSummary(message)}
-                    className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#EDE9FE] px-3.5 text-xs font-semibold text-[#7C3AED] transition hover:bg-[#DDD6FE] disabled:opacity-60"
+                    className="mt-3 inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full bg-[#EDE9FE] px-3.5 py-2 text-left text-xs font-semibold text-[#7C3AED] transition hover:bg-[#DDD6FE] disabled:opacity-60"
                   >
                     <Check size={14} />
                     {appliedIds.has(message.id ?? message.content.slice(0, 40))
@@ -310,17 +312,17 @@ function ChatPage() {
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-[#F3F4F8] px-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-[#F3F4F8] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,env(safe-area-inset-left))] pr-[max(.75rem,env(safe-area-inset-right))] pt-3">
         <form
           onSubmit={(event) => {
             event.preventDefault();
             void sendQuestion();
           }}
-          className="mx-auto flex max-w-3xl items-center gap-2 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)]"
+          className="mx-auto flex w-full min-w-0 max-w-3xl items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] sm:gap-2"
         >
           <button
             type="button"
-            className="pastel-circle pastel-blue h-11 w-11"
+            className="pastel-circle pastel-blue h-11 w-11 shrink-0"
             aria-label="Entrada por voz"
             onClick={() => {
               const Recognition =
@@ -366,7 +368,7 @@ function ChatPage() {
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
             placeholder="Pergunte qualquer coisa sobre esta nota..."
-            className="h-11 rounded-full border-0 bg-transparent px-3 shadow-none focus-visible:ring-0"
+            className="h-11 min-w-0 flex-1 rounded-full border-0 bg-transparent px-2 text-base shadow-none focus-visible:ring-0 sm:px-3 md:text-sm"
             disabled={sending}
           />
           <Button

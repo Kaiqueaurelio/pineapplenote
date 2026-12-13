@@ -63,7 +63,7 @@ function SupportPage() {
 
   return (
     <AppShell active="suporte">
-      <h1 className="text-2xl font-semibold tracking-tight">Suporte</h1>
+      <h1 className="break-words text-2xl font-semibold tracking-tight">Suporte</h1>
       <p className="mt-1 max-w-2xl text-sm text-[#6B7280]">
         Respostas rápidas sobre como o Pineapple Note funciona. Não achou o que precisava? Fale com
         a Decode Analytics.
@@ -78,34 +78,40 @@ function SupportPage() {
                 type="button"
                 aria-expanded={open}
                 onClick={() => setOpenIndex(open ? null : index)}
-                className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-[#F9FAFB]"
+                className="flex min-h-11 w-full items-center gap-3 px-4 py-4 text-left transition hover:bg-[#F9FAFB] sm:px-5"
               >
-                <span className="flex-1 text-[15px] font-semibold">{item.question}</span>
+                <span className="min-w-0 flex-1 break-words text-[15px] font-semibold">
+                  {item.question}
+                </span>
                 <ChevronDown
                   size={19}
                   className={`shrink-0 text-[#9CA3AF] transition-transform ${open ? "rotate-180" : ""}`}
                 />
               </button>
-              {open && <p className="px-5 pb-5 text-sm leading-6 text-[#6B7280]">{item.answer}</p>}
+              {open && (
+                <p className="break-words px-4 pb-5 text-sm leading-6 text-[#6B7280] sm:px-5">
+                  {item.answer}
+                </p>
+              )}
             </div>
           );
         })}
       </section>
 
-      <section className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="pastel-circle pastel-lavender h-12 w-12">
+      <section className="mt-4 min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-6">
+        <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+          <span className="pastel-circle pastel-lavender h-12 w-12 shrink-0">
             <Mail size={20} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="font-semibold">Falar com a Decode Analytics</h2>
+            <h2 className="break-words font-semibold">Falar com a Decode Analytics</h2>
             <p className="mt-0.5 text-sm text-[#6B7280]">
               Conte o que aconteceu e, se der, o título da nota envolvida.
             </p>
           </div>
           <a
             href="mailto:decoanalytics@outlook.com.br?subject=Suporte%20Pineapple%20Note"
-            className="inline-flex h-11 items-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto"
           >
             Enviar e-mail
           </a>
@@ -114,21 +120,21 @@ function SupportPage() {
           <button
             type="button"
             onClick={() => navigate({ to: "/termos" })}
-            className="inline-flex h-10 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
           >
             Termos de serviço
           </button>
           <button
             type="button"
             onClick={() => navigate({ to: "/privacidade" })}
-            className="inline-flex h-10 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
           >
             Política de Privacidade
           </button>
           <button
             type="button"
             onClick={() => navigate({ to: "/settings" })}
-            className="inline-flex h-10 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
           >
             Configurações da conta
           </button>
