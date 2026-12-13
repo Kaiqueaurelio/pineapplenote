@@ -227,6 +227,41 @@ const examSchema = {
   required: ["title", "instructions", "questions"],
 };
 
+const flashcardsSchema = {
+  type: "object",
+  properties: {
+    flashcards: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { question: { type: "string" }, answer: { type: "string" } },
+        required: ["question", "answer"],
+      },
+    },
+  },
+  required: ["flashcards"],
+};
+
+const quizSchema = {
+  type: "object",
+  properties: {
+    quiz: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          question: { type: "string" },
+          options: { type: "array", items: { type: "string" } },
+          answer: { type: "string" },
+          explanation: { type: "string" },
+        },
+        required: ["question", "options", "answer", "explanation"],
+      },
+    },
+  },
+  required: ["quiz"],
+};
+
 const translateSchema = {
   type: "object",
   properties: {
@@ -239,8 +274,9 @@ const translateSchema = {
         required: ["title", "explanation"],
       },
     },
+    transcript: { type: "string" },
   },
-  required: ["summary", "topics"],
+  required: ["summary", "topics", "transcript"],
 };
 
 Deno.serve(async (req) => {
@@ -275,14 +311,100 @@ Deno.serve(async (req) => {
     const action = String(body.action ?? "");
     const allowedActions = new Set([
       "chat",
+      "global-chat",
       "translate",
       "podcast",
       "podcast-audio",
       "slides",
       "mindmap",
       "exam",
+      "flashcards",
+      "quiz",
     ]);
     if (!allowedActions.has(action)) return json({ error: "Ação de IA desconhecida." }, 400);
+
+    // Chat global: responde usando TODAS as notas organizadas do usuário,
+    // citando de quais notas veio a resposta.
+    if (action === "global-chat") {
+      const question = String(body.question ?? "").trim();
+      if (!question) return json({ error: "Digite uma pergunta." }, 400);
+      if (question.length > 4000) return json({ error: "A pergunta é grande demais." }, 413);
+      const [{ data: materials }, { data: outputs }] = await Promise.all([
+        supabase
+          .from("study_materials")
+          .select("id,title,source_type,created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false })
+          .limit(60),
+        supabase
+          .from("material_outputs")
+          .select("material_id,summary,topics,transcript")
+          .eq("user_id", user.id)
+          .limit(60),
+      ]);
+      const outputByMaterial = new Map((outputs ?? []).map((row) => [row.material_id, row]));
+      const notes = (materials ?? []).filter((material) => outputByMaterial.has(material.id));
+      if (!notes.length)
+        return json({ error: "Você ainda não tem notas organizadas para consultar." }, 409);
+      const normalize = (value: string) =>
+        value
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      const terms = normalize(question)
+        .split(/[^a-z0-9]+/)
+        .filter((term) => term.length > 3);
+      const ranked = notes
+        .map((material) => {
+          const output = outputByMaterial.get(material.id);
+          const haystack = normalize(
+            `${material.title} ${output?.summary ?? ""} ${JSON.stringify(output?.topics ?? [])}`,
+          );
+          const transcript = normalize(output?.transcript ?? "");
+          let score = 0;
+          for (const term of terms) {
+            if (normalize(material.title).includes(term)) score += 5;
+            if (haystack.includes(term)) score += 2;
+            if (transcript.includes(term)) score += 1;
+          }
+          return { material, output, score };
+        })
+        .sort((a, b) => b.score - a.score);
+      const relevant = (
+        ranked.some((item) => item.score > 0) ? ranked.filter((item) => item.score > 0) : ranked
+      ).slice(0, 6);
+      const context = relevant
+        .map(
+          ({ material, output }) =>
+            `[Nota: ${material.title}]\nResumo: ${(output?.summary ?? "").slice(0, 2500)}\nTópicos: ${JSON.stringify(output?.topics ?? []).slice(0, 1500)}\nTranscrição (trecho): ${(output?.transcript ?? "").slice(0, 4000)}`,
+        )
+        .join("\n\n---\n\n")
+        .slice(0, 60000);
+      const data = await callGemini(
+        apiKey,
+        [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `Você é o tutor do Pineapple Note. Responda em português brasileiro usando SOMENTE as notas do estudante abaixo. Cite as notas usadas no formato [Nota: título]. Se a resposta não estiver nas notas, diga isso claramente. Não invente fatos.\n\nNOTAS:\n${context}\n\nPERGUNTA:\n${question}`,
+              },
+            ],
+          },
+        ],
+        chatSchema,
+      );
+      const parsed = JSON.parse(textFromGemini(data));
+      return json({
+        answer: parsed.answer,
+        citations: parsed.citations ?? [],
+        sources: relevant.map(({ material }) => ({
+          id: material.id,
+          title: material.title,
+          sourceType: material.source_type,
+        })),
+      });
+    }
     const materialId = String(body.materialId ?? "");
     if (!materialId) return json({ error: "materialId é obrigatório." }, 400);
 
@@ -350,7 +472,7 @@ ${question}`,
             role: "user",
             parts: [
               {
-                text: `Traduza o resumo e os tópicos do material para ${language}. Preserve nomes próprios, termos técnicos e estrutura. Retorne somente JSON.
+                text: `Traduza o resumo, os tópicos e a transcrição do material para ${language}. Preserve nomes próprios, termos técnicos, estrutura e os marcadores de tempo [mm:ss] da transcrição. Se não houver transcrição, retorne transcript vazio. Retorne somente JSON.
 
 MATERIAL:
 ${context}`,
@@ -469,6 +591,42 @@ ${context}`,
           },
         ],
         examSchema,
+      );
+      return json(JSON.parse(textFromGemini(data)));
+    }
+
+    if (action === "flashcards") {
+      const data = await callGemini(
+        apiKey,
+        [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `Crie de 8 a 15 flashcards de estudo (pergunta e resposta curta) a partir do material abaixo. Cubra os conceitos mais importantes e não invente fatos.\n\nMATERIAL:\n${context}`,
+              },
+            ],
+          },
+        ],
+        flashcardsSchema,
+      );
+      return json(JSON.parse(textFromGemini(data)));
+    }
+
+    if (action === "quiz") {
+      const data = await callGemini(
+        apiKey,
+        [
+          {
+            role: "user",
+            parts: [
+              {
+                text: `Crie de 5 a 10 questões de múltipla escolha sobre o material abaixo. Cada questão tem 4 alternativas, a resposta correta (texto exato de uma alternativa) e uma explicação curta. Não invente fatos.\n\nMATERIAL:\n${context}`,
+              },
+            ],
+          },
+        ],
+        quizSchema,
       );
       return json(JSON.parse(textFromGemini(data)));
     }
