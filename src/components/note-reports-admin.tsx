@@ -1,4 +1,5 @@
 import { Flag, Loader2, Trash2 } from "lucide-react";
+import { formatDateBR, formatDateTimeBR, formatMonthBR } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -91,7 +92,7 @@ export function NoteReportsAdmin() {
                     {report.material_title || "Nota sem título"}
                   </strong>
                   <span className="text-xs text-muted-foreground">
-                    {new Date(report.created_at).toLocaleString("pt-BR")} · {report.reason} ·{" "}
+                    {formatDateTimeBR(report.created_at)} · {report.reason} ·{" "}
                     {STATUS_LABEL[report.status] ?? report.status}
                   </span>
                 </div>

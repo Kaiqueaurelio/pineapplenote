@@ -1,4 +1,5 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { formatDateBR, formatDateTimeBR, formatMonthBR } from "@/lib/format";
 import {
   Activity,
   AlertTriangle,
@@ -268,7 +269,7 @@ function AdminPage() {
         );
       }).length;
       return {
-        label: date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""),
+        label: formatMonthBR(date),
         count,
       };
     });
@@ -676,8 +677,7 @@ function AdminPage() {
                       <span className="min-w-0 flex-1">
                         <strong className="block truncate text-sm">{material.title}</strong>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {new Date(material.created_at).toLocaleString("pt-BR")} ·{" "}
-                          {material.source_type}
+                          {formatDateTimeBR(material.created_at)} · {material.source_type}
                         </span>
                       </span>
                       <span className="shrink-0 text-xs font-black capitalize text-muted-foreground">
@@ -799,7 +799,7 @@ function AdminPage() {
                         <td className="p-4 text-muted-foreground">{profile.institution || "—"}</td>
                         <td className="p-4 text-muted-foreground">{profile.course || "—"}</td>
                         <td className="p-4 text-muted-foreground">
-                          {new Date(profile.created_at).toLocaleDateString("pt-BR")}
+                          {formatDateBR(profile.created_at)}
                         </td>
                         <td className="p-4">
                           <span
@@ -960,8 +960,7 @@ function AdminPage() {
                     >
                       <strong className="block truncate">{material.title}</strong>
                       <span className="mt-1 block truncate text-xs text-muted-foreground">
-                        {material.source_type} ·{" "}
-                        {new Date(material.created_at).toLocaleString("pt-BR")}
+                        {material.source_type} · {formatDateTimeBR(material.created_at)}
                       </span>
                     </button>
                     <span
@@ -1111,7 +1110,7 @@ function AdminPage() {
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-bold">{material.title}</p>
                           <p className="text-xs text-muted-foreground">
-                            {new Date(material.created_at).toLocaleString("pt-BR")}
+                            {formatDateTimeBR(material.created_at)}
                           </p>
                         </div>
                         <Button
@@ -1303,7 +1302,7 @@ function AdminPage() {
                         {profile.display_name || "Perfil sem nome"}
                       </strong>
                       <span className="text-xs text-muted-foreground">
-                        {new Date(profile.created_at).toLocaleDateString("pt-BR")} ·{" "}
+                        {formatDateBR(profile.created_at)} ·{" "}
                         {profile.role === "admin" ? "Admin" : "Estudante"}
                       </span>
                     </button>
@@ -1497,7 +1496,7 @@ function AdminPage() {
                 ["Instituição", selectedUser.institution || "—"],
                 ["Curso", selectedUser.course || "—"],
                 ["Função", selectedUser.role === "admin" ? "Administrador" : "Estudante"],
-                ["Criado", new Date(selectedUser.created_at).toLocaleString("pt-BR")],
+                ["Criado", formatDateTimeBR(selectedUser.created_at)],
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0 rounded-xl bg-secondary p-4">
                   <p className="break-words text-xs font-bold text-muted-foreground">{label}</p>

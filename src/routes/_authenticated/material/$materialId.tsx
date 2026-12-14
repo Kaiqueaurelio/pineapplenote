@@ -75,7 +75,8 @@ import {
   type ExtraSource,
 } from "@/lib/note-folders";
 import { Button } from "@/components/ui/button";
-import { noteEmoji, sourceEmoji, sourceLabel } from "@/lib/note-emoji";
+import { effectiveSourceType, noteEmoji, sourceEmoji, sourceLabel } from "@/lib/note-emoji";
+import { acertosLabel, formatDateBR } from "@/lib/format";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json, Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
@@ -1192,6 +1193,11 @@ function MaterialPage() {
       </div>
     );
   if (!material) return null;
+  // MP4 antigo salvo como documento vira vídeo (com player) pela extensão.
+  const effectiveType = effectiveSourceType(
+    material.source_type,
+    `${material.title} ${material.storage_path}`,
+  );
 
   const studyActions = [
     {
@@ -1467,7 +1473,7 @@ function MaterialPage() {
                         },
                       ]
                     : []),
-                  ...(material.source_type === "audio" || material.source_type === "video"
+                  ...(effectiveType === "audio" || effectiveType === "video"
                     ? [
                         {
                           label: "⬇️ Baixar áudio original",
@@ -1520,7 +1526,7 @@ function MaterialPage() {
                 aria-expanded={emojiOpen}
                 className="flex h-12 w-12 items-center justify-center rounded-3xl bg-white text-3xl leading-none shadow-sm transition hover:ring-2 hover:ring-[#DDD6FE] sm:h-14 sm:w-14 sm:text-4xl"
               >
-                {emoji ?? noteEmoji(material.title, material.source_type)}
+                {emoji ?? noteEmoji(material.title, effectiveType)}
               </button>
               {emojiOpen && (
                 <>
@@ -1680,9 +1686,9 @@ function MaterialPage() {
               )}
             </div>
             <span className="rounded-full bg-white px-3 py-1 font-medium text-[#374151]">
-              {sourceLabel(material.source_type)}
+              {sourceLabel(effectiveType)}
             </span>
-            <span>{new Date(material.created_at).toLocaleDateString("pt-BR")}</span>
+            <span>{formatDateBR(material.created_at)}</span>
             <span aria-hidden="true">·</span>
             <span>
               {material.status === "ready"
@@ -1721,9 +1727,10 @@ function MaterialPage() {
               onClick={() =>
                 setSourceSheet({
                   title: material.title,
-                  sourceType: material.source_type,
+                  sourceType: effectiveType,
                   transcript: output?.transcript ?? "",
-                  audioUrl: material.source_type === "audio" ? sourceUrl : null,
+                  audioUrl:
+                    effectiveType === "audio" || effectiveType === "video" ? sourceUrl : null,
                   childId: null,
                   storagePath: material.storage_path,
                 })
@@ -1734,14 +1741,14 @@ function MaterialPage() {
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
                 aria-hidden="true"
               >
-                {sourceEmoji(material.source_type)}
+                {sourceEmoji(effectiveType)}
               </span>
               <span className="min-w-0 flex-1">
                 <strong className="block truncate text-[15px] font-semibold">
                   {material.title}
                 </strong>
                 <span className="mt-0.5 block text-[13px] text-[#6B7280]">
-                  {sourceLabel(material.source_type)}
+                  {sourceLabel(effectiveType)}
                   {output?.transcript ? " · Toque para ver a transcrição" : " · Fonte principal"}
                 </span>
               </span>
@@ -1776,14 +1783,25 @@ function MaterialPage() {
                     className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
                     aria-hidden="true"
                   >
-                    {sourceEmoji(source.sourceType)}
+                    {sourceEmoji(
+                      effectiveSourceType(
+                        source.sourceType,
+                        `${source.title} ${source.storagePath}`,
+                      ),
+                    )}
                   </span>
                   <span className="min-w-0 flex-1">
                     <strong className="block truncate text-[15px] font-semibold">
                       {source.title}
                     </strong>
                     <span className="mt-0.5 block text-[13px] text-[#6B7280]">
-                      {sourceLabel(source.sourceType)} ·{" "}
+                      {sourceLabel(
+                        effectiveSourceType(
+                          source.sourceType,
+                          `${source.title} ${source.storagePath}`,
+                        ),
+                      )}{" "}
+                      ·{" "}
                       {source.merged
                         ? "Incorporada à nota"
                         : child?.status === "failed"
@@ -1800,7 +1818,7 @@ function MaterialPage() {
           </div>
         </section>
 
-        {sourceUrl && material.source_type === "audio" && (
+        {sourceUrl && effectiveType === "audio" && (
           <div className="mt-4">
             <AudioPlayer
               src={sourceUrl}
@@ -1812,12 +1830,12 @@ function MaterialPage() {
             />
           </div>
         )}
-        {sourceUrl && material.source_type === "video" && (
+        {sourceUrl && effectiveType === "video" && (
           <section className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white p-4">
             <video className="max-h-[60dvh] w-full rounded-2xl bg-black" controls src={sourceUrl} />
           </section>
         )}
-        {sourceUrl && material.source_type !== "audio" && material.source_type !== "video" && (
+        {sourceUrl && effectiveType !== "audio" && effectiveType !== "video" && (
           <div className="mt-4">
             <button
               type="button"
@@ -1874,7 +1892,7 @@ function MaterialPage() {
                     ? "Processamento em andamento..."
                     : processing
                       ? "Transcrevendo e organizando..."
-                      : material.source_type === "audio" || material.source_type === "video"
+                      : effectiveType === "audio" || effectiveType === "video"
                         ? "Transcrever e organizar com IA"
                         : "Organizar com IA"}
                 </Button>
@@ -2101,7 +2119,7 @@ function MaterialPage() {
                 <div className="mt-5 max-h-[55dvh] overflow-y-auto overscroll-contain rounded-2xl bg-[#F3F4F8] p-4 sm:p-5">
                   <TranscriptBlocks
                     transcript={output.transcript}
-                    {...(material.source_type === "audio"
+                    {...(effectiveType === "audio"
                       ? {
                           onSeek: (seconds: number) => {
                             setSeekSignal({ seconds, nonce: Date.now() });
@@ -2125,7 +2143,7 @@ function MaterialPage() {
                     {Math.min(flashcardIndex + 1, orderedFlashcards.length)} /{" "}
                     {orderedFlashcards.length}
                     {Object.keys(cardResults).length > 0 &&
-                      ` · ${Object.values(cardResults).filter(Boolean).length} acertos`}
+                      ` · ${acertosLabel(Object.values(cardResults).filter(Boolean).length)}`}
                   </span>
                 </div>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#ECEEF2]">
@@ -2267,7 +2285,7 @@ function MaterialPage() {
                   <span className="text-[13px] tabular-nums text-[#6B7280]">
                     {quizDone
                       ? `Placar: ${quizScore}/${quiz.length}`
-                      : `Questão ${Math.min(quizIndex + 1, quiz.length)} de ${quiz.length} · ${quizScore} acertos`}
+                      : `Questão ${Math.min(quizIndex + 1, quiz.length)} de ${quiz.length} · ${acertosLabel(quizScore)}`}
                   </span>
                 </div>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#ECEEF2]">
@@ -2772,7 +2790,16 @@ function MaterialPage() {
               </button>
             </div>
             <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
-              {sourceSheet.audioUrl && (
+              {sourceSheet.audioUrl && sourceSheet.sourceType === "video" && (
+                <div className="mt-2">
+                  <video
+                    className="max-h-[50dvh] w-full rounded-2xl bg-black"
+                    controls
+                    src={sourceSheet.audioUrl}
+                  />
+                </div>
+              )}
+              {sourceSheet.audioUrl && sourceSheet.sourceType !== "video" && (
                 <div className="mt-2">
                   <AudioPlayer
                     src={sourceSheet.audioUrl}

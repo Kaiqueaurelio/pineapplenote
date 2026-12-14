@@ -66,6 +66,7 @@ function AskPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
   const [sending, setSending] = useState(false);
+  const [scope, setScope] = useState<"todas" | "recentes">("todas");
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -124,7 +125,8 @@ function AskPage() {
     setMessages((current) => [...current, { role: "user", content: text }]);
     setSending(true);
 
-    const relevant = rankNotes(notes, text);
+    const scopedNotes = scope === "recentes" ? notes.slice(0, 5) : notes;
+    const relevant = rankNotes(scopedNotes, text);
     const sources: Source[] = relevant.map(({ id, title, sourceType }) => ({
       id,
       title,
@@ -187,7 +189,7 @@ function AskPage() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") navigate({ to: "/dashboard" });
+      if (event.key === "Escape") navigate({ to: "/dashboard", replace: true });
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -199,7 +201,7 @@ function AskPage() {
         <div className="mx-auto flex h-[74px] w-full max-w-3xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
           <button
             type="button"
-            onClick={() => navigate({ to: "/dashboard" })}
+            onClick={() => navigate({ to: "/dashboard", replace: true })}
             aria-label="Voltar"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
           >
@@ -216,6 +218,38 @@ function AskPage() {
       </header>
 
       <main className="mx-auto flex min-h-[calc(100dvh-4.5rem)] w-full max-w-3xl flex-col px-3 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-4">
+        <div
+          className="mb-4 flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Escopo da busca"
+        >
+          <span className="text-xs font-bold uppercase tracking-wide text-[#9CA3AF]">Escopo</span>
+          {(
+            [
+              ["todas", "Todas as notas"],
+              ["recentes", "Recentes"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={scope === value}
+              onClick={() => setScope(value)}
+              className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition ${
+                scope === value
+                  ? "border-[#7C3AED] bg-[#7C3AED] text-white"
+                  : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#DDD6FE]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+          <span className="text-xs text-[#6B7280]">
+            {scope === "todas"
+              ? `Buscando em ${notes.length} ${notes.length === 1 ? "nota" : "notas"}`
+              : `Buscando nas ${Math.min(5, notes.length)} notas mais recentes`}
+          </span>
+        </div>
         {loading ? (
           <LoadingTips text="Carregando suas notas…" />
         ) : notes.length === 0 ? (
