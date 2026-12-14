@@ -45,7 +45,7 @@ A configuração local deve seguir o arquivo .env.example. Não inclua chaves re
 
 1. Aplique a migração drizzle/migrations/0006_material_chat_messages.sql no projeto Supabase correto.
 2. Publique supabase/functions/study-chat/index.ts com validação JWT ativa.
-3. Configure NVIDIA_API_KEY (ou NVIDIA) em Edge Functions → Secrets. NVIDIA_MODEL é opcional; o padrão no código é meta/llama-3.3-70b-instruct.
+3. Configure NVIDIA_API_KEY (ou NVIDIA) em Edge Functions → Secrets. NVIDIA_MODEL é opcional; o padrão no código é z-ai/glm-5.3-flash.
 4. Confirme RLS na tabela material_chat_messages e valide que a função atende somente usuários autenticados.
 
 Para desenvolvimento local da Edge Function, use supabase/functions/.env.example como referência e mantenha as credenciais em um arquivo ignorado pelo Git.

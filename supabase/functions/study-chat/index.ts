@@ -25,7 +25,7 @@ function json(body: unknown, status = 200) {
 
 // Provedor de IA de texto: NVIDIA (API compatível com OpenAI).
 const NVIDIA_CHAT_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-const NVIDIA_DEFAULT_MODEL = "meta/llama-3.3-70b-instruct";
+const NVIDIA_DEFAULT_MODEL = "z-ai/glm-5.3-flash";
 
 async function callNvidia(
   apiKey: string,
@@ -52,12 +52,27 @@ async function callNvidia(
       max_tokens: maxTokens,
     }),
   });
-  const data = await response.json().catch(() => null);
-  if (!response.ok)
+  const raw = await response.text().catch(() => "");
+  let data: { choices?: Array<{ message?: { content?: unknown } }> } | null = null;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = null;
+  }
+  if (!response.ok) {
+    // Log seguro p/ diagnóstico: status + trecho curto do corpo, sem a chave.
+    console.error(
+      `[nvidia] chat HTTP ${response.status} model=${model} body=${raw.replace(/nvapi-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 300)}`,
+    );
     throw new Error("O serviço de IA (NVIDIA) não respondeu agora. Tente novamente em instantes.");
+  }
   const text = data?.choices?.[0]?.message?.content;
-  if (typeof text !== "string" || !text.trim())
+  if (typeof text !== "string" || !text.trim()) {
+    console.error(
+      `[nvidia] chat sem conteúdo HTTP ${response.status} model=${model} body=${raw.replace(/nvapi-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 300)}`,
+    );
     throw new Error("O serviço de IA (NVIDIA) não retornou conteúdo.");
+  }
   return text;
 }
 
