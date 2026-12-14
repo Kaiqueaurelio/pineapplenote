@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
-import { ArrowLeft, CheckCircle2, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import { LoadingTips } from "@/components/loading-tips";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -247,7 +247,7 @@ function ExamPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[#F3F4F8] px-6">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#F6F5F1] px-6">
         <LoadingTips text="Criando seu quiz…" />
       </div>
     );
@@ -255,12 +255,12 @@ function ExamPage() {
 
   if (!exam || !quiz.length)
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-[#F3F4F8] p-6 text-center">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-[#F6F5F1] p-6 text-center">
         <p>{loadError || "Não foi possível criar este quiz."}</p>
         <button
           type="button"
           onClick={() => void loadExam()}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 font-bold text-white"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#5E548E] px-5 font-bold text-white"
         >
           <RotateCcw size={16} /> Tentar de novo
         </button>
@@ -268,26 +268,26 @@ function ExamPage() {
     );
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
-      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F6F5F1] text-[#111827]">
+      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F6F5F1]">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
           <button
             type="button"
             onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#ECEAF2]"
             aria-label="Voltar (Esc)"
           >
             <ArrowLeft size={20} />
           </button>
           <h1 className="min-w-0 flex-1 truncate px-1 text-center font-bold">{exam.title}</h1>
-          <span className="shrink-0 rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold text-[#7C3AED]">
+          <span className="shrink-0 rounded-full bg-[#ECEAF2] px-3 py-1 text-xs font-bold text-[#5E548E]">
             {submitted ? "Resultado" : `${current + 1} de ${quiz.length}`}
           </span>
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl px-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-4">
         <div
-          className="h-2.5 overflow-hidden rounded-full bg-[#EDE9FE]"
+          className="h-2.5 overflow-hidden rounded-full bg-[#ECEAF2]"
           role="progressbar"
           aria-valuenow={submitted ? 100 : progressPct}
           aria-valuemin={0}
@@ -295,7 +295,7 @@ function ExamPage() {
           aria-label="Progresso do quiz"
         >
           <div
-            className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] transition-all duration-500"
+            className="h-full rounded-full bg-[#5E548E] transition-all duration-500"
             style={{ width: `${submitted ? 100 : progressPct}%` }}
           />
         </div>
@@ -317,7 +317,7 @@ function ExamPage() {
               setOnlyMc((value) => !value);
               reset();
             }}
-            className={`relative h-8 w-14 shrink-0 rounded-full transition ${onlyMc ? "bg-[#7C3AED]" : "bg-[#E5E7EB]"}`}
+            className={`relative h-8 w-14 shrink-0 rounded-full transition ${onlyMc ? "bg-[#5E548E]" : "bg-[#E5E7EB]"}`}
           >
             <span
               className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${onlyMc ? "left-7" : "left-1"}`}
@@ -328,7 +328,7 @@ function ExamPage() {
         {submitted ? (
           <section className="mt-5 rounded-3xl border border-[#E5E7EB] bg-white p-6 text-center sm:p-10">
             <span
-              className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EDE9FE] text-5xl"
+              className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#ECEAF2] text-5xl"
               aria-hidden="true"
             >
               🍍
@@ -348,7 +348,7 @@ function ExamPage() {
                   reset();
                   setSeed((value) => value + 1);
                 }}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-6 font-bold transition hover:border-[#DDD6FE]"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-6 font-bold transition hover:border-[#D8D3E6]"
               >
                 <RotateCcw size={17} /> Refazer (Retake)
               </button>
@@ -358,14 +358,14 @@ function ExamPage() {
                   reset();
                   void loadExam();
                 }}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#DDD6FE] bg-[#EDE9FE] px-6 font-bold text-[#7C3AED] transition hover:bg-[#DDD6FE]"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#D8D3E6] bg-[#ECEAF2] px-6 font-bold text-[#5E548E] transition hover:bg-[#D8D3E6]"
               >
-                <Sparkles size={17} /> Criar novo quiz
+                Criar novo quiz
               </button>
               <button
                 type="button"
                 onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 font-bold text-white transition hover:opacity-90"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#5E548E] px-6 font-bold text-white transition hover:opacity-90"
               >
                 <CheckCircle2 size={17} /> Voltar para a nota
               </button>
@@ -375,7 +375,7 @@ function ExamPage() {
           question && (
             <>
               <section className="mt-5 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
-                <p className="break-words text-sm font-semibold text-[#7C3AED]">
+                <p className="break-words text-sm font-semibold text-[#5E548E]">
                   {exam.instructions}
                 </p>
                 <p className="mt-1 hidden text-xs text-[#9CA3AF] sm:block">
@@ -398,7 +398,7 @@ function ExamPage() {
                       onChange={(event) => setShortText(event.target.value)}
                       placeholder="Escreva sua resposta com suas palavras…"
                       aria-label="Sua resposta curta"
-                      className="min-h-28 w-full rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-base leading-7 outline-none focus:border-[#A855F7] disabled:opacity-60 sm:text-sm"
+                      className="min-h-28 w-full rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-base leading-7 outline-none focus:border-[#6B6395] disabled:opacity-60 sm:text-sm"
                     />
                     <p className="mt-1 text-xs text-[#9CA3AF]">
                       A correção usa a IA (NVIDIA); se ela não responder, vale a correção local por
@@ -412,10 +412,10 @@ function ExamPage() {
                       const isAnswer = question.correctIndexes.includes(optionIndex);
                       const state = !answered
                         ? isSelected
-                          ? "border-[#A855F7] bg-[#EDE9FE] text-[#5B21B6]"
-                          : "border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#A855F7] hover:bg-[#EDE9FE]"
+                          ? "border-[#6B6395] bg-[#ECEAF2] text-[#5B21B6]"
+                          : "border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#6B6395] hover:bg-[#ECEAF2]"
                         : isAnswer
-                          ? "border-[#6EE7B7] bg-[#D1FAE5] text-[#065F46]"
+                          ? "border-[#8FAE94] bg-[#E6EEE7] text-[#065F46]"
                           : isSelected
                             ? "border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B]"
                             : "border-[#E5E7EB] bg-white opacity-60";
@@ -436,7 +436,7 @@ function ExamPage() {
                           }
                           className={`flex min-h-12 w-full items-start gap-3 break-words rounded-2xl border px-4 py-3 text-left text-sm font-medium transition [overflow-wrap:anywhere] ${state}`}
                         >
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/80 text-xs font-black text-[#7C3AED] shadow-sm">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/80 text-xs font-black text-[#5E548E] shadow-sm">
                             {"ABCD"[optionIndex]}
                           </span>
                           <span className="min-w-0 flex-1">
@@ -451,7 +451,7 @@ function ExamPage() {
 
                 {feedback && (
                   <div
-                    className={`mt-5 break-words rounded-2xl p-4 text-sm leading-6 [overflow-wrap:anywhere] ${feedback.correct ? "bg-[#D1FAE5] text-[#065F46]" : "bg-[#FEF2F2] text-[#991B1B]"}`}
+                    className={`mt-5 break-words rounded-2xl p-4 text-sm leading-6 [overflow-wrap:anywhere] ${feedback.correct ? "bg-[#E6EEE7] text-[#065F46]" : "bg-[#FEF2F2] text-[#991B1B]"}`}
                     role="status"
                   >
                     <strong>{feedback.correct ? "Correto! 🎉" : "Não foi dessa vez."}</strong>
@@ -469,7 +469,7 @@ function ExamPage() {
                     onClick={() =>
                       question.type === "resposta-curta" ? void checkShort() : checkSelection()
                     }
-                    className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 font-bold text-white transition hover:opacity-90 disabled:opacity-40 sm:w-auto"
+                    className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#5E548E] px-6 font-bold text-white transition hover:opacity-90 disabled:opacity-40 sm:w-auto"
                   >
                     {grading && <Loader2 size={17} className="animate-spin" />}
                     {grading ? "Corrigindo…" : "Confirmar resposta"}
@@ -478,7 +478,7 @@ function ExamPage() {
                   <button
                     type="button"
                     onClick={next}
-                    className="mt-6 min-h-12 w-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 font-bold text-white transition hover:opacity-90 sm:w-auto"
+                    className="mt-6 min-h-12 w-full rounded-full bg-[#5E548E] px-6 font-bold text-white transition hover:opacity-90 sm:w-auto"
                   >
                     {current + 1 >= quiz.length ? "Ver resultado" : "Continuar"}
                   </button>

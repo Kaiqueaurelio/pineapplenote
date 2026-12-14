@@ -8,7 +8,7 @@ export type MindMapData = {
   branches: { title: string; children: string[] }[];
 };
 
-const BRANCH_COLORS = ["#A855F7", "#EC4899", "#F59E0B", "#10B981", "#3B82F6", "#F97316", "#14B8A6"];
+const BRANCH_COLORS = ["#6B6395", "#8A5A6B", "#A67C2E", "#4A6741", "#3B82F6", "#F97316", "#14B8A6"];
 
 /** Mapa mental interativo: arrastar para mover, botões/scroll para zoom. */
 export function MindMap({ data }: { data: MindMapData }) {
@@ -39,7 +39,7 @@ export function MindMap({ data }: { data: MindMapData }) {
     const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
     bg.setAttribute("width", "900");
     bg.setAttribute("height", "620");
-    bg.setAttribute("fill", "#F3F4F8");
+    bg.setAttribute("fill", "#F6F5F1");
     clone.insertBefore(bg, clone.firstChild);
     return new XMLSerializer().serializeToString(clone);
   }
@@ -62,7 +62,7 @@ export function MindMap({ data }: { data: MindMapData }) {
       canvas.height = 1240;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      ctx.fillStyle = "#F3F4F8";
+      ctx.fillStyle = "#F6F5F1";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
@@ -113,19 +113,19 @@ export function MindMap({ data }: { data: MindMapData }) {
   });
 
   return (
-    <div className="relative max-w-full overflow-hidden rounded-3xl border border-[#E5E7EB] bg-[#F3F4F8]">
+    <div className="relative max-w-full overflow-hidden rounded-3xl border border-[#E5E7EB] bg-[#F6F5F1]">
       <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5">
         <button
           type="button"
           onClick={savePng}
-          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-bold shadow-sm transition hover:bg-[#EDE9FE]"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-bold shadow-sm transition hover:bg-[#ECEAF2]"
         >
           <Download size={15} /> PNG
         </button>
         <button
           type="button"
           onClick={saveSvg}
-          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-bold shadow-sm transition hover:bg-[#EDE9FE]"
+          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-bold shadow-sm transition hover:bg-[#ECEAF2]"
         >
           <Download size={15} /> SVG
         </button>
@@ -136,7 +136,7 @@ export function MindMap({ data }: { data: MindMapData }) {
               current.size ? new Set() : new Set(branches.map((_, index) => index)),
             )
           }
-          className="inline-flex h-10 items-center rounded-full bg-white px-3 text-xs font-bold shadow-sm transition hover:bg-[#EDE9FE]"
+          className="inline-flex h-10 items-center rounded-full bg-white px-3 text-xs font-bold shadow-sm transition hover:bg-[#ECEAF2]"
         >
           {collapsed.size ? "Expandir nós" : "Recolher nós"}
         </button>
@@ -146,7 +146,7 @@ export function MindMap({ data }: { data: MindMapData }) {
           type="button"
           aria-label="Diminuir zoom"
           onClick={() => setScale((value) => Math.max(0.4, value - 0.15))}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#ECEAF2]"
         >
           <Minus size={17} />
         </button>
@@ -154,7 +154,7 @@ export function MindMap({ data }: { data: MindMapData }) {
           type="button"
           aria-label="Aumentar zoom"
           onClick={() => setScale((value) => Math.min(2.5, value + 0.15))}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#ECEAF2]"
         >
           <Plus size={17} />
         </button>
@@ -165,7 +165,7 @@ export function MindMap({ data }: { data: MindMapData }) {
             setScale(1);
             setOffset({ x: 0, y: 0 });
           }}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#ECEAF2]"
         >
           <RotateCcw size={16} />
         </button>
@@ -211,9 +211,9 @@ export function MindMap({ data }: { data: MindMapData }) {
       >
         <defs>
           <linearGradient id="pineapple-center" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#A855F7" />
-            <stop offset="55%" stopColor="#7C3AED" />
-            <stop offset="100%" stopColor="#4F46E5" />
+            <stop offset="0%" stopColor="#6B6395" />
+            <stop offset="55%" stopColor="#5E548E" />
+            <stop offset="100%" stopColor="#4E466F" />
           </linearGradient>
         </defs>
         <g transform={`translate(${offset.x} ${offset.y}) scale(${scale})`}>

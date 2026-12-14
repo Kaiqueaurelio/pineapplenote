@@ -10,14 +10,14 @@ import type { StudyPair } from "@/components/extra-games";
  */
 
 const ROOMS = [
-  { name: "Entrada", emoji: "🚪", color: "#FDE68A", floor: "#FEF3C7" },
-  { name: "Sala", emoji: "🛋️", color: "#BFDBFE", floor: "#DBEAFE" },
+  { name: "Entrada", emoji: "🚪", color: "#FDE68A", floor: "#F3EEDD" },
+  { name: "Sala", emoji: "🛋️", color: "#BFDBFE", floor: "#E7EBF0" },
   { name: "Cozinha", emoji: "🍳", color: "#FECACA", floor: "#FEE2E2" },
-  { name: "Quarto", emoji: "🛏️", color: "#DDD6FE", floor: "#EDE9FE" },
+  { name: "Quarto", emoji: "🛏️", color: "#D8D3E6", floor: "#ECEAF2" },
   { name: "Banheiro", emoji: "🛁", color: "#A5F3FC", floor: "#CFFAFE" },
   { name: "Quintal", emoji: "🌳", color: "#BBF7D0", floor: "#DCFCE7" },
   { name: "Garagem", emoji: "🚗", color: "#E5E7EB", floor: "#F3F4F6" },
-  { name: "Escritório", emoji: "💻", color: "#FBCFE8", floor: "#FCE7F3" },
+  { name: "Escritório", emoji: "💻", color: "#FBCFE8", floor: "#F0E9EC" },
 ] as const;
 
 const ROOM_W = 8; // largura (x) de cada cômodo
@@ -178,7 +178,7 @@ export function MemoryPalace3D({ pairs }: { pairs: StudyPair[] }) {
         <canvas
           ref={canvasRef}
           aria-label="Palácio da memória em 3D. Use WASD para andar e o mouse para olhar."
-          className="block h-[340px] w-full touch-none bg-[#EEF0F6] sm:h-[420px]"
+          className="block h-[340px] w-full touch-none bg-[#F6F5F1] sm:h-[420px]"
           onPointerDown={(event) => {
             const canvas = canvasRef.current;
             if (!canvas) return;
@@ -259,8 +259,8 @@ export function MemoryPalace3D({ pairs }: { pairs: StudyPair[] }) {
             aria-current={index === nearRoom}
             className={`inline-flex min-h-10 items-center gap-1 rounded-full border px-3 text-xs font-bold transition ${
               index === nearRoom
-                ? "border-[#A855F7] bg-[#F5F3FF] text-[#7C3AED]"
-                : "border-[#E5E7EB] bg-white hover:border-[#DDD6FE]"
+                ? "border-[#6B6395] bg-[#F1EFF6] text-[#5E548E]"
+                : "border-[#E5E7EB] bg-white hover:border-[#D8D3E6]"
             }`}
           >
             {ROOMS[index].emoji} {ROOMS[index].name}
@@ -270,7 +270,7 @@ export function MemoryPalace3D({ pairs }: { pairs: StudyPair[] }) {
       </div>
 
       {phase === "tour" ? (
-        <div className="mt-4 rounded-2xl bg-[#F5F3FF] p-4 text-center">
+        <div className="mt-4 rounded-2xl bg-[#F1EFF6] p-4 text-center">
           {revealed.has(nearRoom) ? (
             <>
               <p className="break-words text-xl font-black [overflow-wrap:anywhere]">
@@ -286,7 +286,7 @@ export function MemoryPalace3D({ pairs }: { pairs: StudyPair[] }) {
           ) : (
             <button
               type="button"
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-bold text-white"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#5E548E] px-5 text-sm font-bold text-white"
               onClick={revealNear}
             >
               Revelar conceito deste cômodo (Espaço)
@@ -296,7 +296,7 @@ export function MemoryPalace3D({ pairs }: { pairs: StudyPair[] }) {
             <button
               type="button"
               disabled={revealed.size < items.length}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-bold text-white disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#5E548E] px-5 text-sm font-bold text-white disabled:opacity-50"
               onClick={() => {
                 setPhase("recall");
                 setChecked(false);
@@ -328,8 +328,8 @@ export function MemoryPalace3D({ pairs }: { pairs: StudyPair[] }) {
                   onChange={(event) =>
                     setAnswers((value) => ({ ...value, [index]: event.target.value }))
                   }
-                  className={`mt-1 min-h-11 w-full rounded-xl border bg-white px-3 text-base outline-none focus:border-[#A855F7] sm:text-sm ${
-                    checked ? (ok ? "border-[#6EE7B7]" : "border-[#FCA5A5]") : "border-[#E5E7EB]"
+                  className={`mt-1 min-h-11 w-full rounded-xl border bg-white px-3 text-base outline-none focus:border-[#6B6395] sm:text-sm ${
+                    checked ? (ok ? "border-[#8FAE94]" : "border-[#FCA5A5]") : "border-[#E5E7EB]"
                   }`}
                   placeholder="Conceito deste cômodo…"
                 />
@@ -340,14 +340,14 @@ export function MemoryPalace3D({ pairs }: { pairs: StudyPair[] }) {
             {!checked ? (
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-bold text-white"
+                className="inline-flex min-h-11 items-center rounded-full bg-[#5E548E] px-5 text-sm font-bold text-white"
                 onClick={() => setChecked(true)}
               >
                 Conferir
               </button>
             ) : (
               <>
-                <span className="inline-flex min-h-11 items-center rounded-full bg-[#EDE9FE] px-4 text-sm font-bold text-[#7C3AED]">
+                <span className="inline-flex min-h-11 items-center rounded-full bg-[#ECEAF2] px-4 text-sm font-bold text-[#5E548E]">
                   Você lembrou {correctCount} de {items.length}
                 </span>
                 <button
@@ -406,7 +406,7 @@ function draw(
   // céu/teto e chão base
   ctx.fillStyle = "#E0E7FF";
   ctx.fillRect(0, 0, W, H / 2);
-  ctx.fillStyle = "#EDE9FE";
+  ctx.fillStyle = "#ECEAF2";
   ctx.fillRect(0, H / 2, W, H / 2);
 
   const faces: Face[] = [];
@@ -569,7 +569,7 @@ function draw(
     }
     // pedestal + objeto do conceito
     addBox(cx, -1.6, 1.5, 1.0, 0.95, "#FFFFFF");
-    addBox(cx, -1.6, 0.85, 0.65, 0.85, "#7C3AED", 0.95);
+    addBox(cx, -1.6, 0.85, 0.65, 0.85, "#5E548E", 0.95);
     // móvel decorativo do cômodo
     addBox(cx - 2.6, -3.1, 1.6, 0.8, 1.15, room.color);
     addBox(cx + 2.7, 2.9, 1.1, 1.1, 0.75, room.color);

@@ -3,7 +3,7 @@ export function MascotLoading({ text }: { text: string }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-16 text-center" role="status">
       <div className="relative flex h-28 w-28 items-center justify-center">
-        <span className="absolute inset-0 animate-spin rounded-full border-4 border-[#EDE9FE] border-t-[#A855F7]" />
+        <span className="absolute inset-0 animate-spin rounded-full border-4 border-[#ECEAF2] border-t-[#6B6395]" />
         <span className="animate-bounce text-6xl" aria-hidden="true">
           🍍
         </span>

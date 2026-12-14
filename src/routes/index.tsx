@@ -15,7 +15,6 @@ import {
   NotebookPen,
   Podcast,
   Presentation,
-  Sparkles,
   Upload,
   X,
 } from "lucide-react";
@@ -42,8 +41,8 @@ export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
-const PURPLE = "#7C00FF";
-const BG = "#EEF0F6";
+const PURPLE = "#5E548E";
+const BG = "#F6F5F1";
 
 function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -81,7 +80,7 @@ function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2.5">
       <img src="/pineapple-note-app-icon.png" alt="Pineapple Note" className="h-9 w-9 rounded-xl" />
-      <span className="text-lg font-extrabold tracking-tight text-slate-900">Pineapple Note</span>
+      <span className="text-lg font-semibold tracking-tight text-slate-900">Pineapple Note</span>
     </Link>
   );
 }
@@ -132,8 +131,8 @@ const slides = [
     title: "Podcast de estudo",
     tag: "Episódio gerado",
     lines: [
-      "🎙 Revisão de biologia celular",
-      "▶ 08:42 · dois apresentadores",
+      "Revisão de biologia celular",
+      "08:42 · dois apresentadores",
       "Ouça no caminho e revise sem ler.",
     ],
   },
@@ -253,12 +252,12 @@ const marquee = [
 function PhoneMockup() {
   return (
     <div className="relative mx-auto w-[300px] max-w-full">
-      <div className="rounded-[44px] border-[10px] border-slate-900 bg-white shadow-2xl overflow-hidden">
-        <div className="bg-[#F3F4F8] px-5 pb-6 pt-8 min-h-[520px]">
+      <div className="rounded-2xl border-[6px] border-slate-900 bg-white shadow-none overflow-hidden">
+        <div className="bg-[#F6F5F1] px-5 pb-6 pt-8 min-h-[520px]">
           <p className="text-xs font-bold" style={{ color: PURPLE }}>
             FONTES (1)
           </p>
-          <h3 className="mt-1 text-xl font-extrabold text-slate-900">🍍 Biologia celular</h3>
+          <h3 className="mt-1 text-xl font-semibold text-slate-900">Biologia celular</h3>
           <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
             <div className="h-1.5 rounded-full bg-slate-200">
               <div className="h-full w-1/3 rounded-full" style={{ background: PURPLE }} />
@@ -275,20 +274,18 @@ function PhoneMockup() {
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            {["🤓 Quiz", "🃏 Flashcards", "🎬 Vídeo", "💬 Chat", "🎙 Podcast", "🎮 Jogos"].map(
-              (item) => (
-                <div
-                  key={item}
-                  className="rounded-2xl bg-white p-3 text-sm font-bold shadow-sm"
-                  style={{ color: PURPLE }}
-                >
-                  {item}
-                </div>
-              ),
-            )}
+            {["Quiz", "Flashcards", "Vídeo", "Chat", "Podcast", "Jogos"].map((item) => (
+              <div
+                key={item}
+                className="rounded-2xl bg-white p-3 text-sm font-bold shadow-sm"
+                style={{ color: PURPLE }}
+              >
+                {item}
+              </div>
+            ))}
           </div>
           <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
-            <p className="font-extrabold" style={{ color: PURPLE }}>
+            <p className="font-semibold" style={{ color: PURPLE }}>
               Resumo
             </p>
             <p className="mt-1 text-sm text-slate-600">
@@ -296,14 +293,6 @@ function PhoneMockup() {
             </p>
           </div>
         </div>
-      </div>
-      <div className="absolute -left-16 top-24 hidden rounded-2xl bg-white px-4 py-3 shadow-xl sm:block">
-        <p className="text-sm font-extrabold text-slate-900">✓ Resumo pronto</p>
-        <p className="text-xs text-slate-500">em segundos</p>
-      </div>
-      <div className="absolute -right-14 bottom-28 hidden rounded-2xl bg-white px-4 py-3 shadow-xl sm:block">
-        <p className="text-sm font-extrabold text-slate-900">🃏 30 flashcards</p>
-        <p className="text-xs text-slate-500">gerados da aula</p>
       </div>
     </div>
   );
@@ -319,7 +308,7 @@ function LandingPage() {
       <style>{`@keyframes pn-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}} .pn-marquee{animation:pn-marquee 28s linear infinite}`}</style>
 
       {/* 0 header */}
-      <header className="sticky top-0 z-50 border-b border-white/60 bg-white/75 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-[#E3E1DA] bg-[#F6F5F1] ">
         <div className="mx-auto flex h-[72px] max-w-[1180px] items-center justify-between px-5">
           <Logo />
           <nav className="hidden items-center gap-8 text-[15px] font-semibold text-slate-700 md:flex">
@@ -342,7 +331,7 @@ function LandingPage() {
             </Link>
             <Link
               to="/auth"
-              className="rounded-full px-5 py-2.5 font-bold text-white shadow-lg"
+              className="rounded-full px-5 py-2.5 font-bold text-white shadow-none"
               style={{ background: PURPLE }}
             >
               Começar grátis
@@ -384,12 +373,12 @@ function LandingPage() {
         <div className="grid items-center gap-14 lg:grid-cols-2">
           <Reveal>
             <span
-              className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-extrabold shadow-sm"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow-sm"
               style={{ color: PURPLE }}
             >
-              <Sparkles className="h-4 w-4" /> 100% gratuito · sem paywall
+              Gratuito, sem plano pago
             </span>
-            <h1 className="mt-6 text-[44px] font-extrabold leading-[1.04] tracking-tight sm:text-[64px] lg:text-[72px]">
+            <h1 className="mt-6 text-[44px] font-semibold leading-[1.04] tracking-tight sm:text-[64px] lg:text-[72px]">
               Nunca mais anote
               <br />
               tudo sozinho.
@@ -401,13 +390,13 @@ function LandingPage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 to="/auth"
-                className="rounded-full bg-slate-950 px-7 py-4 text-center font-bold text-white shadow-lg"
+                className="rounded-full bg-slate-950 px-7 py-4 text-center font-bold text-white shadow-none"
               >
                 Continuar com Google
               </Link>
               <Link
                 to="/auth"
-                className="rounded-full px-7 py-4 text-center font-bold text-white shadow-lg"
+                className="rounded-full px-7 py-4 text-center font-bold text-white shadow-none"
                 style={{ background: PURPLE }}
               >
                 Criar conta grátis
@@ -434,25 +423,25 @@ function LandingPage() {
       {/* 2 carrossel */}
       <section className="mx-auto max-w-[1180px] px-5 py-20 lg:py-28">
         <Reveal>
-          <h2 className="text-center text-4xl font-extrabold tracking-tight sm:text-[52px] sm:leading-tight">
+          <h2 className="text-center text-4xl font-semibold tracking-tight sm:text-[52px] sm:leading-tight">
             Uma aula vira
             <br />
             material de estudo completo
           </h2>
           <div className="relative mx-auto mt-12 max-w-3xl">
-            <div className="rounded-[28px] bg-white p-8 shadow-xl sm:p-12">
+            <div className="rounded-2xl bg-white p-8 shadow-none sm:p-12">
               <p
-                className="text-sm font-extrabold uppercase tracking-widest"
+                className="text-sm font-semibold uppercase tracking-widest"
                 style={{ color: PURPLE }}
               >
                 {slides[slide].tag}
               </p>
-              <h3 className="mt-2 text-3xl font-extrabold">{slides[slide].title}</h3>
+              <h3 className="mt-2 text-3xl font-semibold">{slides[slide].title}</h3>
               <div className="mt-6 space-y-3">
                 {slides[slide].lines.map((line) => (
                   <p
                     key={line}
-                    className="rounded-2xl bg-[#F3F4F8] px-5 py-4 font-semibold text-slate-700"
+                    className="rounded-2xl bg-[#F6F5F1] px-5 py-4 font-semibold text-slate-700"
                   >
                     {line}
                   </p>
@@ -463,7 +452,7 @@ function LandingPage() {
               type="button"
               aria-label="Anterior"
               onClick={() => setSlide((slide + slides.length - 1) % slides.length)}
-              className="absolute -left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-lg sm:-left-6"
+              className="absolute -left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-none sm:-left-6"
             >
               <ArrowLeft />
             </button>
@@ -471,7 +460,7 @@ function LandingPage() {
               type="button"
               aria-label="Próximo"
               onClick={() => setSlide((slide + 1) % slides.length)}
-              className="absolute -right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-lg sm:-right-6"
+              className="absolute -right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-none sm:-right-6"
             >
               <ArrowRight />
             </button>
@@ -497,7 +486,7 @@ function LandingPage() {
       {/* 3 diferencial gratuito */}
       <section className="mx-auto max-w-[1180px] px-5 py-20 lg:py-28">
         <Reveal>
-          <h2 className="text-center text-4xl font-extrabold tracking-tight sm:text-[52px]">
+          <h2 className="text-center text-4xl font-semibold tracking-tight sm:text-[52px]">
             O diferencial é simples:
             <br />é grátis
           </h2>
@@ -516,11 +505,10 @@ function LandingPage() {
                 "Crie a conta e comece. Não pedimos pagamento porque não existe plano pago.",
               ],
             ].map(([title, text], i) => (
-              <article key={title} className="rounded-[24px] bg-white p-8 shadow-sm">
-                <p className="text-4xl">🍍</p>
-                <h3 className="mt-4 text-2xl font-extrabold">{title}</h3>
+              <article key={title} className="rounded-xl bg-white p-8 shadow-sm">
+                <h3 className="mt-4 text-2xl font-semibold">{title}</h3>
                 <p className="mt-3 leading-relaxed text-slate-600">{text}</p>
-                <p className="mt-5 font-extrabold" style={{ color: PURPLE }}>
+                <p className="mt-5 font-semibold" style={{ color: PURPLE }}>
                   0{i + 1} · gratuito
                 </p>
               </article>
@@ -532,7 +520,7 @@ function LandingPage() {
       {/* 4 como funciona */}
       <section id="como-funciona" className="mx-auto max-w-[1180px] px-5 py-20 lg:py-28">
         <Reveal>
-          <h2 className="text-center text-4xl font-extrabold tracking-tight sm:text-[52px]">
+          <h2 className="text-center text-4xl font-semibold tracking-tight sm:text-[52px]">
             Como funciona
           </h2>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
@@ -545,14 +533,14 @@ function LandingPage() {
                 "Quiz, flashcards, jogos, podcast e chat sobre o material.",
               ],
             ].map(([number, title, text]) => (
-              <article key={number} className="rounded-[24px] bg-white p-8 shadow-sm">
+              <article key={number} className="rounded-xl bg-white p-8 shadow-sm">
                 <span
-                  className="flex h-12 w-12 items-center justify-center rounded-full text-xl font-extrabold text-white"
+                  className="flex h-12 w-12 items-center justify-center rounded-full text-xl font-semibold text-white"
                   style={{ background: PURPLE }}
                 >
                   {number}
                 </span>
-                <h3 className="mt-5 text-2xl font-extrabold">{title}</h3>
+                <h3 className="mt-5 text-2xl font-semibold">{title}</h3>
                 <p className="mt-2 leading-relaxed text-slate-600">{text}</p>
               </article>
             ))}
@@ -563,32 +551,21 @@ function LandingPage() {
       {/* 5 recursos */}
       <section id="recursos" className="mx-auto max-w-[1180px] px-5 py-20 lg:py-28">
         <Reveal>
-          <h2 className="text-center text-4xl font-extrabold tracking-tight sm:text-[52px]">
+          <h2 className="text-center text-4xl font-semibold tracking-tight sm:text-[52px]">
             Tudo que você precisa
             <br />
             para estudar
           </h2>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature) => (
-              <article
-                key={feature.title}
-                className="relative rounded-[24px] bg-white p-8 shadow-sm"
-              >
-                {feature.novo && (
-                  <span
-                    className="absolute right-6 top-6 rounded-full px-3 py-1 text-xs font-extrabold text-white"
-                    style={{ background: PURPLE }}
-                  >
-                    Novo
-                  </span>
-                )}
+              <article key={feature.title} className="relative rounded-xl bg-white p-8 shadow-sm">
                 <span
-                  className="flex h-14 w-14 items-center justify-center rounded-full bg-violet-100"
+                  className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EFEEE9]"
                   style={{ color: PURPLE }}
                 >
                   <feature.icon className="h-7 w-7" />
                 </span>
-                <h3 className="mt-5 text-xl font-extrabold">{feature.title}</h3>
+                <h3 className="mt-5 text-xl font-semibold">{feature.title}</h3>
                 <p className="mt-2 leading-relaxed text-slate-600">{feature.text}</p>
               </article>
             ))}
@@ -598,14 +575,14 @@ function LandingPage() {
 
       {/* 6 marquee */}
       <section className="overflow-hidden py-14" aria-label="Formatos e idiomas suportados">
-        <p className="mb-8 text-center font-extrabold uppercase tracking-widest text-slate-500">
+        <p className="mb-8 text-center font-semibold uppercase tracking-widest text-slate-500">
           Funciona com os seus arquivos e idiomas
         </p>
         <div className="pn-marquee flex w-max gap-4 pr-4">
           {[...marquee, ...marquee].map((item, i) => (
             <span
               key={`${item}-${i}`}
-              className="whitespace-nowrap rounded-full bg-white px-6 py-3 text-lg font-extrabold text-slate-700 shadow-sm"
+              className="whitespace-nowrap px-2 py-3 text-base font-medium text-slate-600"
             >
               {item}
             </span>
@@ -616,16 +593,16 @@ function LandingPage() {
       {/* 7 FAQ */}
       <section id="faq" className="mx-auto max-w-[860px] px-5 py-20 lg:py-28">
         <Reveal>
-          <h2 className="text-center text-4xl font-extrabold tracking-tight sm:text-[52px]">
+          <h2 className="text-center text-4xl font-semibold tracking-tight sm:text-[52px]">
             Perguntas frequentes
           </h2>
           <div className="mt-12 space-y-4">
             {faqs.map(([question, answer], i) => (
-              <div key={question} className="overflow-hidden rounded-[20px] bg-white shadow-sm">
+              <div key={question} className="overflow-hidden rounded-xl bg-white shadow-sm">
                 <button
                   type="button"
                   onClick={() => setFaqOpen(faqOpen === i ? -1 : i)}
-                  className="flex w-full items-center justify-between gap-4 px-7 py-6 text-left text-lg font-extrabold"
+                  className="flex w-full items-center justify-between gap-4 px-7 py-6 text-left text-lg font-semibold"
                 >
                   {question}
                   <ChevronDown
@@ -646,28 +623,25 @@ function LandingPage() {
       <section className="mx-auto max-w-[1180px] px-5 pb-24">
         <Reveal>
           <div
-            className="rounded-[32px] px-6 py-16 text-center text-white shadow-2xl sm:px-12 lg:py-20"
-            style={{ background: "linear-gradient(135deg,#A855F7,#7C00FF 55%,#4F46E5)" }}
+            className="rounded-2xl px-6 py-16 text-center text-white shadow-none sm:px-12 lg:py-20"
+            style={{ background: "#3F3A52" }}
           >
-            <p className="text-5xl">🍍</p>
-            <h2 className="mx-auto mt-5 max-w-2xl text-4xl font-extrabold tracking-tight sm:text-[52px] sm:leading-tight">
+            <h2 className="mx-auto mt-5 max-w-2xl text-4xl font-semibold tracking-tight sm:text-[52px] sm:leading-tight">
               Comece a estudar
               <br />
               sem pagar nada
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-violet-100">
+            <p className="mx-auto mt-4 max-w-xl text-lg text-[#D8D3E6]">
               Crie sua conta gratuita e transforme a próxima aula em resumo, quiz e flashcards.
             </p>
             <Link
               to="/auth"
-              className="mt-8 inline-block rounded-full bg-white px-8 py-4 font-extrabold shadow-lg"
+              className="mt-8 inline-block rounded-full bg-white px-8 py-4 font-semibold shadow-none"
               style={{ color: PURPLE }}
             >
               Criar conta grátis
             </Link>
-            <p className="mt-4 text-sm font-semibold text-violet-100">
-              Sem cartão · Sem plano pago
-            </p>
+            <p className="mt-4 text-sm font-semibold text-[#D8D3E6]">Sem cartão · Sem plano pago</p>
           </div>
         </Reveal>
       </section>
@@ -708,7 +682,7 @@ function LandingPage() {
             ],
           ].map(([title, links]) => (
             <nav key={title as string} aria-label={title as string}>
-              <h3 className="font-extrabold">{title as string}</h3>
+              <h3 className="font-semibold">{title as string}</h3>
               <ul className="mt-4 space-y-3 font-semibold text-slate-600">
                 {(links as string[][]).map(([label, href]) => (
                   <li key={label}>

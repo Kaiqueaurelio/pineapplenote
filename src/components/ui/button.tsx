@@ -9,18 +9,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white hover:opacity-90 focus-visible:ring-primary",
-        primary:
-          "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white hover:opacity-90 focus-visible:ring-primary",
+        default: "bg-[#5E548E] text-white hover:opacity-90 focus-visible:ring-primary",
+        primary: "bg-[#5E548E] text-white hover:opacity-90 focus-visible:ring-primary",
         secondary:
           "border border-border bg-card text-foreground hover:border-primary/30 hover:bg-secondary focus-visible:ring-primary",
         outline:
           "border border-border bg-card text-foreground hover:border-primary/30 hover:bg-secondary focus-visible:ring-primary",
         ghost:
           "text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:ring-ring",
-        violet:
-          "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white hover:opacity-90 focus-visible:ring-brand-violet",
+        violet: "bg-[#5E548E] text-white hover:opacity-90 focus-visible:ring-brand-violet",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline",
       },

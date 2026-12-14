@@ -115,7 +115,7 @@ export function FlashcardsDeck({
                       ),
                     )
                   }
-                  className="mt-1 min-h-20 w-full rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-base outline-none focus:border-[#A855F7] sm:text-sm"
+                  className="mt-1 min-h-20 w-full rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-base outline-none focus:border-[#6B6395] sm:text-sm"
                 />
               </label>
               <label className="block">
@@ -131,7 +131,7 @@ export function FlashcardsDeck({
                       ),
                     )
                   }
-                  className="mt-1 min-h-20 w-full rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-base outline-none focus:border-[#A855F7] sm:text-sm"
+                  className="mt-1 min-h-20 w-full rounded-xl border border-[#E5E7EB] bg-white p-2.5 text-base outline-none focus:border-[#6B6395] sm:text-sm"
                 />
               </label>
               <button
@@ -149,7 +149,7 @@ export function FlashcardsDeck({
           <button
             type="button"
             onClick={() => setDraft((current) => [...current, { question: "", answer: "" }])}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-bold transition hover:border-[#DDD6FE]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-bold transition hover:border-[#D8D3E6]"
           >
             <Plus size={16} /> Adicionar cartão
           </button>
@@ -164,7 +164,7 @@ export function FlashcardsDeck({
             type="button"
             disabled={saving}
             onClick={() => void save()}
-            className="inline-flex min-h-11 items-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50"
+            className="inline-flex min-h-11 items-center rounded-full bg-[#5E548E] px-5 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50"
           >
             {saving ? "Salvando…" : "Salvar flashcards"}
           </button>
@@ -178,7 +178,7 @@ export function FlashcardsDeck({
   return (
     <section className="rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold text-[#7C3AED]">
+        <span className="rounded-full bg-[#ECEAF2] px-3 py-1 text-xs font-bold text-[#5E548E]">
           {position + 1} de {order.length}
         </span>
         <div className="flex gap-2">
@@ -190,7 +190,7 @@ export function FlashcardsDeck({
               setFlipped(false);
               toast.success("Flashcards embaralhados.");
             }}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-bold transition hover:border-[#DDD6FE]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-bold transition hover:border-[#D8D3E6]"
           >
             <Shuffle size={16} /> Embaralhar
           </button>
@@ -200,7 +200,7 @@ export function FlashcardsDeck({
               setDraft(cards);
               setEditing(true);
             }}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-bold transition hover:border-[#DDD6FE]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-bold transition hover:border-[#D8D3E6]"
           >
             <Pencil size={16} /> Editar
           </button>
@@ -217,15 +217,15 @@ export function FlashcardsDeck({
           className="relative block min-h-[260px] w-full transition-transform duration-500 [transform-style:preserve-3d]"
           style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
         >
-          <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] p-6 text-center text-white [backface-visibility:hidden]">
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl bg-[#5E548E] p-6 text-center text-white [backface-visibility:hidden]">
             <span className="text-xs font-bold uppercase tracking-widest opacity-80">Pergunta</span>
             <span className="break-words text-xl font-bold leading-8 [overflow-wrap:anywhere]">
               {current.question}
             </span>
             <span className="text-sm opacity-80">Toque ou aperte Espaço para virar</span>
           </span>
-          <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl border-2 border-[#DDD6FE] bg-[#F5F3FF] p-6 text-center [backface-visibility:hidden] [transform:rotateY(180deg)]">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#7C3AED]">
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl border-2 border-[#D8D3E6] bg-[#F1EFF6] p-6 text-center [backface-visibility:hidden] [transform:rotateY(180deg)]">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#5E548E]">
               Resposta
             </span>
             <span className="break-words text-lg font-semibold leading-8 text-[#111827] [overflow-wrap:anywhere]">
@@ -249,7 +249,7 @@ export function FlashcardsDeck({
           type="button"
           disabled={position >= order.length - 1}
           onClick={() => go(1)}
-          className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 text-sm font-bold text-white disabled:opacity-40"
+          className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#5E548E] px-4 text-sm font-bold text-white disabled:opacity-40"
         >
           Próximo <ChevronRight size={17} />
         </button>

@@ -6,16 +6,16 @@ import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 
 const voices = [
-  { id: "astra", name: "Astra", tone: "Clara e objetiva", pitch: 1.05, emoji: "🎙️", bg: "#EDE9FE" },
-  { id: "kira", name: "Kira", tone: "Calma e acolhedora", pitch: 0.95, emoji: "🌙", bg: "#DBEAFE" },
-  { id: "pip", name: "Pip", tone: "Leve e didática", pitch: 1.15, emoji: "🍍", bg: "#FEF3C7" },
+  { id: "astra", name: "Astra", tone: "Clara e objetiva", pitch: 1.05, emoji: "🎙️", bg: "#ECEAF2" },
+  { id: "kira", name: "Kira", tone: "Calma e acolhedora", pitch: 0.95, emoji: "🌙", bg: "#E7EBF0" },
+  { id: "pip", name: "Pip", tone: "Leve e didática", pitch: 1.15, emoji: "🍍", bg: "#F3EEDD" },
   {
     id: "bella",
     name: "Bella",
     tone: "Natural e expressiva",
     pitch: 1,
     emoji: "🌸",
-    bg: "#FCE7F3",
+    bg: "#F0E9EC",
   },
 ];
 
@@ -24,28 +24,28 @@ const formats = [
     id: "conversa",
     name: "Conversa de estudo",
     emoji: "💬",
-    bg: "#EDE9FE",
+    bg: "#ECEAF2",
     style: "duas vozes, conversa natural e didática, com perguntas e retomadas",
   },
   {
     id: "aula",
     name: "Aula rápida",
     emoji: "⚡",
-    bg: "#FEF3C7",
+    bg: "#F3EEDD",
     style: "explicação direta e rápida dos pontos principais, como uma revisão de véspera",
   },
   {
     id: "revisao",
     name: "Revisão guiada",
     emoji: "🧠",
-    bg: "#D1FAE5",
+    bg: "#E6EEE7",
     style: "revisão guiada com perguntas de recuperação ativa e pausas para pensar",
   },
   {
     id: "historia",
     name: "Conta como história",
     emoji: "📖",
-    bg: "#FFEDD5",
+    bg: "#F2EAE0",
     style: "narrativa envolvente que conecta os conceitos como uma história",
   },
 ];
@@ -286,7 +286,7 @@ function PodcastPage() {
             <button
               type="button"
               onClick={() => navigate({ to: "/library" })}
-              className="min-h-11 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 font-bold text-white hover:opacity-90"
+              className="min-h-11 rounded-full bg-[#5E548E] px-5 font-bold text-white hover:opacity-90"
             >
               Voltar para a biblioteca
             </button>
@@ -298,8 +298,8 @@ function PodcastPage() {
     );
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
-      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F6F5F1] text-[#111827]">
+      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F6F5F1]">
         <div className="mx-auto flex h-16 w-full max-w-4xl items-center gap-2 px-3 sm:h-[72px] sm:gap-3 sm:px-6">
           <button
             type="button"
@@ -315,7 +315,7 @@ function PodcastPage() {
       </header>
 
       <main className="mx-auto w-full max-w-4xl px-3 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-8 sm:px-6 sm:pt-12">
-        <p className="text-lg font-black text-[#7C3AED] sm:text-xl">Criar um novo podcast</p>
+        <p className="text-lg font-black text-[#5E548E] sm:text-xl">Criar um novo podcast</p>
         <h2 className="mt-1 break-words text-[28px] font-black leading-tight tracking-tight sm:text-5xl">
           Escolha sua voz ou estilo
         </h2>
@@ -332,7 +332,7 @@ function PodcastPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setVoice(item)}
-                className={`min-w-0 overflow-hidden rounded-3xl border bg-white text-left transition hover:-translate-y-0.5 hover: ${voice.id === item.id ? "border-[#A855F7] ring-2 ring-[#A855F7]/25" : "border-[#E5E7EB]"}`}
+                className={`min-w-0 overflow-hidden rounded-3xl border bg-white text-left transition hover:-translate-y-0.5 hover: ${voice.id === item.id ? "border-[#6B6395] ring-2 ring-[#6B6395]/25" : "border-[#E5E7EB]"}`}
               >
                 <div
                   className="flex aspect-[4/3] items-center justify-center"
@@ -365,7 +365,7 @@ function PodcastPage() {
                       sample.pitch = item.pitch;
                       window.speechSynthesis.speak(sample);
                     }}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white transition hover:opacity-85"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5E548E] text-white transition hover:opacity-85"
                   >
                     <Play size={15} fill="currentColor" />
                   </span>
@@ -392,7 +392,7 @@ function PodcastPage() {
                 }}
                 className={`min-w-0 overflow-hidden rounded-3xl border bg-white text-left transition hover:-translate-y-0.5 ${
                   format.id === item.id
-                    ? "border-[#A855F7] ring-2 ring-[#A855F7]/25"
+                    ? "border-[#6B6395] ring-2 ring-[#6B6395]/25"
                     : "border-[#E5E7EB]"
                 }`}
               >
@@ -414,7 +414,7 @@ function PodcastPage() {
 
         <section className="mt-8 min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4  sm:mt-10 sm:p-7">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#ECEAF2] text-[#5E548E]">
               <Users size={21} />
             </div>
             <div className="min-w-0">
@@ -428,10 +428,10 @@ function PodcastPage() {
             type="button"
             onClick={() => setTwoVoices((value) => !value)}
             aria-pressed={twoVoices}
-            className="mt-5 min-h-11 w-full rounded-3xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-left transition hover:border-[#DDD6FE] sm:p-5"
+            className="mt-5 min-h-11 w-full rounded-3xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-left transition hover:border-[#D8D3E6] sm:p-5"
           >
             <div className="flex items-center gap-3 sm:gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white sm:h-14 sm:w-14">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#5E548E] text-white sm:h-14 sm:w-14">
                 <Volume2 size={23} />
               </div>
               <div className="min-w-0">
@@ -459,8 +459,8 @@ function PodcastPage() {
                 onClick={() => setDuration(item)}
                 className={`min-h-16 rounded-3xl border bg-white p-3 text-center transition ${
                   duration.id === item.id
-                    ? "border-[#A855F7] ring-2 ring-[#A855F7]/25"
-                    : "border-[#E5E7EB] hover:border-[#DDD6FE]"
+                    ? "border-[#6B6395] ring-2 ring-[#6B6395]/25"
+                    : "border-[#E5E7EB] hover:border-[#D8D3E6]"
                 }`}
               >
                 <span className="block text-sm font-black">{item.label}</span>
@@ -480,7 +480,7 @@ function PodcastPage() {
                   podcastLanguages[0],
               )
             }
-            className="mt-2 min-h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none focus:border-[#A855F7] sm:max-w-sm sm:text-sm"
+            className="mt-2 min-h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none focus:border-[#6B6395] sm:max-w-sm sm:text-sm"
           >
             {podcastLanguages.map((item) => (
               <option key={item.id} value={item.id}>
@@ -506,7 +506,7 @@ function PodcastPage() {
               type="button"
               onClick={() => void generatePodcast()}
               disabled={generating}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#DDD6FE] bg-[#EDE9FE] px-4 py-3 text-center font-extrabold text-[#7C3AED] lg:w-auto lg:px-5"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#D8D3E6] bg-[#ECEAF2] px-4 py-3 text-center font-extrabold text-[#5E548E] lg:w-auto lg:px-5"
             >
               <Users size={18} /> {generating ? "Gerando roteiro…" : "Gerar roteiro"}
             </button>
@@ -514,7 +514,7 @@ function PodcastPage() {
               type="button"
               onClick={() => void generateAudio()}
               disabled={audioGenerating}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 py-3 text-center font-extrabold text-white hover:opacity-90 lg:w-auto lg:px-5"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#5E548E] px-4 py-3 text-center font-extrabold text-white hover:opacity-90 lg:w-auto lg:px-5"
             >
               <Volume2 size={18} /> {audioGenerating ? "Gerando áudio…" : "Gerar áudio com IA"}
             </button>
@@ -529,7 +529,7 @@ function PodcastPage() {
                     }
                   : speak
               }
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 py-3 text-center font-extrabold text-white hover:opacity-90 lg:w-auto lg:px-5"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#5E548E] px-4 py-3 text-center font-extrabold text-white hover:opacity-90 lg:w-auto lg:px-5"
             >
               {speaking ? <Pause size={18} /> : <Play size={18} fill="currentColor" />}
               {speaking ? "Pausar" : "Reproduzir podcast"}

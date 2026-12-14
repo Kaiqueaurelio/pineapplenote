@@ -36,9 +36,9 @@ export function printHtml(title: string, bodyHtml: string, extraCss = "") {
 <title>${escapeHtml(title)}</title>
 <style>
   body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#111827;margin:40px;line-height:1.65}
-  h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;color:#7C3AED;margin:28px 0 8px}
-  h3{font-size:15px;color:#7C3AED;margin:18px 0 4px} p{white-space:pre-line;margin:6px 0}
-  .meta{color:#6B7280;font-size:13px} .topic{background:#F3F4F8;border-radius:14px;padding:14px 16px;margin:10px 0}
+  h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;color:#5E548E;margin:28px 0 8px}
+  h3{font-size:15px;color:#5E548E;margin:18px 0 4px} p{white-space:pre-line;margin:6px 0}
+  .meta{color:#6B7280;font-size:13px} .topic{background:#F6F5F1;border-radius:14px;padding:14px 16px;margin:10px 0}
   @media print{body{margin:18mm}}
   ${extraCss}
 </style></head><body>${bodyHtml}
@@ -145,9 +145,9 @@ export function noteHtmlDocument(
 <title>${escapeHtml(title)} — Pineapple Note</title>
 <style>
   body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#111827;margin:40px auto;max-width:760px;padding:0 20px;line-height:1.65}
-  h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;color:#7C3AED;margin:28px 0 8px}
-  h3{font-size:15px;color:#7C3AED;margin:18px 0 4px} p{white-space:pre-line;margin:6px 0}
-  .meta{color:#6B7280;font-size:13px} .topic{background:#F3F4F8;border-radius:14px;padding:14px 16px;margin:10px 0}
+  h1{font-size:26px;margin:0 0 4px} h2{font-size:18px;color:#5E548E;margin:28px 0 8px}
+  h3{font-size:15px;color:#5E548E;margin:18px 0 4px} p{white-space:pre-line;margin:6px 0}
+  .meta{color:#6B7280;font-size:13px} .topic{background:#F6F5F1;border-radius:14px;padding:14px 16px;margin:10px 0}
   table{border-collapse:collapse;margin:10px 0} td,th{border:1px solid #E5E7EB;padding:6px 10px}
   ul.checklist{list-style:none;padding-left:4px}
 </style></head><body>${body}</body></html>`;

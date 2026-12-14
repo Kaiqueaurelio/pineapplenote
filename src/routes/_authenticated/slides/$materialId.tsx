@@ -23,27 +23,27 @@ const styles = [
     bg: "#ECFDF5",
     panel: "#FFFFFF",
     text: "#064E3B",
-    accent: "#10B981",
+    accent: "#4A6741",
   },
   {
     id: "violet",
     name: "Pineapple Focus",
     description: "Contraste para conceitos-chave.",
     classes: "bg-violet-soft",
-    bg: "#EDE9FE",
+    bg: "#ECEAF2",
     panel: "#FFFFFF",
     text: "#2E1065",
-    accent: "#7C3AED",
+    accent: "#5E548E",
   },
   {
     id: "paper",
     name: "Papel de estudo",
     description: "Visual editorial para teoria.",
     classes: "bg-yellow-soft",
-    bg: "#FEF3C7",
+    bg: "#F3EEDD",
     panel: "#FFFBEB",
     text: "#78350F",
-    accent: "#F59E0B",
+    accent: "#A67C2E",
   },
   {
     id: "dark",
@@ -53,7 +53,7 @@ const styles = [
     bg: "#111827",
     panel: "#1F2937",
     text: "#F9FAFB",
-    accent: "#A855F7",
+    accent: "#6B6395",
   },
 ];
 
@@ -214,7 +214,7 @@ function SlidesPage() {
             <button
               type="button"
               onClick={() => navigate({ to: "/library" })}
-              className="min-h-11 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 font-bold text-white hover:opacity-90"
+              className="min-h-11 rounded-full bg-[#5E548E] px-5 font-bold text-white hover:opacity-90"
             >
               Voltar para a biblioteca
             </button>
@@ -226,8 +226,8 @@ function SlidesPage() {
     );
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
-      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F6F5F1] text-[#111827]">
+      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F6F5F1]">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-3 sm:px-6">
           <button
             type="button"
@@ -254,7 +254,7 @@ function SlidesPage() {
               type="button"
               onClick={downloadOutline}
               disabled={generating || !slides.length}
-              className="flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-3 font-black text-white hover:opacity-90 disabled:opacity-50 sm:px-5"
+              className="flex h-11 items-center gap-2 rounded-full bg-[#5E548E] px-3 font-black text-white hover:opacity-90 disabled:opacity-50 sm:px-5"
               aria-label="Exportar apresentação"
             >
               <Download size={17} /> <span className="hidden min-[420px]:inline">Exportar</span>
@@ -275,7 +275,7 @@ function SlidesPage() {
               key={item.id}
               type="button"
               onClick={() => setStyle(item)}
-              className={`min-w-0 rounded-3xl border bg-white p-3 text-left transition ${style.id === item.id ? "border-[#A855F7] ring-2 ring-[#A855F7]/25" : "border-[#E5E7EB]"}`}
+              className={`min-w-0 rounded-3xl border bg-white p-3 text-left transition ${style.id === item.id ? "border-[#6B6395] ring-2 ring-[#6B6395]/25" : "border-[#E5E7EB]"}`}
             >
               <div
                 className={`flex aspect-[3/2] items-center justify-center rounded-2xl p-4 sm:p-6 ${item.classes}`}
@@ -289,7 +289,7 @@ function SlidesPage() {
               </div>
               <div className="flex items-start gap-3 p-3">
                 <span
-                  className={`mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${style.id === item.id ? "border-[#A855F7] bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white" : "border-[#E5E7EB]"}`}
+                  className={`mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${style.id === item.id ? "border-[#6B6395] bg-[#5E548E] text-white" : "border-[#E5E7EB]"}`}
                 >
                   {style.id === item.id && <Check size={14} />}
                 </span>
@@ -321,8 +321,8 @@ function SlidesPage() {
                   onClick={() => setSlideCount(count)}
                   className={`min-h-11 min-w-11 rounded-full px-3 text-sm font-bold transition ${
                     slideCount === count
-                      ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
-                      : "border border-[#E5E7EB] bg-white hover:border-[#DDD6FE]"
+                      ? "bg-[#5E548E] text-white"
+                      : "border border-[#E5E7EB] bg-white hover:border-[#D8D3E6]"
                   }`}
                 >
                   {count}
@@ -343,7 +343,7 @@ function SlidesPage() {
                     slideLanguages[0],
                 )
               }
-              className="mt-2 min-h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none focus:border-[#A855F7] sm:text-sm"
+              className="mt-2 min-h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none focus:border-[#6B6395] sm:text-sm"
             >
               {slideLanguages.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -364,20 +364,20 @@ function SlidesPage() {
           value={instructions}
           onChange={(event) => setInstructions(event.target.value)}
           placeholder="Ex.: use exemplos práticos, destaque fórmulas e deixe o último slide para revisão."
-          className="mt-2 min-h-28 w-full max-w-full rounded-3xl border border-[#E5E7EB] bg-white p-4 text-base outline-none focus:border-[#A855F7] sm:text-sm"
+          className="mt-2 min-h-28 w-full max-w-full rounded-3xl border border-[#E5E7EB] bg-white p-4 text-base outline-none focus:border-[#6B6395] sm:text-sm"
         />
         <button
           type="button"
           onClick={() => void generate()}
           disabled={generating}
-          className="mt-4 min-h-12 w-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 py-3 font-black text-white hover:opacity-90 sm:px-5"
+          className="mt-4 min-h-12 w-full rounded-full bg-[#5E548E] px-4 py-3 font-black text-white hover:opacity-90 sm:px-5"
         >
           {generating ? "Gerando apresentação…" : "Gerar apresentação"}
         </button>
 
         <section className="mt-8 min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4  sm:mt-10 sm:p-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ECEAF2] text-[#5E548E]">
               <Presentation size={20} />
             </div>
             <div className="min-w-0">
@@ -428,8 +428,8 @@ function SlidesPage() {
                       onClick={() => setSlideIndex(index)}
                       className={`h-11 min-w-11 rounded-full px-2 text-sm font-bold transition ${
                         index === slideIndex
-                          ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
-                          : "bg-white text-[#6B7280] hover:bg-[#EDE9FE]"
+                          ? "bg-[#5E548E] text-white"
+                          : "bg-white text-[#6B7280] hover:bg-[#ECEAF2]"
                       }`}
                     >
                       {index + 1}
@@ -440,7 +440,7 @@ function SlidesPage() {
                   type="button"
                   disabled={slideIndex >= slides.length - 1}
                   onClick={() => setSlideIndex((value) => value + 1)}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-3 font-bold text-white hover:opacity-90 disabled:opacity-40 sm:px-4"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-[#5E548E] px-3 font-bold text-white hover:opacity-90 disabled:opacity-40 sm:px-4"
                 >
                   Próximo <ChevronRight size={17} />
                 </button>

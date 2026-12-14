@@ -18,10 +18,10 @@ const VIDEO_STYLES: VideoStyle[] = [
     id: "classico",
     name: "Clássico",
     emoji: "🎬",
-    bg: "#F3F4F8",
+    bg: "#F6F5F1",
     panel: "#FFFFFF",
     text: "#111827",
-    accent: "#7C3AED",
+    accent: "#5E548E",
     font: "system-ui, sans-serif",
   },
   {
@@ -41,17 +41,17 @@ const VIDEO_STYLES: VideoStyle[] = [
     bg: "#FDF2F8",
     panel: "#FFFFFF",
     text: "#831843",
-    accent: "#EC4899",
+    accent: "#8A5A6B",
     font: "system-ui, sans-serif",
   },
   {
     id: "cartoon",
     name: "Cartoon",
     emoji: "🎈",
-    bg: "#FEF3C7",
+    bg: "#F3EEDD",
     panel: "#FFFFFF",
     text: "#78350F",
-    accent: "#F59E0B",
+    accent: "#A67C2E",
     font: "'Comic Sans MS', system-ui, sans-serif",
   },
   {
@@ -61,7 +61,7 @@ const VIDEO_STYLES: VideoStyle[] = [
     bg: "#ECFDF5",
     panel: "#FFFFFF",
     text: "#064E3B",
-    accent: "#10B981",
+    accent: "#4A6741",
     font: "Georgia, serif",
   },
   {
@@ -316,8 +316,8 @@ export function VideoOverview({
             aria-pressed={style.id === item.id}
             className={`min-h-[4.5rem] min-w-0 rounded-2xl border px-1 py-2 text-center transition ${
               style.id === item.id
-                ? "border-[#A855F7] ring-2 ring-[#A855F7]/25"
-                : "border-[#E5E7EB] hover:border-[#DDD6FE]"
+                ? "border-[#6B6395] ring-2 ring-[#6B6395]/25"
+                : "border-[#E5E7EB] hover:border-[#D8D3E6]"
             }`}
             style={{ background: item.bg }}
           >
@@ -339,7 +339,7 @@ export function VideoOverview({
 
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
-      <div className="max-h-[96dvh] w-full max-w-[820px] overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[24px] sm:p-6">
+      <div className="max-h-[96dvh] w-full max-w-[820px] overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-none sm:rounded-[24px] sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <h2 className="min-w-0 text-xl font-semibold tracking-tight">Video Overview</h2>
           <button
@@ -349,7 +349,7 @@ export function VideoOverview({
               onClose();
             }}
             aria-label="Fechar"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[#6B7280] transition hover:bg-[#ECEEF2]"
           >
             <X size={19} />
           </button>
@@ -366,7 +366,7 @@ export function VideoOverview({
             <select
               value={narrationLang}
               onChange={(event) => setNarrationLang(event.target.value)}
-              className="mt-1 min-h-11 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-base outline-none focus:border-[#A855F7] sm:text-sm"
+              className="mt-1 min-h-11 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-base outline-none focus:border-[#6B6395] sm:text-sm"
             >
               <option value="pt-BR">Português (Brasil)</option>
               <option value="en-US">English</option>
@@ -382,7 +382,7 @@ export function VideoOverview({
               step={0.02}
               value={narrationRate}
               onChange={(event) => setNarrationRate(Number(event.target.value))}
-              className="mt-3 w-full accent-[#7C3AED]"
+              className="mt-3 w-full accent-[#5E548E]"
             />
           </label>
         </div>
@@ -430,7 +430,7 @@ export function VideoOverview({
             onClick={() => goTo(index - 1)}
             disabled={index === 0}
             aria-label="Cena anterior"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F3F4F8] transition hover:bg-[#ECEEF2] disabled:opacity-40"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F6F5F1] transition hover:bg-[#ECEEF2] disabled:opacity-40"
           >
             <ChevronLeft size={21} />
           </button>
@@ -438,7 +438,7 @@ export function VideoOverview({
             type="button"
             onClick={togglePlay}
             aria-label={playing && !paused ? "Pausar narração" : "Reproduzir com narração"}
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white shadow-lg transition active:scale-95"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-[#5E548E] text-white shadow-none transition active:scale-95"
           >
             {playing && !paused ? <Pause size={24} /> : <Play size={24} className="ml-0.5" />}
           </button>
@@ -446,7 +446,7 @@ export function VideoOverview({
             type="button"
             onClick={stopNarration}
             aria-label="Parar"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F3F4F8] transition hover:bg-[#ECEEF2]"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F6F5F1] transition hover:bg-[#ECEEF2]"
           >
             <Square size={18} />
           </button>
@@ -455,7 +455,7 @@ export function VideoOverview({
             onClick={() => goTo(index + 1)}
             disabled={index >= scenes.length - 1}
             aria-label="Próxima cena"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F3F4F8] transition hover:bg-[#ECEEF2] disabled:opacity-40"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F6F5F1] transition hover:bg-[#ECEEF2] disabled:opacity-40"
           >
             <ChevronRight size={21} />
           </button>
@@ -463,9 +463,9 @@ export function VideoOverview({
             type="button"
             onClick={() => void exportWebm()}
             disabled={exporting}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#374151] transition hover:border-[#DDD6FE] disabled:opacity-50 min-[420px]:ml-1 min-[420px]:w-auto"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#374151] transition hover:border-[#D8D3E6] disabled:opacity-50 min-[420px]:ml-1 min-[420px]:w-auto"
           >
-            <Download size={16} className="text-[#7C3AED]" />
+            <Download size={16} className="text-[#5E548E]" />
             {exporting ? "Exportando…" : "Exportar WebM"}
           </button>
         </div>
