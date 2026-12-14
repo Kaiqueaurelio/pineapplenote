@@ -41,3 +41,17 @@ export function sourceLabel(sourceType: string): string {
   if (sourceType === "url") return "Link da web";
   return "Documento";
 }
+
+const VIDEO_EXT = /\.(mp4|mov|webm|mkv|avi|m4v)(\?|#|$)/i;
+const AUDIO_EXT = /\.(mp3|m4a|wav|ogg|opus|flac|aac|amr)(\?|#|$)/i;
+
+/**
+ * Tipo efetivo da fonte: corrige registros antigos em que um MP4 ficou
+ * salvo como "document" — a extensão do título/caminho manda.
+ */
+export function effectiveSourceType(sourceType: string, titleOrPath?: string | null): string {
+  const name = titleOrPath ?? "";
+  if (VIDEO_EXT.test(name)) return "video";
+  if (AUDIO_EXT.test(name) && sourceType !== "video") return "audio";
+  return sourceType;
+}

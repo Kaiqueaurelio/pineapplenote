@@ -1,3 +1,4 @@
+import { effectiveSourceType, sourceLabel } from "@/lib/note-emoji";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -101,10 +102,10 @@ function LibraryPage() {
       const matchesSearch = item.title.toLowerCase().includes(query);
       const matchesFilter =
         filter === "todos" ||
-        (filter === "audio" && item.source_type === "audio") ||
-        (filter === "video" && item.source_type === "video") ||
+        (filter === "audio" && effectiveSourceType(item.source_type, item.title) === "audio") ||
+        (filter === "video" && effectiveSourceType(item.source_type, item.title) === "video") ||
         (filter === "documento" &&
-          (item.source_type === "document" || item.source_type === "url")) ||
+          ["document", "url"].includes(effectiveSourceType(item.source_type, item.title))) ||
         (filter === "pendentes" &&
           (item.status === "processing" || item.status === "failed" || item.status === "uploaded"));
 
@@ -341,7 +342,12 @@ function LibraryPage() {
         ) : (
           <div className="mt-6 grid min-w-0 gap-3 sm:grid-cols-2">
             {sortedMaterials.map((material) => {
-              const Icon = iconFor(material.source_type);
+              const Icon = iconFor(
+                effectiveSourceType(
+                  material.source_type,
+                  material.title,
+                ) as typeof material.source_type,
+              );
               return (
                 <article
                   key={material.id}
@@ -356,12 +362,7 @@ function LibraryPage() {
                         {material.title}
                       </h2>
                       <p className="mt-1 break-words text-xs text-muted-foreground">
-                        {material.source_type === "audio"
-                          ? "Áudio"
-                          : material.source_type === "video"
-                            ? "Vídeo"
-                            : "Documento"}{" "}
-                        ·{" "}
+                        {sourceLabel(effectiveSourceType(material.source_type, material.title))} ·{" "}
                         {material.status === "ready"
                           ? "Pronto para estudar"
                           : material.status === "processing"

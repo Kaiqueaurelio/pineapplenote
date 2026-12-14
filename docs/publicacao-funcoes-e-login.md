@@ -53,11 +53,24 @@ Limites honestos da NVIDIA nesta API:
 - Podcast em áudio gerado por IA também não existe nesta API: a função
   devolve o roteiro e o app reproduz com a voz do navegador/aparelho.
 
-## Migration de pastas
+## Migrations pendentes (painel)
 
-Aplicar `supabase/migrations/20261213170000_note_folders_sources.sql`
-para pastas/emoji/fontes sincronizarem entre aparelhos. Sem ela, esses
-dados salvam só no aparelho.
+As duas migrations são idempotentes (podem rodar de novo sem erro) e
+ficam prontas no repositório; aplicar no SQL editor do painel, nesta
+ordem:
+
+1. `supabase/migrations/20261213170000_note_folders_sources.sql` —
+   pastas (com emoji/ordem), emoji/idioma da nota e fontes extras.
+   Sem ela, esses dados salvam só no aparelho (fallback local honesto
+   em `src/lib/note-folders.ts`).
+2. `supabase/migrations/20261213220000_note_reports_rich_summary_delete_account.sql` —
+   denúncias de nota (`note_reports` com RLS: quem denuncia cria/vê as
+   próprias, admin vê e resolve), `summary_html` do editor rich-text e
+   a função `delete_my_account()`. Sem ela, denúncias e formatação
+   ficam no aparelho e excluir conta mostra erro honesto.
+
+Depois de aplicar, conferir no app: criar pasta em outro aparelho,
+denunciar uma nota e ver a denúncia na aba do admin.
 
 ## Provedores de login
 

@@ -40,7 +40,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
-import { noteEmoji, sourceLabel } from "@/lib/note-emoji";
+import { effectiveSourceType, noteEmoji, sourceLabel } from "@/lib/note-emoji";
+import { formatDateBR, greetingInSaoPaulo } from "@/lib/format";
 import { FolderMenu } from "@/components/folder-picker";
 import { NOTE_LANGUAGES } from "@/lib/languages";
 import {
@@ -912,8 +913,7 @@ function Index() {
     // closeNewNote é estável o bastante para este atalho
   }, [folderMenuOpen, searchOpen, search, newNoteOpen, recording, uploadingMaterial]);
 
-  const currentHour = new Date().getHours();
-  const greeting = currentHour < 12 ? "Bom dia" : currentHour < 18 ? "Boa tarde" : "Boa noite";
+  const greeting = greetingInSaoPaulo();
 
   const creationCards = [
     {
@@ -997,7 +997,7 @@ function Index() {
       />
 
       <p className="break-words text-sm text-[#6B7280]">
-        {greeting}, {displayName.split(" ")[0]}
+        {`${greeting}, ${displayName.split(" ")[0]}`}
         {isAdmin && (
           <span className="ml-2 rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#7C3AED]">
             Admin
@@ -1322,8 +1322,8 @@ function Index() {
                         {material.title}
                       </strong>
                       <span className="mt-0.5 block truncate text-[13px] text-[#6B7280]">
-                        {new Date(material.created_at).toLocaleDateString("pt-BR")} ·{" "}
-                        {sourceLabel(material.source_type)}
+                        {formatDateBR(material.created_at)} ·{" "}
+                        {sourceLabel(effectiveSourceType(material.source_type, material.title))}
                         {noteDurations[material.id]
                           ? ` · ${noteDurations[material.id]}`
                           : ""} ·{" "}

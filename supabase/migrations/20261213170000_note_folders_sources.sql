@@ -7,8 +7,15 @@ create table if not exists public.note_folders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   name text not null check (char_length(trim(name)) between 1 and 60),
+  emoji text,
+  sort_order integer not null default 0,
   created_at timestamptz not null default now()
 );
+
+-- Idempotente mesmo se a tabela já existir de uma aplicação parcial.
+alter table public.note_folders
+  add column if not exists emoji text,
+  add column if not exists sort_order integer not null default 0;
 
 alter table public.note_folders enable row level security;
 
@@ -44,3 +51,6 @@ create index if not exists study_materials_folder_idx
 
 create index if not exists study_materials_parent_idx
   on public.study_materials (parent_material_id);
+
+create index if not exists note_folders_user_idx
+  on public.note_folders (user_id, sort_order, created_at);
