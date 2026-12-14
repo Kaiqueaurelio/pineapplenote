@@ -16,3 +16,4 @@
 - Keep PWA support manifest-only unless offline behavior is explicitly requested; this avoids stale preview caches.
 - Keep the study dashboard at `/dashboard` behind the managed authenticated layout; public account flows live at `/auth` and `/reset-password`.
 - Keep the public backend URL/publishable key fallback in `vite.config.ts` `define`; `.gitignore` excludes `.env`, so published builds would otherwise ship without them and blank-screen.
+- Existing AI Edge Functions use only NVIDIA `meta/llama-3.3-70b-instruct` through chat completions with the `NVIDIA` secret (`NVIDIA_API_KEY` as fallback); document text is extracted server-side before model calls, preserving the app's Portuguese responses.
