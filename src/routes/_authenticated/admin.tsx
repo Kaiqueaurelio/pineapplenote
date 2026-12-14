@@ -33,6 +33,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { NoteReportsAdmin } from "@/components/note-reports-admin";
 import { normalizeDomain } from "@/lib/institutional-email";
 
 type AdminTab =
@@ -1156,6 +1157,7 @@ function AdminPage() {
 
           {tab === "reports" && (
             <section className="mt-6 space-y-6">
+              <NoteReportsAdmin />
               <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 {[
                   ["Materiais por usuário", averageMaterialsPerUser, BookOpen],

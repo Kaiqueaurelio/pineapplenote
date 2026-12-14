@@ -107,6 +107,11 @@ function Index() {
   const [loadingDemo, setLoadingDemo] = useState(false);
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [chatScope, setChatScope] = useState<"recentes" | "todas" | "pasta">("todas");
+  const [noteDurations, setNoteDurations] = useState<Record<string, string>>({});
+  const [loadingTip, setLoadingTip] = useState(0);
   const [selectedType, setSelectedType] = useState("Documento");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [newNoteOpen, setNewNoteOpen] = useState(false);
@@ -190,6 +195,12 @@ function Index() {
   }
 
   useEffect(() => {
+    if (!materialsLoading) return;
+    const timer = window.setInterval(() => setLoadingTip((value) => value + 1), 4000);
+    return () => window.clearInterval(timer);
+  }, [materialsLoading]);
+
+  useEffect(() => {
     const refresh = () => setFoldersVersion((value) => value + 1);
     window.addEventListener("pineapple-folders-changed", refresh);
     return () => window.removeEventListener("pineapple-folders-changed", refresh);
@@ -265,6 +276,35 @@ function Index() {
         setDashboardProgress(
           Object.fromEntries((progressRows ?? []).map((row) => [row.material_id, row.progress])),
         );
+        const { data: outputRows } = await supabase
+          .from("material_outputs")
+          .select("material_id, summary, transcript")
+          .eq("user_id", user.id)
+          .in(
+            "material_id",
+            data.map((item) => item.id),
+          );
+        const durations: Record<string, string> = {};
+        for (const row of outputRows ?? []) {
+          const stamps = [
+            ...(row.transcript ?? "").matchAll(/\[(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\]/g),
+          ];
+          const last = stamps[stamps.length - 1];
+          if (last) {
+            const total = Number(last[1] ?? 0) * 3600 + Number(last[2]) * 60 + Number(last[3]);
+            if (total > 0) {
+              const minutes = Math.floor(total / 60);
+              const seconds = String(total % 60).padStart(2, "0");
+              durations[row.material_id] = `${minutes}:${seconds} de áudio`;
+              continue;
+            }
+          }
+          const words = (row.summary ?? "").trim().split(/\s+/).filter(Boolean).length;
+          if (words >= 40) {
+            durations[row.material_id] = `≈${Math.max(1, Math.round(words / 180))} min de leitura`;
+          }
+        }
+        setNoteDurations(durations);
       });
   }, [user.id]);
 
@@ -800,13 +840,29 @@ function Index() {
     navigate({ to: "/material/$materialId", params: { materialId: savedMaterial.id } });
   }
 
-  // Barra de chat da home: pergunta sobre TODAS as notas na tela /ask.
+  // Barra de chat da home com escopo: recentes, todas ou pasta selecionada.
+  // O escopo vai junto da pergunta para a tela /ask responder só com
+  // base nas notas escolhidas.
   function askNotes(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = chatQuestion.trim();
     if (!question) return;
     setChatQuestion("");
-    navigate({ to: "/ask", search: { pergunta: question } });
+    let scoped = question;
+    if (chatScope === "recentes") {
+      const titles = dashboardMaterials.slice(0, 5).map((material) => `“${material.title}”`);
+      if (titles.length) {
+        scoped = `Responda usando apenas minhas notas mais recentes: ${titles.join(", ")}.\n\n${question}`;
+      }
+    } else if (chatScope === "pasta" && activeFolder) {
+      const titles = dashboardMaterials
+        .filter((material) => folderAssignments[material.id] === activeFolder.id)
+        .map((material) => `“${material.title}”`);
+      scoped = titles.length
+        ? `Responda usando apenas as notas da pasta “${activeFolder.name}”: ${titles.join(", ")}.\n\n${question}`
+        : `Responda usando apenas as notas da pasta “${activeFolder.name}” (a pasta ainda está vazia).\n\n${question}`;
+    }
+    navigate({ to: "/ask", search: { pergunta: scoped.slice(0, 2000) } });
   }
 
   const isAdmin = profile?.role === "admin";
@@ -842,6 +898,20 @@ function Index() {
       toast.success("Pineapple Note instalado no seu dispositivo.");
     setInstallPrompt(null);
   }
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (folderMenuOpen) setFolderMenuOpen(false);
+      else if (searchOpen || search) {
+        setSearch("");
+        setSearchOpen(false);
+      } else if (newNoteOpen && !recording && !uploadingMaterial) closeNewNote();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // closeNewNote é estável o bastante para este atalho
+  }, [folderMenuOpen, searchOpen, search, newNoteOpen, recording, uploadingMaterial]);
+
   const currentHour = new Date().getHours();
   const greeting = currentHour < 12 ? "Bom dia" : currentHour < 18 ? "Boa tarde" : "Boa noite";
 
@@ -1131,18 +1201,44 @@ function Index() {
           </div>
         </div>
 
-        <div className="relative mt-4">
+        <div
+          className={`relative mt-4 transition-all duration-300 ${
+            searchOpen || search ? "w-full" : "w-44 max-w-full sm:w-56"
+          }`}
+        >
           <Search
             className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9CA3AF]"
             size={18}
           />
           <input
+            ref={searchInputRef}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
+            onFocus={() => setSearchOpen(true)}
+            onBlur={() => setSearchOpen(false)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                setSearch("");
+                event.currentTarget.blur();
+              }
+            }}
             aria-label="Buscar notas"
             placeholder="Buscar notas"
-            className="h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-11 pr-4 text-[15px] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+            className="h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-11 pr-11 text-[15px] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
           />
+          {search && (
+            <button
+              type="button"
+              aria-label="Limpar busca"
+              onClick={() => {
+                setSearch("");
+                searchInputRef.current?.focus();
+              }}
+              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#6B7280] transition hover:bg-[#F3F4F8]"
+            >
+              <X size={16} />
+            </button>
+          )}
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo">
@@ -1174,6 +1270,19 @@ function Index() {
             className="mt-4 overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white"
             aria-label="Carregando notas"
           >
+            <p
+              className="border-b border-[#E5E7EB] px-4 py-3 text-sm text-[#6B7280] sm:px-5"
+              aria-live="polite"
+            >
+              {
+                [
+                  "Carregando suas notas…",
+                  "Dica: use a busca para filtrar pelo título da nota.",
+                  "Dica: o chat abaixo pode responder só sobre uma pasta.",
+                  "Dica: aperte Esc para fechar menus e limpar a busca.",
+                ][loadingTip % 4]
+              }
+            </p>
             {[1, 2, 3, 4].map((item) => (
               <div
                 key={item}
@@ -1214,7 +1323,10 @@ function Index() {
                       </strong>
                       <span className="mt-0.5 block truncate text-[13px] text-[#6B7280]">
                         {new Date(material.created_at).toLocaleDateString("pt-BR")} ·{" "}
-                        {sourceLabel(material.source_type)} ·{" "}
+                        {sourceLabel(material.source_type)}
+                        {noteDurations[material.id]
+                          ? ` · ${noteDurations[material.id]}`
+                          : ""} ·{" "}
                         {material.status === "ready"
                           ? progress > 0
                             ? `${progress}% concluído`
@@ -1245,9 +1357,21 @@ function Index() {
                 ? "Grave uma aula, envie um arquivo ou cole um link para criar sua primeira nota."
                 : "Nenhuma nota corresponde à busca ou ao filtro. Tente outro termo."}
             </p>
-            {dashboardMaterials.length === 0 && (
+            {dashboardMaterials.length === 0 ? (
               <Button className="mt-5" onClick={() => openNewNote("menu")}>
                 <Plus size={16} /> Criar nota
+              </Button>
+            ) : (
+              <Button
+                className="mt-5"
+                variant="outline"
+                onClick={() => {
+                  setSearch("");
+                  setTypeFilter("all");
+                  setFolderFilter(null);
+                }}
+              >
+                Limpar busca e filtros
               </Button>
             )}
           </div>
@@ -1260,23 +1384,65 @@ function Index() {
 
       <form
         onSubmit={askNotes}
-        className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-3xl items-center gap-2 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] md:bottom-6 md:left-[6.5rem]"
+        className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl rounded-[28px] border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] md:bottom-6 md:left-[6.5rem]"
       >
-        <input
-          value={chatQuestion}
-          onChange={(event) => setChatQuestion(event.target.value)}
-          aria-label="Pergunte qualquer coisa sobre suas notas"
-          placeholder="Pergunte qualquer coisa sobre suas notas..."
-          className="h-11 min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-[#9CA3AF] sm:px-4"
-        />
-        <button
-          type="submit"
-          disabled={!chatQuestion.trim()}
-          aria-label="Enviar pergunta"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white transition hover:opacity-90 disabled:opacity-40"
+        <div
+          className="flex flex-wrap items-center gap-1 px-2 pb-1 pt-1"
+          role="group"
+          aria-label="Escopo da pergunta"
         >
-          <ArrowUp size={20} strokeWidth={2.4} />
-        </button>
+          <span className="text-xs font-medium text-[#9CA3AF]">Perguntar sobre:</span>
+          {(
+            [
+              ["recentes", "Recentes"],
+              ["todas", "Todas as notas"],
+              ["pasta", activeFolder ? `Pasta “${activeFolder.name}”` : "Pasta selecionada"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={chatScope === value}
+              disabled={value === "pasta" && !activeFolder}
+              title={
+                value === "pasta" && !activeFolder
+                  ? "Selecione uma pasta em Minhas notas primeiro"
+                  : undefined
+              }
+              onClick={() => setChatScope(value)}
+              className={`h-8 max-w-full truncate rounded-full px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                chatScope === value
+                  ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
+                  : "bg-[#F3F4F8] text-[#374151] hover:bg-[#EDE9FE]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <input
+            value={chatQuestion}
+            onChange={(event) => setChatQuestion(event.target.value)}
+            aria-label="Pergunte qualquer coisa sobre suas notas"
+            placeholder={
+              chatScope === "recentes"
+                ? "Pergunte sobre suas notas recentes..."
+                : chatScope === "pasta" && activeFolder
+                  ? `Pergunte sobre a pasta “${activeFolder.name}”...`
+                  : "Pergunte qualquer coisa sobre suas notas..."
+            }
+            className="h-11 min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-[#9CA3AF] sm:px-4"
+          />
+          <button
+            type="submit"
+            disabled={!chatQuestion.trim()}
+            aria-label="Enviar pergunta"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white transition hover:opacity-90 disabled:opacity-40"
+          >
+            <ArrowUp size={20} strokeWidth={2.4} />
+          </button>
+        </div>
       </form>
 
       {newNoteOpen && (

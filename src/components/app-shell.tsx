@@ -80,7 +80,7 @@ export function AppShell({
                   aria-label={item.label}
                   title={item.label}
                   onClick={() => void navigate({ to: item.to })}
-                  className={`group flex w-full items-center justify-center rounded-2xl px-1 py-1.5 transition hover:bg-white ${
+                  className={`group flex w-full flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 transition hover:bg-white ${
                     isActive ? "font-semibold text-[#111827]" : "font-medium text-[#374151]"
                   }`}
                 >
@@ -93,7 +93,7 @@ export function AppShell({
                   >
                     <item.icon size={21} strokeWidth={isActive ? 2.3 : 2} />
                   </span>
-                  <span className="sr-only">{item.label}</span>
+                  <span className="text-[11px] leading-none">{item.label}</span>
                 </button>
               );
             })}

@@ -27,6 +27,7 @@ import {
   Presentation,
   RotateCcw,
   RotateCw,
+  Flag,
   Share2,
   ThumbsDown,
   ThumbsUp,
@@ -41,12 +42,23 @@ import { MascotLoading } from "@/components/mascot-loading";
 import { MindMap } from "@/components/mind-map";
 import { VideoOverview, type VideoScene } from "@/components/video-overview";
 import {
+  copyText,
   downloadTextFile,
+  flashcardsCsv,
+  flashcardsPrintHtml,
+  noteHtmlDocument,
   noteMarkdown,
+  notePlainText,
   notePrintHtml,
   printHtml,
+  quizCsv,
+  quizPrintHtml,
   safeFilename,
 } from "@/lib/export-note";
+import { LoadingTips } from "@/components/loading-tips";
+import { richTextClassName } from "@/components/rich-text-editor";
+import { REPORT_REASONS, submitNoteReport } from "@/lib/note-reports";
+import { loadRichSummary, sanitizeRichHtml } from "@/lib/rich-text";
 import { TRANSLATE_LANGUAGES } from "@/lib/languages";
 import { convertToWav16k, needsAudioConversion } from "@/lib/audio-convert";
 import {
@@ -440,6 +452,11 @@ function MaterialPage() {
   const [cardOrder, setCardOrder] = useState<number[]>([]);
   const [cardResults, setCardResults] = useState<Record<number, boolean>>({});
   const [translatedTranscript, setTranslatedTranscript] = useState("");
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState<string>(REPORT_REASONS[0]);
+  const [reportDetails, setReportDetails] = useState("");
+  const [sendingReport, setSendingReport] = useState(false);
+  const [richSummaryHtml, setRichSummaryHtml] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -499,6 +516,40 @@ function MaterialPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    void loadRichSummary(user.id, materialId).then(setRichSummaryHtml);
+  }, [user.id, materialId]);
+
+  // Esc fecha menus e janelas da nota.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (reportOpen) setReportOpen(false);
+      else if (shareOpen) setShareOpen(false);
+      else if (emojiOpen) setEmojiOpen(false);
+      else if (folderOpen) setFolderOpen(false);
+      else if (translateOpen) setTranslateOpen(false);
+      else if (showMindMap) setShowMindMap(false);
+      else if (addSourceOpen) setAddSourceOpen(false);
+      else if (sourceSheet) setSourceSheet(null);
+      else if (gamesOpen) setGamesOpen(false);
+      else if (editingTitle) setEditingTitle(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [
+    reportOpen,
+    shareOpen,
+    emojiOpen,
+    folderOpen,
+    translateOpen,
+    showMindMap,
+    addSourceOpen,
+    sourceSheet,
+    gamesOpen,
+    editingTitle,
+  ]);
 
   useEffect(() => {
     void supabase
@@ -715,6 +766,31 @@ function MaterialPage() {
   function downloadTranscriptFile() {
     if (!output?.transcript || !material) return;
     downloadTextFile(`${safeFilename(material.title)}-transcricao.txt`, output.transcript);
+    toast.success("Transcrição baixada.");
+  }
+
+  async function sendReport(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!material || sendingReport) return;
+    setSendingReport(true);
+    const where = await submitNoteReport({
+      materialId,
+      materialTitle: material.title,
+      reporterId: user.id,
+      reason: reportReason,
+      details: reportDetails.trim(),
+    });
+    setSendingReport(false);
+    setReportOpen(false);
+    setReportDetails("");
+    if (where === "server") {
+      toast.success("Denúncia enviada. A equipe vai analisar esta nota.");
+    } else {
+      toast.info(
+        "Denúncia guardada neste aparelho: o registro no servidor ainda não está ativo. Para urgências, fale com o suporte.",
+        { duration: 8000 },
+      );
+    }
   }
 
   async function downloadAudioFile(storagePath?: string) {
@@ -728,6 +804,7 @@ function MaterialPage() {
       return;
     }
     window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    toast.success("Download do arquivo original iniciado.");
   }
 
   /** Incorpora uma fonte extra pronta ao resumo/transcrição/tópicos da nota. */
@@ -1105,8 +1182,13 @@ function MaterialPage() {
 
   if (loading)
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[#F3F4F8] px-6">
-        <MascotLoading text="Carregando sua nota…" />
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#F3F4F8] px-6">
+        <LoadingTips text="Carregando sua nota…" />
+        <div className="mt-4 w-full max-w-md space-y-3" aria-hidden="true">
+          <div className="skeleton-shimmer h-4 w-3/5 rounded-full" />
+          <div className="skeleton-shimmer h-4 w-full rounded-full" />
+          <div className="skeleton-shimmer h-4 w-4/5 rounded-full" />
+        </div>
       </div>
     );
   if (!material) return null;
@@ -1193,7 +1275,7 @@ function MaterialPage() {
                 className="fixed inset-0 z-20 cursor-default"
                 onClick={() => setShareOpen(false)}
               />
-              <div className="absolute right-0 z-30 mt-2 w-[min(300px,calc(100vw-2rem))] rounded-3xl border border-[#E5E7EB] bg-white p-2 shadow-[0_16px_40px_rgb(17_24_39/0.16)]">
+              <div className="absolute right-0 z-30 mt-2 max-h-[70dvh] w-[min(320px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-3xl border border-[#E5E7EB] bg-white p-2 shadow-[0_16px_40px_rgb(17_24_39/0.16)]">
                 {[
                   {
                     label: "🔗 Copiar link da nota",
@@ -1211,6 +1293,45 @@ function MaterialPage() {
                     action: () => void shareMaterial(),
                   },
                   {
+                    label: "📋 Copiar notas (texto)",
+                    action: async () => {
+                      if (!output) return toast.info("Organize a nota primeiro.");
+                      const ok = await copyText(
+                        notePlainText(material.title, output.summary, topics, output.transcript),
+                      );
+                      if (ok) toast.success("Notas copiadas em texto.");
+                      else toast.error("Seu navegador não permite copiar automaticamente.");
+                    },
+                  },
+                  {
+                    label: "📋 Copiar notas (Markdown)",
+                    action: async () => {
+                      if (!output) return toast.info("Organize a nota primeiro.");
+                      const ok = await copyText(
+                        noteMarkdown(material.title, output.summary, topics, output.transcript),
+                      );
+                      if (ok) toast.success("Notas copiadas em Markdown.");
+                      else toast.error("Seu navegador não permite copiar automaticamente.");
+                    },
+                  },
+                  {
+                    label: "📋 Copiar notas (HTML)",
+                    action: async () => {
+                      if (!output) return toast.info("Organize a nota primeiro.");
+                      const ok = await copyText(
+                        noteHtmlDocument(
+                          material.title,
+                          output.summary,
+                          topics,
+                          output.transcript,
+                          richSummaryHtml,
+                        ),
+                      );
+                      if (ok) toast.success("Notas copiadas em HTML.");
+                      else toast.error("Seu navegador não permite copiar automaticamente.");
+                    },
+                  },
+                  {
                     label: "📄 Exportar resumo (.md)",
                     action: () => {
                       if (!output) return toast.info("Organize a nota primeiro.");
@@ -1219,6 +1340,7 @@ function MaterialPage() {
                         noteMarkdown(material.title, output.summary, topics, output.transcript),
                         "text/markdown",
                       );
+                      toast.success("Resumo em Markdown baixado.");
                     },
                   },
                   {
@@ -1227,8 +1349,27 @@ function MaterialPage() {
                       if (!output) return toast.info("Organize a nota primeiro.");
                       downloadTextFile(
                         `${safeFilename(material.title)}.txt`,
-                        noteMarkdown(material.title, output.summary, topics, output.transcript),
+                        notePlainText(material.title, output.summary, topics, output.transcript),
                       );
+                      toast.success("Resumo em texto baixado.");
+                    },
+                  },
+                  {
+                    label: "🌐 Exportar resumo (.html)",
+                    action: () => {
+                      if (!output) return toast.info("Organize a nota primeiro.");
+                      downloadTextFile(
+                        `${safeFilename(material.title)}.html`,
+                        noteHtmlDocument(
+                          material.title,
+                          output.summary,
+                          topics,
+                          output.transcript,
+                          richSummaryHtml,
+                        ),
+                        "text/html",
+                      );
+                      toast.success("Resumo em HTML baixado.");
                     },
                   },
                   {
@@ -1237,15 +1378,91 @@ function MaterialPage() {
                       if (!output) return toast.info("Organize a nota primeiro.");
                       const opened = printHtml(
                         material.title,
-                        notePrintHtml(material.title, output.summary, topics, output.transcript),
+                        richSummaryHtml
+                          ? noteHtmlDocument(
+                              material.title,
+                              output.summary,
+                              topics,
+                              output.transcript,
+                              richSummaryHtml,
+                            )
+                              .replace(/^[\s\S]*?<body>/, "")
+                              .replace(/<\/body>[\s\S]*$/, "")
+                          : notePrintHtml(
+                              material.title,
+                              output.summary,
+                              topics,
+                              output.transcript,
+                            ),
                       );
                       if (!opened) toast.error("Permita pop-ups para gerar o PDF.");
+                      else toast.success("Janela de impressão aberta — salve como PDF.");
                     },
                   },
+                  ...(quiz.length
+                    ? [
+                        {
+                          label: "❓ Exportar quiz (CSV)",
+                          action: () => {
+                            downloadTextFile(
+                              `${safeFilename(material.title)}-quiz.csv`,
+                              quizCsv(quiz),
+                              "text/csv",
+                            );
+                            toast.success("Quiz em CSV baixado.");
+                          },
+                        },
+                        {
+                          label: "❓ Exportar quiz (PDF)",
+                          action: () => {
+                            const opened = printHtml(
+                              material.title,
+                              quizPrintHtml(material.title, quiz),
+                            );
+                            if (!opened) toast.error("Permita pop-ups para gerar o PDF.");
+                            else toast.success("Janela de impressão aberta — salve como PDF.");
+                          },
+                        },
+                      ]
+                    : []),
+                  ...(flashcards.length
+                    ? [
+                        {
+                          label: "🃏 Exportar flashcards (CSV)",
+                          action: () => {
+                            downloadTextFile(
+                              `${safeFilename(material.title)}-flashcards.csv`,
+                              flashcardsCsv(flashcards),
+                              "text/csv",
+                            );
+                            toast.success("Flashcards em CSV baixados.");
+                          },
+                        },
+                        {
+                          label: "🃏 Exportar flashcards (PDF)",
+                          action: () => {
+                            const opened = printHtml(
+                              material.title,
+                              flashcardsPrintHtml(material.title, flashcards),
+                            );
+                            if (!opened) toast.error("Permita pop-ups para gerar o PDF.");
+                            else toast.success("Janela de impressão aberta — salve como PDF.");
+                          },
+                        },
+                      ]
+                    : []),
                   ...(output?.transcript
                     ? [
                         {
-                          label: "🎙️ Baixar transcrição",
+                          label: "📋 Copiar transcrição",
+                          action: async () => {
+                            const ok = await copyText(output.transcript);
+                            if (ok) toast.success("Transcrição copiada.");
+                            else toast.error("Seu navegador não permite copiar automaticamente.");
+                          },
+                        },
+                        {
+                          label: "🎙️ Baixar transcrição (.txt)",
                           action: () => downloadTranscriptFile(),
                         },
                       ]
@@ -1253,7 +1470,7 @@ function MaterialPage() {
                   ...(material.source_type === "audio" || material.source_type === "video"
                     ? [
                         {
-                          label: "⬇️ Baixar arquivo original",
+                          label: "⬇️ Baixar áudio original",
                           action: () => void downloadAudioFile(),
                         },
                       ]
@@ -1809,9 +2026,16 @@ function MaterialPage() {
                   <PenLine size={15} /> Editar
                 </button>
               </div>
-              <p className="mt-4 whitespace-pre-line text-[15px] leading-7 text-[#374151]">
-                {output.summary}
-              </p>
+              {richSummaryHtml ? (
+                <div
+                  className={`mt-4 ${richTextClassName}`}
+                  dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(richSummaryHtml) }}
+                />
+              ) : (
+                <p className="mt-4 whitespace-pre-line text-[15px] leading-7 text-[#374151]">
+                  {output.summary}
+                </p>
+              )}
               {topics.length > 0 && (
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {topics.map((topic, index) => (
@@ -2274,6 +2498,13 @@ function MaterialPage() {
           </button>
           <button
             type="button"
+            onClick={() => setReportOpen(true)}
+            className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:px-4"
+          >
+            <Flag size={16} className="text-[#7C3AED]" /> Denunciar nota
+          </button>
+          <button
+            type="button"
             onClick={() => void deleteMaterial()}
             className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#FECACA] bg-white px-3.5 text-sm font-medium text-[#DC2626] transition hover:bg-[#FEF2F2] sm:px-4"
           >
@@ -2285,6 +2516,84 @@ function MaterialPage() {
       <p className="mt-8 text-center text-xs text-[#9CA3AF]">
         Pineapple Note · Desenvolvido pela Decode Analytics
       </p>
+
+      {reportOpen && (
+        <div
+          className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="report-title"
+          onClick={() => setReportOpen(false)}
+        >
+          <form
+            onSubmit={(event) => void sendReport(event)}
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[94dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[24px] sm:p-8"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <h2 id="report-title" className="text-xl font-semibold tracking-tight">
+                Denunciar nota
+              </h2>
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                aria-label="Fechar"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+              >
+                <X size={19} />
+              </button>
+            </div>
+            <p className="mt-1 text-sm text-[#6B7280]">
+              Conte o problema com “{material.title}”. Denúncias de direitos autorais (DMCA) também
+              entram por aqui.
+            </p>
+            <label className="mt-5 block text-sm font-semibold" htmlFor="report-reason">
+              Motivo
+            </label>
+            <select
+              id="report-reason"
+              value={reportReason}
+              onChange={(event) => setReportReason(event.target.value)}
+              className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#A855F7]"
+            >
+              {REPORT_REASONS.map((reason) => (
+                <option key={reason} value={reason}>
+                  {reason}
+                </option>
+              ))}
+            </select>
+            <label className="mt-4 block text-sm font-semibold" htmlFor="report-details">
+              Detalhes (opcional)
+            </label>
+            <textarea
+              id="report-details"
+              value={reportDetails}
+              onChange={(event) => setReportDetails(event.target.value)}
+              maxLength={2000}
+              rows={4}
+              placeholder="Explique o que está errado, com links se tiver…"
+              className="mt-2 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 py-3 text-[15px] outline-none focus:border-[#A855F7]"
+            />
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-5 text-sm font-semibold transition hover:bg-[#F9FAFB]"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={sendingReport}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+              >
+                {sendingReport && <Loader2 className="animate-spin" size={17} />}
+                {sendingReport ? "Enviando…" : "Enviar denúncia"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {translateOpen && output && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
