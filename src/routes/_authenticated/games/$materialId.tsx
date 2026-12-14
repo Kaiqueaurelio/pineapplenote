@@ -2,7 +2,9 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Heart, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { MascotLoading } from "@/components/mascot-loading";
+import { LoadingTips } from "@/components/loading-tips";
+import { FlashcardsDeck } from "@/components/flashcards-deck";
+import { BlurtGame, FeynmanGame, MemoryPalaceGame, SpeedReadGame } from "@/components/extra-games";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json, Tables } from "@/integrations/supabase/types";
 
@@ -43,27 +45,45 @@ function shuffle<T>(items: T[]): T[] {
 
 export const Route = createFileRoute("/_authenticated/games/$materialId")({
   head: () => ({ meta: [{ title: "Jogos de estudo — Pineapple Note" }] }),
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { jogo?: "combinar" | "gravidade" | "blocos" | "cobrinha" | undefined } => ({
-    jogo:
-      search.jogo === "gravidade" ||
-      search.jogo === "blocos" ||
-      search.jogo === "cobrinha" ||
-      search.jogo === "combinar"
-        ? search.jogo
-        : undefined,
+  validateSearch: (search: Record<string, unknown>): { jogo?: GameMode | undefined } => ({
+    jogo: GAME_MODES.includes(search.jogo as GameMode) ? (search.jogo as GameMode) : undefined,
   }),
   component: GamesPage,
 });
 
-type GameMode = "combinar" | "gravidade" | "blocos" | "cobrinha";
+type GameMode =
+  | "flashcards"
+  | "combinar"
+  | "gravidade"
+  | "blocos"
+  | "cobrinha"
+  | "blurt"
+  | "leitura"
+  | "feynman"
+  | "palacio";
+
+const GAME_MODES: GameMode[] = [
+  "flashcards",
+  "combinar",
+  "gravidade",
+  "blocos",
+  "cobrinha",
+  "blurt",
+  "leitura",
+  "feynman",
+  "palacio",
+];
 
 const GAMES: { id: GameMode; label: string; emoji: string; detail: string }[] = [
-  { id: "combinar", label: "Jogo de combinar", emoji: "🧩", detail: "Ache pergunta e resposta" },
+  { id: "flashcards", label: "Flashcards", emoji: "🃏", detail: "Vire, embaralhe e edite" },
+  { id: "combinar", label: "Combinar cartas", emoji: "🧩", detail: "Pares contra o relógio" },
   { id: "gravidade", label: "Jogo da gravidade", emoji: "🪐", detail: "Responda antes de cair" },
   { id: "blocos", label: "Jogo de blocos", emoji: "🧱", detail: "Quebre a parede acertando" },
   { id: "cobrinha", label: "Jogo da cobrinha", emoji: "🐍", detail: "Coma a resposta certa" },
+  { id: "blurt", label: "Blurt", emoji: "🗣️", detail: "Despeje o que lembra" },
+  { id: "leitura", label: "Leitura rápida", emoji: "⚡", detail: "RSVP em palavras/min" },
+  { id: "feynman", label: "Tutor Feynman", emoji: "🧑‍🏫", detail: "Ensine para aprender" },
+  { id: "palacio", label: "Palácio da memória", emoji: "🏰", detail: "Conceitos por cômodo" },
 ];
 
 function GamesPage() {
@@ -100,6 +120,14 @@ function GamesPage() {
   );
   const hasData = pairs.length >= 3;
 
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") navigate({ to: "/material/$materialId", params: { materialId } });
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate, materialId]);
+
   return (
     <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
       <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
@@ -112,7 +140,10 @@ function GamesPage() {
           >
             <ArrowLeft size={20} />
           </button>
-          <h1 className="min-w-0 flex-1 truncate text-center text-lg font-bold">Jogos de estudo</h1>
+          <div className="min-w-0 flex-1 text-center">
+            <h1 className="truncate text-lg font-bold">Jogos de estudo</h1>
+            <p className="text-[11px] font-semibold text-[#7C3AED]">Gratuitos e ilimitados 🍍</p>
+          </div>
           <button
             type="button"
             onClick={() => setRound((value) => value + 1)}
@@ -126,7 +157,7 @@ function GamesPage() {
 
       <main className="mx-auto w-full max-w-4xl px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-6 sm:px-6">
         <div
-          className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4"
+          className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3"
           role="tablist"
           aria-label="Jogos"
         >
@@ -164,7 +195,7 @@ function GamesPage() {
         </div>
 
         {!loaded ? (
-          <MascotLoading text="Preparando os jogos…" />
+          <LoadingTips text="Preparando os jogos…" />
         ) : !hasData ? (
           <section className="mt-6 rounded-3xl border border-[#E5E7EB] bg-white px-4 py-12 text-center sm:px-6 sm:py-14">
             <p className="text-6xl" aria-hidden="true">
@@ -185,6 +216,27 @@ function GamesPage() {
           </section>
         ) : (
           <div key={`${mode}-${round}`} className="mt-6">
+            {mode === "flashcards" && (
+              <FlashcardsDeck
+                materialId={materialId}
+                userId={user.id}
+                initialCards={
+                  flashcards.length
+                    ? flashcards
+                    : pairs.map((pair) => ({ question: pair.term, answer: pair.definition }))
+                }
+              />
+            )}
+            {mode === "blurt" && (
+              <BlurtGame materialId={materialId} concepts={pairs.map((pair) => pair.term)} />
+            )}
+            {mode === "leitura" && (
+              <SpeedReadGame
+                text={[output?.summary ?? "", output?.transcript ?? ""].join(" ").trim()}
+              />
+            )}
+            {mode === "feynman" && <FeynmanGame materialId={materialId} pairs={pairs} />}
+            {mode === "palacio" && <MemoryPalaceGame pairs={pairs} />}
             {mode === "combinar" && <MatchGame pairs={pairs} />}
             {mode === "gravidade" && <GravityGame pairs={pairs} quiz={quiz} />}
             {mode === "blocos" && <BlocksGame pairs={pairs} quiz={quiz} />}
@@ -268,6 +320,14 @@ function MatchGame({ pairs }: { pairs: Pair[] }) {
   const [mistakes, setMistakes] = useState(0);
   const [seed, setSeed] = useState(0);
   void seed;
+  const [seconds, setSeconds] = useState(0);
+  const finishedRef = useRef(false);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!finishedRef.current) setSeconds((value) => value + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const choose = (pair: number, side: string) => {
     if (matched.includes(pair)) return;
@@ -284,20 +344,23 @@ function MatchGame({ pairs }: { pairs: Pair[] }) {
   };
 
   const finished = matched.length === cards.length && cards.length > 0;
+  finishedRef.current = finished;
+  const clock = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
   return (
     <section className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-7">
       <ScoreBar
         score={matched.length * 100 - mistakes * 20}
-        label={`${matched.length} de ${cards.length} pares · ${mistakes} erros`}
+        label={`${matched.length} de ${cards.length} pares · ${mistakes} erros · ⏱ ${clock}`}
       />
       {finished ? (
         <EndCard
           title="Você combinou tudo! 🎉"
-          text={`Todos os ${cards.length} pares encontrados com ${mistakes} ${mistakes === 1 ? "erro" : "erros"}.`}
+          text={`Todos os ${cards.length} pares encontrados em ${clock}, com ${mistakes} ${mistakes === 1 ? "erro" : "erros"}.`}
           onRestart={() => {
             setMatched([]);
             setMistakes(0);
+            setSeconds(0);
             setSelected(null);
             setSeed((value) => value + 1);
           }}
