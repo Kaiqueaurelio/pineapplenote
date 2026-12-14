@@ -1,5 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { extractText as extractPdfText, getDocumentProxy } from "npm:unpdf@1";
+import { strFromU8, unzipSync } from "npm:fflate@0.8";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,18 +32,6 @@ function json(body: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-function extractText(data: unknown) {
-  const candidates = (data as { candidates?: unknown[] })?.candidates;
-  for (const candidate of Array.isArray(candidates) ? candidates : []) {
-    const parts = (candidate as { content?: { parts?: unknown[] } })?.content?.parts;
-    for (const part of Array.isArray(parts) ? parts : []) {
-      const text = (part as { text?: unknown })?.text;
-      if (typeof text === "string" && text.trim()) return text;
-    }
-  }
-  throw new Error("O serviço de IA não retornou conteúdo.");
 }
 
 const studySchema = {
@@ -209,43 +199,6 @@ async function readLimitedText(response: Response, maxBytes: number): Promise<st
   return new TextDecoder().decode(bytes);
 }
 
-async function uploadToGemini(
-  apiKey: string,
-  bytes: Uint8Array,
-  mimeType: string,
-  displayName: string,
-) {
-  const start = await fetch("https://generativelanguage.googleapis.com/upload/v1beta/files", {
-    method: "POST",
-    headers: {
-      "x-goog-api-key": apiKey,
-      "X-Goog-Upload-Protocol": "resumable",
-      "X-Goog-Upload-Command": "start",
-      "X-Goog-Upload-Header-Content-Length": String(bytes.byteLength),
-      "X-Goog-Upload-Header-Content-Type": mimeType || "application/octet-stream",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ file: { display_name: displayName.slice(0, 512) } }),
-  });
-  if (!start.ok) throw new Error("Falha ao enviar o arquivo para transcrição.");
-  const uploadUrl =
-    start.headers.get("x-goog-upload-url") ?? start.headers.get("X-Goog-Upload-URL");
-  if (!uploadUrl) throw new Error("Falha ao enviar o arquivo para transcrição.");
-
-  const upload = await fetch(uploadUrl, {
-    method: "POST",
-    headers: {
-      "Content-Length": String(bytes.byteLength),
-      "X-Goog-Upload-Offset": "0",
-      "X-Goog-Upload-Command": "upload, finalize",
-    },
-    body: bytes,
-  });
-  const data = await upload.json();
-  if (!upload.ok) throw new Error("Falha ao enviar o arquivo para transcrição.");
-  return { uri: String(data?.file?.uri ?? ""), name: String(data?.file?.name ?? "") };
-}
-
 function normalizeMime(mime: string): string {
   const base = (mime || "").split(";")[0].trim().toLowerCase();
   const map: Record<string, string> = {
@@ -260,41 +213,106 @@ function normalizeMime(mime: string): string {
   return map[base] ?? base;
 }
 
-async function waitGeminiFileActive(apiKey: string, fileName: string) {
-  if (!fileName) return;
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileName}`, {
-      headers: { "x-goog-api-key": apiKey },
-    });
-    if (!response.ok) return;
-    const data = await response.json();
-    const state = data?.state ?? data?.file?.state;
-    if (state === "ACTIVE" || !state) return;
-    if (state === "FAILED") throw new Error("Não foi possível preparar este arquivo.");
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-  }
-  throw new Error("O arquivo ainda está sendo preparado. Tente processar novamente em instantes.");
+function decodeXmlEntities(text: string) {
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&amp;/g, "&");
 }
 
-async function generateStudyGemini(apiKey: string, contents: unknown[]) {
-  const response = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-    {
-      method: "POST",
-      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents,
-        generationConfig: {
-          thinkingConfig: { thinkingLevel: "medium" },
-          responseMimeType: "application/json",
-          responseSchema: studySchema,
-        },
-      }),
-    },
-  );
-  const data = await response.json();
-  if (!response.ok) throw new Error("Falha ao processar o arquivo. Tente novamente em instantes.");
-  return JSON.parse(extractText(data)) as StudyPayload;
+function xmlToText(xml: string) {
+  return decodeXmlEntities(
+    xml
+      .replace(/<\/(?:w:p|a:p|w:tr)>/g, "\n")
+      .replace(/<w:tab[^>]*\/>/g, " ")
+      .replace(/<[^>]+>/g, " "),
+  )
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n+/g, "\n")
+    .trim();
+}
+
+// DOCX/PPTX são ZIP com XML: extrai o texto sem serviço externo.
+function extractOfficeText(bytes: Uint8Array, kind: "docx" | "pptx") {
+  let files: Record<string, Uint8Array>;
+  try {
+    files = unzipSync(bytes);
+  } catch {
+    throw new Error("Não foi possível abrir este arquivo. Confira se ele não está corrompido.");
+  }
+  const names = Object.keys(files)
+    .filter((name) =>
+      kind === "docx"
+        ? /^word\/(document|header\d*|footer\d*)\.xml$/.test(name)
+        : /^ppt\/slides\/slide\d+\.xml$/.test(name),
+    )
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const text = names
+    .map((name) => xmlToText(strFromU8(files[name])))
+    .filter(Boolean)
+    .join("\n\n")
+    .trim();
+  if (!text) throw new Error("Não encontramos texto neste arquivo.");
+  return text.slice(0, 180000);
+}
+
+async function extractPdf(bytes: Uint8Array) {
+  try {
+    const pdf = await getDocumentProxy(bytes);
+    const { text } = await extractPdfText(pdf, { mergePages: true });
+    const cleaned = (Array.isArray(text) ? text.join("\n") : text).trim();
+    if (!cleaned)
+      throw new Error(
+        "Este PDF não tem texto selecionável (parece digitalizado como imagem). Envie um PDF com texto ou cole o conteúdo como nota de texto.",
+      );
+    return cleaned.slice(0, 180000);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("texto selecionável")) throw error;
+    throw new Error(
+      "Não foi possível ler este PDF. Confira se ele não está corrompido ou protegido por senha.",
+    );
+  }
+}
+
+// ASR hospedado da NVIDIA (NVCF): mesma NVIDIA_API_KEY, formatos WAV/OGG/OPUS/FLAC.
+const NVIDIA_ASR_URL =
+  "https://1598d209-5e27-4d3c-8079-4751568b1081.invocation.api.nvcf.nvidia.com/v1/audio/transcriptions";
+
+async function transcribeWithNvidia(
+  apiKey: string,
+  bytes: Uint8Array,
+  mimeType: string,
+  title: string,
+) {
+  const extension = mimeType.includes("wav")
+    ? "wav"
+    : mimeType.includes("flac")
+      ? "flac"
+      : mimeType.includes("opus")
+        ? "opus"
+        : "ogg";
+  const form = new FormData();
+  form.append("file", new Blob([bytes as BlobPart], { type: mimeType }), `audio.${extension}`);
+  form.append("language", "pt-BR");
+  form.append("word_time_offsets", "false");
+  const response = await fetch(Deno.env.get("NVIDIA_ASR_URL")?.trim() || NVIDIA_ASR_URL, {
+    method: "POST",
+    signal: AbortSignal.timeout(120_000),
+    headers: { Authorization: `Bearer ${apiKey}` },
+    body: form,
+  });
+  const data = await response.json().catch(() => null);
+  const text =
+    data?.text ?? data?.transcript ?? data?.results?.[0]?.alternatives?.[0]?.transcript ?? "";
+  if (!response.ok || typeof text !== "string" || !text.trim())
+    throw new Error(
+      `Não foi possível transcrever “${title}” no servidor. Grave pelo aplicativo (a transcrição acontece no navegador) ou envie o áudio em WAV, OGG, OPUS ou FLAC.`,
+    );
+  return text.trim().slice(0, 180000);
 }
 
 Deno.serve(async (req) => {
@@ -338,18 +356,16 @@ Deno.serve(async (req) => {
         })
       : supabase;
 
-  const nvidiaKey = Deno.env.get("NVIDIA_API_KEY");
-  // GEMINI_API_KEY é opcional e só serve de reserva para transcrever
-  // áudio/vídeo e ler PDF/DOC/PPT, que a API de texto da NVIDIA não lê.
-  const geminiKey = Deno.env.get("GEMINI_API_KEY");
-  if (!nvidiaKey && !geminiKey)
-    return json({ error: "NVIDIA_API_KEY não configurada no servidor." }, 503);
+  const nvidiaKey = Deno.env.get("NVIDIA_API_KEY") ?? Deno.env.get("NVIDIA");
+  if (!nvidiaKey) return json({ error: "NVIDIA_API_KEY não configurada no servidor." }, 503);
 
   let processingMaterialId: string | null = null;
   let materialOwnerId = user.id;
 
   try {
-    const { materialId, language: requestedLanguage } = await req.json();
+    const { materialId, language: requestedLanguage, transcriptText } = await req.json();
+    const providedTranscript =
+      typeof transcriptText === "string" ? transcriptText.trim().slice(0, 180000) : "";
     const language =
       typeof requestedLanguage === "string" &&
       requestedLanguage.trim() &&
@@ -375,8 +391,8 @@ Deno.serve(async (req) => {
       .eq("id", material.id)
       .eq("user_id", materialOwnerId);
 
-    let contents: unknown[] | null = null;
     let textPrompt: string | null = null;
+    let sourceTranscript = "";
 
     if (material.source_type === "url") {
       let pageUrl = validateImportUrl(material.storage_path);
@@ -433,55 +449,62 @@ ${textContent}`;
       if (material.mime_type && !allowedMime.test(material.mime_type))
         throw new Error("Formato de arquivo não aceito para processamento.");
       const mimeType = normalizeMime(material.mime_type || "application/octet-stream");
-      if (mimeType === "text/plain" || mimeType === "text/markdown") {
-        const textContent = new TextDecoder().decode(bytes).trim().slice(0, 180000);
-        if (!textContent) throw new Error("Não encontramos texto neste arquivo.");
-        textPrompt = `Transforme o conteúdo abaixo em um material de estudo completo. Gere um resumo claro, 5 a 10 tópicos, 8 a 15 flashcards e 5 a 10 questões de múltipla escolha. O campo transcript deve conter o texto-fonte. Preserve fatos e não invente informações.${languageInstruction}
+      const extension = material.storage_path.split(".").pop()?.toLowerCase() ?? "";
+      let textContent = "";
+      let sourceLabel = "conteúdo";
+      if (providedTranscript) {
+        // Transcrição feita no navegador durante a gravação.
+        textContent = providedTranscript;
+        sourceTranscript = providedTranscript;
+        sourceLabel = "transcrição da gravação";
+      } else if (mimeType === "text/plain" || mimeType === "text/markdown") {
+        textContent = new TextDecoder().decode(bytes).trim().slice(0, 180000);
+        sourceLabel = "texto do arquivo";
+      } else if (mimeType === "application/pdf" || extension === "pdf") {
+        textContent = await extractPdf(bytes);
+        sourceLabel = "texto extraído do PDF";
+      } else if (extension === "docx" || mimeType.includes("wordprocessingml")) {
+        textContent = extractOfficeText(bytes, "docx");
+        sourceLabel = "texto extraído do documento";
+      } else if (extension === "pptx" || mimeType.includes("presentationml")) {
+        textContent = extractOfficeText(bytes, "pptx");
+        sourceLabel = "texto extraído dos slides";
+      } else if (
+        extension === "doc" ||
+        extension === "ppt" ||
+        mimeType === "application/msword" ||
+        mimeType === "application/vnd.ms-powerpoint"
+      ) {
+        throw new Error(
+          "Arquivos .doc e .ppt antigos não são lidos. Converta para PDF, DOCX ou PPTX e envie de novo.",
+        );
+      } else if (mimeType.startsWith("audio/")) {
+        if (!/(wav|ogg|opus|flac)/.test(mimeType))
+          throw new Error(
+            "Este formato de áudio não é transcrito no servidor. Grave pelo aplicativo (a transcrição acontece no navegador) ou envie o áudio em WAV, OGG, OPUS ou FLAC.",
+          );
+        textContent = await transcribeWithNvidia(nvidiaKey, bytes, mimeType, material.title);
+        sourceTranscript = textContent;
+        sourceLabel = "transcrição do áudio";
+      } else if (mimeType.startsWith("video/")) {
+        throw new Error(
+          "Vídeo não é transcrito no servidor só com a chave NVIDIA. Grave o áudio pelo aplicativo ou envie a faixa de áudio em WAV, OGG, OPUS ou FLAC.",
+        );
+      } else {
+        throw new Error("Formato de arquivo não aceito para processamento.");
+      }
+      if (!textContent) throw new Error("Não encontramos texto neste arquivo.");
+      textPrompt = `Transforme o conteúdo abaixo (${sourceLabel}) em um material de estudo completo. Gere um resumo claro, 5 a 10 tópicos, 8 a 15 flashcards e 5 a 10 questões de múltipla escolha. O campo transcript deve conter o texto-fonte integral, sem resumir. Preserve fatos e não invente informações.${languageInstruction}
 
 TÍTULO: ${material.title}
 
 CONTEÚDO:
 ${textContent}`;
-      } else if (!geminiKey) {
-        throw new Error(
-          "Transcrição de áudio/vídeo e leitura de PDF/DOC/PPT ainda precisam da chave GEMINI_API_KEY no servidor. Com a NVIDIA já funcionam: link, texto colado e arquivos .txt/.md.",
-        );
-      } else {
-        const uploaded = await uploadToGemini(geminiKey, bytes, mimeType, material.title);
-        if (!uploaded.uri) throw new Error("Não foi possível preparar o arquivo para análise.");
-        await waitGeminiFileActive(geminiKey, uploaded.name);
-
-        const kind =
-          material.source_type === "audio"
-            ? "áudio"
-            : material.source_type === "video"
-              ? "vídeo"
-              : "documento";
-
-        contents = [
-          {
-            role: "user",
-            parts: [
-              {
-                file_data: {
-                  mime_type: mimeType,
-                  file_uri: uploaded.uri,
-                },
-              },
-              {
-                text: `Analise este ${kind} como material acadêmico. Gere um resumo claro, 5 a 10 tópicos, 8 a 15 flashcards e 5 a 10 questões de múltipla escolha. Se houver fala, transcreva-a integralmente no campo transcript, palavra por palavra, em parágrafos, com marcadores de tempo [mm:ss] a cada trecho de cerca de 30 segundos; não resuma a transcrição. Preserve fatos, nomes, fórmulas e termos técnicos; não invente informações.${languageInstruction}`,
-              },
-            ],
-          },
-        ];
-      }
     }
 
-    const output = textPrompt
-      ? nvidiaKey
-        ? await generateStudyNvidia(nvidiaKey, textPrompt)
-        : await generateStudyGemini(geminiKey!, [{ role: "user", parts: [{ text: textPrompt }] }])
-      : await generateStudyGemini(geminiKey!, contents!);
+    if (!textPrompt) throw new Error("Não foi possível preparar o conteúdo para análise.");
+    const output = await generateStudyNvidia(nvidiaKey, textPrompt);
+    if (sourceTranscript) output.transcript = sourceTranscript;
 
     const { error: outputError } = await db.from("material_outputs").upsert(
       {

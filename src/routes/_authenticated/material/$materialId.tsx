@@ -622,8 +622,18 @@ function MaterialPage() {
       ),
     );
 
+    let transcriptText = "";
+    try {
+      transcriptText = window.localStorage.getItem(`pineapple-transcript-${materialId}`) ?? "";
+    } catch {
+      transcriptText = "";
+    }
     const request = supabase.functions.invoke("process-material", {
-      body: { materialId, language: languageOf(user.id, materialId) },
+      body: {
+        materialId,
+        language: languageOf(user.id, materialId),
+        ...(transcriptText ? { transcriptText } : {}),
+      },
     });
     const { data, error } = await Promise.race([request, timeout]);
 

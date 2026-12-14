@@ -78,6 +78,22 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Index,
 });
 
+type SpeechRecognitionLike = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult:
+    | ((event: {
+        resultIndex: number;
+        results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+      }) => void)
+    | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -137,6 +153,15 @@ function Index() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const speechRef = useRef<SpeechRecognitionLike | null>(null);
+  const liveTranscriptRef = useRef("");
+  const [liveTranscript, setLiveTranscript] = useState("");
+  const speechSupported =
+    typeof window !== "undefined" &&
+    Boolean(
+      (window as unknown as Record<string, unknown>).SpeechRecognition ??
+      (window as unknown as Record<string, unknown>).webkitSpeechRecognition,
+    );
   const recordingChunksRef = useRef<Blob[]>([]);
   const recordingTimerRef = useRef<number | null>(null);
 
@@ -425,6 +450,12 @@ function Index() {
         if (event.data.size > 0) recordingChunksRef.current.push(event.data);
       };
       recorder.onstop = () => {
+        try {
+          speechRef.current?.stop();
+        } catch {
+          // reconhecimento já encerrado
+        }
+        speechRef.current = null;
         const type = (recorder.mimeType || "audio/webm").split(";")[0];
         const extension = type.includes("mp4") ? "m4a" : "webm";
         const blob = new Blob(recordingChunksRef.current, { type });
@@ -460,6 +491,52 @@ function Index() {
       };
       mediaRecorderRef.current = recorder;
       recorder.start(250);
+      // Transcrição ao vivo no navegador (sem chave extra): o texto vai
+      // junto para a NVIDIA organizar. Nem todo navegador oferece isso.
+      liveTranscriptRef.current = "";
+      setLiveTranscript("");
+      const SpeechCtor = ((window as unknown as Record<string, unknown>).SpeechRecognition ??
+        (window as unknown as Record<string, unknown>).webkitSpeechRecognition) as
+        (new () => SpeechRecognitionLike) | undefined;
+      if (SpeechCtor) {
+        try {
+          const recognition = new SpeechCtor();
+          const langMap: Record<string, string> = {
+            English: "en-US",
+            Español: "es-ES",
+            Français: "fr-FR",
+            Deutsch: "de-DE",
+            Italiano: "it-IT",
+          };
+          recognition.lang = langMap[noteLanguage] ?? "pt-BR";
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.onresult = (event) => {
+            let interim = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const result = event.results[i];
+              if (result.isFinal) liveTranscriptRef.current += `${result[0].transcript} `;
+              else interim += result[0].transcript;
+            }
+            setLiveTranscript(`${liveTranscriptRef.current}${interim}`.trim());
+          };
+          recognition.onerror = () => undefined;
+          recognition.onend = () => {
+            // Alguns navegadores encerram sozinhos em pausas longas.
+            if (mediaRecorderRef.current?.state === "recording") {
+              try {
+                recognition.start();
+              } catch {
+                // já reiniciado ou sem permissão: mantém o texto coletado
+              }
+            }
+          };
+          speechRef.current = recognition;
+          recognition.start();
+        } catch {
+          speechRef.current = null;
+        }
+      }
       setSelectedType("Gravar áudio");
       setRecordingSeconds(0);
       setRecording(true);
@@ -594,6 +671,16 @@ function Index() {
     if (fileRef.current) fileRef.current.value = "";
     if (noteFolderId) assignFolder(user.id, savedMaterial.id, noteFolderId);
     setMaterialLanguage(user.id, savedMaterial.id, noteLanguage);
+    const transcript = liveTranscriptRef.current.trim();
+    if (transcript) {
+      try {
+        window.localStorage.setItem(`pineapple-transcript-${savedMaterial.id}`, transcript);
+      } catch {
+        // armazenamento cheio: a nota segue sem a transcrição local
+      }
+      liveTranscriptRef.current = "";
+      setLiveTranscript("");
+    }
     toast.success("Material salvo na sua biblioteca.");
     navigate({ to: "/material/$materialId", params: { materialId: savedMaterial.id } });
   }
@@ -1323,6 +1410,16 @@ function Index() {
                     <p className="mt-1 max-w-sm text-sm text-[#6B7280]">
                       Grave a aula ou uma explicação e o Pineapple transforma em nota organizada.
                     </p>
+                    <p className="mt-2 max-w-sm text-[13px] leading-5 text-[#6B7280]">
+                      {speechSupported
+                        ? "A transcrição acontece ao vivo neste navegador enquanto você grava."
+                        : "Este navegador não transcreve ao vivo (funciona no Chrome, Edge e Safari recentes). O áudio fica salvo, mas para organizar grave em um navegador com transcrição."}
+                    </p>
+                    {liveTranscript && (
+                      <p className="mt-3 max-h-28 w-full overflow-y-auto rounded-2xl bg-[#F3F4F8] p-3 text-left text-sm leading-6 text-[#374151]">
+                        {liveTranscript}
+                      </p>
+                    )}
                     {selectedFile && !recording && (
                       <Button
                         className="mt-6 min-h-12 w-full"
@@ -1410,7 +1507,7 @@ function Index() {
                         {selectedFile?.name ?? "Selecionar arquivo de áudio"}
                       </span>
                       <span className="text-[13px] text-[#6B7280]">
-                        MP3, M4A, WAV e outros · até 200 MB
+                        WAV, OGG, OPUS ou FLAC transcrevem no servidor · até 200 MB
                       </span>
                     </button>
                     <Button
