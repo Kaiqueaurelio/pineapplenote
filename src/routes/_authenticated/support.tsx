@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Mail } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Mail, Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { AppShell } from "@/components/app-shell";
 
@@ -10,6 +10,11 @@ export const Route = createFileRoute("/_authenticated/support")({
 });
 
 const FAQ = [
+  {
+    question: "O Pineapple Note é gratuito? Tem plano pago?",
+    answer:
+      "É gratuito e não tem plano pago: chat, quiz, flashcards, podcast, vídeo, slides e fontes extras são liberados para todo mundo, sem cartão e sem período de teste. Só podem existir limites técnicos reais (como arquivo de até 200 MB) para manter o serviço no ar.",
+  },
   {
     question: "Como crio uma nota?",
     answer:
@@ -31,9 +36,9 @@ const FAQ = [
       "Em “Minhas notas”, toque em “Todas as pastas” para criar e filtrar por pasta. Dentro de uma nota, o botão “Adicionar à pasta” coloca aquela nota na pasta que você escolher. Você também pode escolher a pasta ao criar a nota.",
   },
   {
-    question: "O chat da tela inicial responde sobre todas as notas?",
+    question: "O chat da tela inicial responde sobre quais notas?",
     answer:
-      "Sim. A barra “Pergunte qualquer coisa sobre suas notas...” busca nas suas notas organizadas e responde citando de quais notas veio a resposta. Para conversar sobre uma nota só, use “Chat com a nota” dentro dela.",
+      "Você escolhe o escopo na própria barra: notas recentes, todas as notas ou só a pasta selecionada em “Minhas notas”. A resposta cita de quais notas veio. Para conversar sobre uma nota só, use “Chat com a nota” dentro dela.",
   },
   {
     question: "Posso adicionar outra fonte a uma nota que já existe?",
@@ -43,7 +48,22 @@ const FAQ = [
   {
     question: "Como exporto ou compartilho uma nota?",
     answer:
-      "No topo da nota, “Compartilhar ou exportar” permite copiar o link, baixar o resumo em Markdown ou texto, gerar PDF pela impressão e baixar a transcrição. O link abre a nota para quem estiver logado na própria conta.",
+      "No topo da nota, “Compartilhar ou exportar” permite copiar o link e as notas em texto, Markdown ou HTML; baixar o resumo em .md, .txt ou .html; gerar PDF pela impressão; exportar quiz e flashcards em CSV ou PDF; e baixar o áudio original e a transcrição. O link abre a nota para quem estiver logado na própria conta.",
+  },
+  {
+    question: "Como edito e formato o resumo de uma nota?",
+    answer:
+      "Dentro da nota, toque em “Editar”. O editor tem barra de formatação (títulos, negrito, listas, tabela, destaque e mais) e salva sozinho enquanto você digita.",
+  },
+  {
+    question: "Como denuncio uma nota (direitos autorais/DMCA)?",
+    answer:
+      "Dentro da nota, em “Denunciar nota”, escolha o motivo — incluindo direitos autorais (DMCA) — e conte os detalhes. A equipe analisa pelo painel de administração.",
+  },
+  {
+    question: "Como excluo minha conta?",
+    answer:
+      "Em Configurações, “Excluir conta”: digite EXCLUIR e confirme sua senha. Isso apaga a conta e todas as notas, sem volta.",
   },
   {
     question: "Preciso de permissão para gravar uma aula?",
@@ -60,6 +80,22 @@ const FAQ = [
 function SupportPage() {
   const navigate = useNavigate();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [faqSearch, setFaqSearch] = useState("");
+  const normalized = faqSearch.trim().toLowerCase();
+  const visibleFaq = FAQ.filter(
+    (item) =>
+      !normalized ||
+      item.question.toLowerCase().includes(normalized) ||
+      item.answer.toLowerCase().includes(normalized),
+  );
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && faqSearch) setFaqSearch("");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [faqSearch]);
 
   return (
     <AppShell active="suporte">
@@ -70,8 +106,54 @@ function SupportPage() {
           com a Decode Analytics.
         </p>
 
-        <section className="mt-6 overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
-          {FAQ.map((item, index) => {
+        <div className="relative mt-6">
+          <Search
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#9CA3AF]"
+            size={18}
+          />
+          <input
+            value={faqSearch}
+            onChange={(event) => {
+              setFaqSearch(event.target.value);
+              setOpenIndex(0);
+            }}
+            aria-label="Buscar nas perguntas frequentes"
+            placeholder="Buscar ajuda… (ex.: exportar, pasta, excluir)"
+            className="h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-11 pr-11 text-[15px] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+          />
+          {faqSearch && (
+            <button
+              type="button"
+              aria-label="Limpar busca"
+              onClick={() => setFaqSearch("")}
+              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#6B7280] transition hover:bg-[#F3F4F8]"
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
+
+        <section className="mt-4 overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+          {visibleFaq.length === 0 && (
+            <div className="px-5 py-10 text-center">
+              <p className="text-5xl" aria-hidden="true">
+                🍍
+              </p>
+              <p className="mt-3 font-semibold">Nenhuma resposta encontrada</p>
+              <p className="mx-auto mt-1 max-w-sm text-sm text-[#6B7280]">
+                Nada nas perguntas frequentes combina com “{faqSearch.trim()}”. Tente outro termo ou
+                fale com a gente pelo e-mail abaixo.
+              </p>
+              <button
+                type="button"
+                onClick={() => setFaqSearch("")}
+                className="mt-4 inline-flex min-h-11 items-center rounded-full border border-[#E5E7EB] bg-white px-5 text-sm font-semibold transition hover:border-[#DDD6FE]"
+              >
+                Limpar busca
+              </button>
+            </div>
+          )}
+          {visibleFaq.map((item, index) => {
             const open = openIndex === index;
             return (
               <div key={item.question} className="border-b border-[#E5E7EB] last:border-b-0">

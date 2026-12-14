@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Grave aulas, envie arquivos e transforme seu conteúdo em notas, transcrições e materiais de estudo com o Pineapple Note.",
+          "Grave aulas, envie arquivos e transforme seu conteúdo em notas, transcrições e materiais de estudo com o Pineapple Note. Gratuito, sem cartão e sem plano pago.",
       },
       { property: "og:title", content: "Pineapple Note — Nunca mais anote tudo sozinho" },
       {
@@ -137,6 +137,11 @@ const featureItems = [
 
 const faqs = [
   {
+    question: "O Pineapple Note é gratuito mesmo?",
+    answer:
+      "Sim. Todas as funções — notas, transcrição, chat, quiz, flashcards, podcast, vídeo e slides — são gratuitas, sem cartão de crédito, sem período de teste e sem plano pago escondido. Só podem existir limites técnicos reais (como o tamanho máximo de arquivo) para manter o serviço funcionando.",
+  },
+  {
     question: "O que é o Pineapple Note?",
     answer:
       "É um espaço de estudo com IA que transforma aulas, gravações e documentos em notas, transcrições e atividades de revisão.",
@@ -225,8 +230,11 @@ function LandingPage() {
               </span>
             </div>
 
-            <p className="mb-3 text-sm font-semibold tracking-wide text-[#6B7280] sm:text-base">
+            <p className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold tracking-wide text-[#6B7280] sm:text-base">
               Seu assistente de estudos
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#D1FAE5] px-3 py-1 text-xs font-bold text-[#047857]">
+                <Check size={13} /> 100% gratuito
+              </span>
             </p>
             <h1 className="max-w-[680px] text-[clamp(2.75rem,13vw,4.5rem)] font-medium leading-[.95] tracking-[-0.05em] sm:leading-[.88] lg:text-[clamp(4.5rem,7.35vw,7.25rem)] lg:tracking-[-0.075em]">
               Nunca mais
@@ -235,7 +243,8 @@ function LandingPage() {
             </h1>
             <p className="mt-7 max-w-[520px] text-base leading-7 text-[#6B7280] sm:mt-8 sm:text-lg sm:leading-8">
               Grave aulas, envie seus arquivos e receba notas, transcrições e materiais para estudar
-              sem perder o fio da explicação.
+              sem perder o fio da explicação. Tudo gratuito: sem cartão, sem teste que expira e sem
+              função trancada atrás de plano pago.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row">
@@ -259,6 +268,12 @@ function LandingPage() {
               <BookOpen size={14} className="mt-0.5 shrink-0 text-[#A855F7]" />
               Cadastro com e-mail institucional (ex.: *.edu.br). Sem e-mail institucional, peça
               liberação do seu domínio à Decode Analytics.
+            </div>
+            <div className="mt-2 flex items-start gap-2 text-xs leading-5 text-[#6B7280]">
+              <Check size={14} className="mt-0.5 shrink-0 text-[#047857]" />
+              Chat, quiz, flashcards, podcast, vídeo, slides e fontes extras liberados para todo
+              mundo. Limites técnicos (ex.: arquivo de até 200 MB) podem existir para manter o
+              serviço no ar — nunca uma cobrança surpresa.
             </div>
           </div>
 
