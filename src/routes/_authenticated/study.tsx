@@ -90,9 +90,9 @@ function StudyPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827] pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-10">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F6F5F1] text-[#111827] pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-10">
       <main className="mx-auto w-full max-w-3xl px-3 pt-8 sm:px-6">
-        <p className="text-[15px] font-semibold text-[#7C3AED]">Revisão do dia</p>
+        <p className="text-[15px] font-semibold text-[#5E548E]">Revisão do dia</p>
         <h1 className="mt-1 break-words text-[32px] font-bold leading-tight tracking-[-1.2px] sm:text-[34px]">
           Estudar
         </h1>
@@ -100,7 +100,7 @@ function StudyPage() {
         <section className="mt-6 grid min-w-0 gap-3 sm:grid-cols-2">
           <div className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#D97706]">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F3EEDD] text-[#D97706]">
                 <Flame
                   size={24}
                   className={streak > 0 ? "text-[#f97316]" : "text-muted-foreground"}
@@ -118,16 +118,16 @@ function StudyPage() {
 
           <div className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm font-bold text-[#7C3AED]">
+              <span className="flex items-center gap-2 text-sm font-bold text-[#5E548E]">
                 <Target size={18} /> Meta de hoje
               </span>
               <span className="text-sm font-black tabular-nums">
                 {Math.min(todayCount, DAILY_GOAL)}/{DAILY_GOAL}
               </span>
             </div>
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-[#EDE9FE]">
+            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-[#ECEAF2]">
               <div
-                className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] transition-all duration-700"
+                className="h-full rounded-full bg-[#5E548E] transition-all duration-700"
                 style={{ width: `${goalPct}%` }}
               />
             </div>
@@ -156,7 +156,7 @@ function StudyPage() {
                 incluídos.
               </p>
               <Button
-                className="mt-5 min-h-11 w-full whitespace-normal rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white hover:opacity-90 sm:w-auto"
+                className="mt-5 min-h-11 w-full whitespace-normal rounded-full bg-[#5E548E] text-white hover:opacity-90 sm:w-auto"
                 onClick={() => void openDemo()}
                 disabled={demoLoading}
               >
@@ -173,7 +173,7 @@ function StudyPage() {
                     className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ECEAF2] text-[#5E548E]">
                         <Brain size={20} />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -195,7 +195,7 @@ function StudyPage() {
                         <Layers size={16} /> Flashcards
                       </Button>
                       <Button
-                        className="min-h-11 min-w-0 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-2 text-white hover:opacity-90"
+                        className="min-h-11 min-w-0 rounded-full bg-[#5E548E] px-2 text-white hover:opacity-90"
                         onClick={() =>
                           navigate({
                             to: "/games/$materialId",

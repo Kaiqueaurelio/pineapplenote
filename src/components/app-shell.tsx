@@ -36,8 +36,8 @@ export function AppShell({
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
-      <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-[#F3F4F8]">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F6F5F1] text-[#111827]">
+      <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-[#F6F5F1]">
         <div className="mx-auto flex h-16 max-w-[1344px] items-center gap-2 px-4 sm:gap-3 sm:px-6">
           <a
             href="/dashboard"
@@ -59,7 +59,7 @@ export function AppShell({
               onClick={() =>
                 onCreate ? onCreate() : void navigate({ to: "/dashboard", search: { novo: true } })
               }
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 text-sm font-semibold text-white transition hover:opacity-90 sm:px-5"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#5E548E] px-4 text-sm font-semibold text-white transition hover:opacity-90 sm:px-5"
             >
               <Plus size={17} /> Nova nota
             </button>
@@ -87,8 +87,8 @@ export function AppShell({
                   <span
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border ${
                       isActive
-                        ? "border-[#DDD6FE] bg-[#EDE9FE] text-[#7C3AED]"
-                        : "border-[#E5E7EB] bg-white text-[#6B7280] group-hover:border-[#DDD6FE] group-hover:text-[#7C3AED]"
+                        ? "border-[#D8D3E6] bg-[#ECEAF2] text-[#5E548E]"
+                        : "border-[#E5E7EB] bg-white text-[#6B7280] group-hover:border-[#D8D3E6] group-hover:text-[#5E548E]"
                     }`}
                   >
                     <item.icon size={21} strokeWidth={isActive ? 2.3 : 2} />

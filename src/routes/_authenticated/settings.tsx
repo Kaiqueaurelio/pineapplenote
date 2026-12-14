@@ -114,7 +114,7 @@ function Toggle({
       </span>
       <span
         className={`relative h-8 w-14 shrink-0 rounded-full transition ${
-          checked ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)]" : "bg-[#E5E7EB]"
+          checked ? "bg-[#5E548E]" : "bg-[#E5E7EB]"
         }`}
       >
         <span
@@ -388,7 +388,7 @@ function SettingsPage() {
             <img
               src="/pineapple-note-app-icon.png"
               alt=""
-              className="h-12 w-12 shrink-0 rounded-full border border-[#DDD6FE] object-cover sm:h-14 sm:w-14"
+              className="h-12 w-12 shrink-0 rounded-full border border-[#D8D3E6] object-cover sm:h-14 sm:w-14"
             />
             <div className="min-w-0 flex-1">
               <p className="break-words text-lg font-semibold">
@@ -398,7 +398,7 @@ function SettingsPage() {
                     : "Sua conta")}
               </p>
               <p className="mt-1">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#D1FAE5] px-2.5 py-1 text-xs font-bold text-[#047857]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#E6EEE7] px-2.5 py-1 text-xs font-bold text-[#047857]">
                   <BadgeCheck size={13} /> Gratuito — todas as funções liberadas
                 </span>
               </p>
@@ -419,9 +419,9 @@ function SettingsPage() {
             <button
               type="button"
               onClick={openProfileDialog}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#374151] transition hover:border-[#DDD6FE]"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#374151] transition hover:border-[#D8D3E6]"
             >
-              <UserRound size={16} className="text-[#7C3AED]" /> Editar perfil
+              <UserRound size={16} className="text-[#5E548E]" /> Editar perfil
             </button>
           </div>
         </section>
@@ -448,7 +448,7 @@ function SettingsPage() {
                 setDefaultLanguage(user.id, event.target.value);
                 toast.success("Idioma padrão salvo neste aparelho.");
               }}
-              className="h-11 w-full min-w-0 rounded-full border border-[#E5E7EB] bg-white px-3 text-base font-medium outline-none focus:border-[#A855F7] sm:w-auto sm:max-w-[46%] sm:shrink-0 sm:text-sm"
+              className="h-11 w-full min-w-0 rounded-full border border-[#E5E7EB] bg-white px-3 text-base font-medium outline-none focus:border-[#6B6395] sm:w-auto sm:max-w-[46%] sm:shrink-0 sm:text-sm"
             >
               {NOTE_LANGUAGES.map((item) => (
                 <option key={item.value} value={item.value}>
@@ -513,7 +513,7 @@ function SettingsPage() {
             <div className="min-w-0">
               <p className="text-[15px] font-semibold">
                 Gratuito{" "}
-                <span className="ml-1 rounded-full bg-[#D1FAE5] px-2 py-0.5 text-xs font-bold text-[#047857]">
+                <span className="ml-1 rounded-full bg-[#E6EEE7] px-2 py-0.5 text-xs font-bold text-[#047857]">
                   sem cartão
                 </span>
               </p>
@@ -587,7 +587,7 @@ function SettingsPage() {
           <form
             onSubmit={(event) => void saveProfile(event)}
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-3xl sm:p-6 sm:pb-6"
+            className="max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-none sm:rounded-3xl sm:p-6 sm:pb-6"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 id="edit-profile-title" className="text-xl font-semibold">
@@ -626,7 +626,7 @@ function SettingsPage() {
                     onChange={(event) => setter(event.target.value)}
                     placeholder={placeholder}
                     disabled={savingProfile}
-                    className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20 disabled:opacity-60"
+                    className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20 disabled:opacity-60"
                   />
                 </div>
               ))}
@@ -644,7 +644,7 @@ function SettingsPage() {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#5E548E] px-5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
               >
                 {savingProfile && <Loader2 className="animate-spin" size={17} />}
                 {savingProfile ? "Salvando…" : "Salvar perfil"}
@@ -665,7 +665,7 @@ function SettingsPage() {
           <form
             onSubmit={(event) => void deleteAccount(event)}
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-3xl sm:p-6 sm:pb-6"
+            className="max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-none sm:rounded-3xl sm:p-6 sm:pb-6"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 id="delete-account-title" className="text-xl font-semibold text-[#DC2626]">
@@ -752,7 +752,7 @@ function SettingsPage() {
           <form
             onSubmit={(event) => void changePassword(event)}
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-3xl sm:p-6 sm:pb-6"
+            className="max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-none sm:rounded-3xl sm:p-6 sm:pb-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -786,7 +786,7 @@ function SettingsPage() {
                   value={currentPassword}
                   onChange={(event) => setCurrentPassword(event.target.value)}
                   disabled={changingPassword}
-                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20 disabled:opacity-60"
+                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20 disabled:opacity-60"
                 />
               </div>
               <div>
@@ -801,7 +801,7 @@ function SettingsPage() {
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
                   disabled={changingPassword}
-                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20 disabled:opacity-60"
+                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20 disabled:opacity-60"
                 />
                 <p className="mt-1 text-xs text-[#6B7280]">Pelo menos 8 caracteres.</p>
               </div>
@@ -817,7 +817,7 @@ function SettingsPage() {
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
                   disabled={changingPassword}
-                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20 disabled:opacity-60"
+                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20 disabled:opacity-60"
                 />
               </div>
             </div>
@@ -834,7 +834,7 @@ function SettingsPage() {
               <button
                 type="submit"
                 disabled={changingPassword}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50 sm:w-auto"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#5E548E] px-5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50 sm:w-auto"
               >
                 {changingPassword && <Loader2 className="animate-spin" size={17} />}
                 {changingPassword ? "Alterando…" : "Alterar senha"}

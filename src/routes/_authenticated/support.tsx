@@ -119,14 +119,14 @@ function SupportPage() {
             }}
             aria-label="Buscar nas perguntas frequentes"
             placeholder="Buscar ajuda… (ex.: exportar, pasta, excluir)"
-            className="h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-11 pr-11 text-[15px] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+            className="h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-11 pr-11 text-[15px] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20"
           />
           {faqSearch && (
             <button
               type="button"
               aria-label="Limpar busca"
               onClick={() => setFaqSearch("")}
-              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#6B7280] transition hover:bg-[#F3F4F8]"
+              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#6B7280] transition hover:bg-[#F6F5F1]"
             >
               <X size={16} />
             </button>
@@ -147,7 +147,7 @@ function SupportPage() {
               <button
                 type="button"
                 onClick={() => setFaqSearch("")}
-                className="mt-4 inline-flex min-h-11 items-center rounded-full border border-[#E5E7EB] bg-white px-5 text-sm font-semibold transition hover:border-[#DDD6FE]"
+                className="mt-4 inline-flex min-h-11 items-center rounded-full border border-[#E5E7EB] bg-white px-5 text-sm font-semibold transition hover:border-[#D8D3E6]"
               >
                 Limpar busca
               </button>
@@ -196,7 +196,7 @@ function SupportPage() {
             </div>
             <a
               href="mailto:decoanalytics@outlook.com.br?subject=Suporte%20Pineapple%20Note"
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#5E548E] px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto"
             >
               Enviar e-mail
             </a>
@@ -205,21 +205,21 @@ function SupportPage() {
             <button
               type="button"
               onClick={() => navigate({ to: "/termos" })}
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6] sm:flex-none"
             >
               Termos de serviço
             </button>
             <button
               type="button"
               onClick={() => navigate({ to: "/privacidade" })}
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6] sm:flex-none"
             >
               Política de Privacidade
             </button>
             <button
               type="button"
               onClick={() => navigate({ to: "/settings" })}
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6] sm:flex-none"
             >
               Configurações da conta
             </button>

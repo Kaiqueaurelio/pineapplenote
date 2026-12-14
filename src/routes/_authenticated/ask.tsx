@@ -196,19 +196,19 @@ function AskPage() {
   }, [navigate]);
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
-      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F6F5F1] text-[#111827]">
+      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F6F5F1]">
         <div className="mx-auto flex h-[74px] w-full max-w-3xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
           <button
             type="button"
             onClick={() => navigate({ to: "/dashboard", replace: true })}
             aria-label="Voltar"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#ECEAF2]"
           >
             <ArrowLeft size={20} />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-[#7C3AED]">Pineapple IA</p>
+            <p className="text-xs font-bold text-[#5E548E]">Pineapple IA</p>
             <h1 className="truncate text-base font-bold">Perguntar às suas notas</h1>
           </div>
           <span className="shrink-0 text-3xl" aria-hidden="true">
@@ -237,8 +237,8 @@ function AskPage() {
               onClick={() => setScope(value)}
               className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition ${
                 scope === value
-                  ? "border-[#7C3AED] bg-[#7C3AED] text-white"
-                  : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#DDD6FE]"
+                  ? "border-[#5E548E] bg-[#5E548E] text-white"
+                  : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#D8D3E6]"
               }`}
             >
               {label}
@@ -265,7 +265,7 @@ function AskPage() {
             <button
               type="button"
               onClick={() => navigate({ to: "/dashboard", search: { novo: true } })}
-              className="mt-5 inline-flex h-11 items-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90"
+              className="mt-5 inline-flex h-11 items-center rounded-full bg-[#5E548E] px-5 text-sm font-semibold text-white transition hover:opacity-90"
             >
               Criar nota
             </button>
@@ -291,7 +291,7 @@ function AskPage() {
                   key={suggestion}
                   type="button"
                   onClick={() => void send(suggestion)}
-                  className="min-h-11 max-w-full break-words rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-left text-sm font-medium transition hover:border-[#DDD6FE] sm:text-center"
+                  className="min-h-11 max-w-full break-words rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-left text-sm font-medium transition hover:border-[#D8D3E6] sm:text-center"
                 >
                   {suggestion}
                 </button>
@@ -307,7 +307,7 @@ function AskPage() {
               >
                 {message.role === "assistant" && (
                   <span
-                    className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-lg"
+                    className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ECEAF2] text-lg"
                     aria-hidden="true"
                   >
                     🍍
@@ -316,7 +316,7 @@ function AskPage() {
                 <div
                   className={`min-w-0 max-w-[calc(100%-3rem)] rounded-3xl px-4 py-3 text-sm leading-6 sm:max-w-[86%] ${
                     message.role === "user"
-                      ? "rounded-br-md bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white"
+                      ? "rounded-br-md bg-[#5E548E] text-white"
                       : "rounded-bl-md border border-[#E5E7EB] bg-white"
                   }`}
                 >
@@ -339,7 +339,7 @@ function AskPage() {
                                 params: { materialId: source.id },
                               })
                             }
-                            className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full bg-[#F3F4F8] px-3 py-1.5 text-xs font-medium text-[#374151] transition hover:bg-[#EDE9FE] hover:text-[#7C3AED]"
+                            className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full bg-[#F6F5F1] px-3 py-1.5 text-xs font-medium text-[#374151] transition hover:bg-[#ECEAF2] hover:text-[#5E548E]"
                           >
                             <span aria-hidden="true">
                               {noteEmoji(source.title, source.sourceType)}
@@ -355,7 +355,7 @@ function AskPage() {
             ))}
             {sending && (
               <div className="flex items-center gap-3 text-sm text-[#6B7280]">
-                <span className="flex h-9 w-9 animate-bounce items-center justify-center rounded-full bg-[#EDE9FE] text-lg">
+                <span className="flex h-9 w-9 animate-bounce items-center justify-center rounded-full bg-[#ECEAF2] text-lg">
                   🍍
                 </span>
                 Buscando nas suas notas…
@@ -366,13 +366,13 @@ function AskPage() {
         )}
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-[#F3F4F8] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,env(safe-area-inset-left))] pr-[max(.75rem,env(safe-area-inset-right))] pt-3">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E7EB] bg-[#F6F5F1] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,env(safe-area-inset-left))] pr-[max(.75rem,env(safe-area-inset-right))] pt-3">
         <form
           onSubmit={(event) => {
             event.preventDefault();
             void send();
           }}
-          className="mx-auto flex w-full min-w-0 max-w-3xl items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] sm:gap-2"
+          className="mx-auto flex w-full min-w-0 max-w-3xl items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-none sm:gap-2"
         >
           <span className="shrink-0 pl-2 text-xl" aria-hidden="true">
             🍍
@@ -397,7 +397,7 @@ function AskPage() {
               if (!stop) toast.error("Entrada por voz não é suportada neste navegador.");
               else toast.info("Ouvindo… fale sua pergunta.");
             }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED] transition hover:bg-[#DDD6FE] disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ECEAF2] text-[#5E548E] transition hover:bg-[#D8D3E6] disabled:opacity-40"
           >
             <Mic size={19} />
           </button>
@@ -405,7 +405,7 @@ function AskPage() {
             type="submit"
             disabled={sending || !question.trim()}
             aria-label="Enviar pergunta"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white transition hover:opacity-90 disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5E548E] text-white transition hover:opacity-90 disabled:opacity-40"
           >
             {sending ? (
               <Loader2 className="animate-spin" size={18} />

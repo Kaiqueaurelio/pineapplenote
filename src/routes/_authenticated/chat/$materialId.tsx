@@ -251,11 +251,11 @@ function ChatPage() {
   }, [expanded, navigate, materialId]);
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-[#EEF0F6] text-[#111827] lg:flex lg:justify-end">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F6F5F1] text-[#111827] lg:flex lg:justify-end">
       <div
-        className={`flex min-h-[100dvh] w-full flex-col bg-[#F3F4F8] lg:border-l lg:border-[#E5E7EB] lg:shadow-[-12px_0_40px_rgb(17_24_39/0.08)] ${panelClass}`}
+        className={`flex min-h-[100dvh] w-full flex-col bg-[#F6F5F1] lg:border-l lg:border-[#E5E7EB] lg:shadow-none ${panelClass}`}
       >
-        <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
+        <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F6F5F1]">
           <div className="mx-auto flex h-[74px] w-full items-center gap-2 px-3 sm:gap-3 sm:px-4">
             <Button
               variant="ghost"
@@ -273,12 +273,12 @@ function ChatPage() {
               type="button"
               onClick={() => setExpanded((value) => !value)}
               aria-label={expanded ? "Recolher painel do chat" : "Expandir chat para tela cheia"}
-              className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE] lg:flex"
+              className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#ECEAF2] lg:flex"
             >
               {expanded ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
             </button>
             <span
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-2xl"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ECEAF2] text-2xl"
               aria-hidden="true"
             >
               🍍
@@ -290,7 +290,7 @@ function ChatPage() {
           {messages.length === 0 && (
             <section className="my-auto min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-5 text-center sm:p-10">
               <div
-                className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EDE9FE] text-5xl"
+                className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#ECEAF2] text-5xl"
                 aria-hidden="true"
               >
                 🍍
@@ -322,7 +322,7 @@ function ChatPage() {
                     key={suggestion}
                     type="button"
                     onClick={() => void sendQuestion(suggestion)}
-                    className="min-h-11 max-w-full break-words rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-left text-sm font-medium hover:border-[#DDD6FE] sm:text-center"
+                    className="min-h-11 max-w-full break-words rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-left text-sm font-medium hover:border-[#D8D3E6] sm:text-center"
                   >
                     {suggestion}
                   </button>
@@ -339,14 +339,14 @@ function ChatPage() {
               >
                 {message.role === "assistant" && (
                   <span
-                    className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-lg"
+                    className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ECEAF2] text-lg"
                     aria-hidden="true"
                   >
                     🍍
                   </span>
                 )}
                 <div
-                  className={`min-w-0 max-w-[calc(100%-3rem)] rounded-3xl px-4 py-3 text-sm leading-6 sm:max-w-[86%] ${message.role === "user" ? "rounded-br-md bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white" : "rounded-bl-md border border-[#E5E7EB] bg-white"}`}
+                  className={`min-w-0 max-w-[calc(100%-3rem)] rounded-3xl px-4 py-3 text-sm leading-6 sm:max-w-[86%] ${message.role === "user" ? "rounded-br-md bg-[#5E548E] text-white" : "rounded-bl-md border border-[#E5E7EB] bg-white"}`}
                 >
                   <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                     {message.content}
@@ -359,7 +359,7 @@ function ChatPage() {
                         appliedIds.has(message.id ?? message.content.slice(0, 40))
                       }
                       onClick={() => void applyToSummary(message)}
-                      className="mt-3 inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full bg-[#EDE9FE] px-3.5 py-2 text-left text-xs font-semibold text-[#7C3AED] transition hover:bg-[#DDD6FE] disabled:opacity-60"
+                      className="mt-3 inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full bg-[#ECEAF2] px-3.5 py-2 text-left text-xs font-semibold text-[#5E548E] transition hover:bg-[#D8D3E6] disabled:opacity-60"
                     >
                       <Check size={14} />
                       {appliedIds.has(message.id ?? message.content.slice(0, 40))
@@ -397,7 +397,7 @@ function ChatPage() {
                 type="button"
                 disabled={sending}
                 onClick={() => void sendQuestion(chip)}
-                className="min-h-10 shrink-0 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold transition hover:border-[#DDD6FE] disabled:opacity-50"
+                className="min-h-10 shrink-0 rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold transition hover:border-[#D8D3E6] disabled:opacity-50"
               >
                 {chip}
               </button>
@@ -410,7 +410,7 @@ function ChatPage() {
             role="status"
           >
             <span
-              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#EC4899)] text-2xl ${listening ? "animate-pulse" : ""}`}
+              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#5E548E] text-2xl ${listening ? "animate-pulse" : ""}`}
               aria-hidden="true"
             >
               🍍
@@ -442,13 +442,13 @@ function ChatPage() {
             </button>
           </div>
         )}
-        <div className="sticky bottom-0 z-30 border-t border-[#E5E7EB] bg-[#F3F4F8] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,env(safe-area-inset-left))] pr-[max(.75rem,env(safe-area-inset-right))] pt-3">
+        <div className="sticky bottom-0 z-30 border-t border-[#E5E7EB] bg-[#F6F5F1] pb-[max(.75rem,env(safe-area-inset-bottom))] pl-[max(.75rem,env(safe-area-inset-left))] pr-[max(.75rem,env(safe-area-inset-right))] pt-3">
           <form
             onSubmit={(event) => {
               event.preventDefault();
               void sendQuestion();
             }}
-            className="mx-auto flex w-full min-w-0 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] sm:gap-2"
+            className="mx-auto flex w-full min-w-0 items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-none sm:gap-2"
           >
             <button
               type="button"
@@ -496,7 +496,7 @@ function ChatPage() {
             </button>
             <button
               type="button"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED] transition hover:bg-[#DDD6FE]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ECEAF2] text-[#5E548E] transition hover:bg-[#D8D3E6]"
               aria-label="Conversa por voz"
               onClick={startVoiceChat}
             >

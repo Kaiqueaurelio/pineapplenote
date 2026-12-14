@@ -46,7 +46,7 @@ export function AppBottomNav({
       aria-label="Navegação principal"
     >
       <div className="mx-auto flex max-w-md items-end gap-2 px-[max(0.75rem,env(safe-area-inset-left))] pb-3">
-        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-[#E5E7EB] bg-white/95 p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] backdrop-blur">
+        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-[#E5E7EB] bg-white/95 p-1.5 shadow-none ">
           {tabs.slice(0, 2).map((tab) => (
             <TabButton
               key={tab.to}
@@ -69,7 +69,7 @@ export function AppBottomNav({
           type="button"
           onClick={create}
           aria-label="Criar nova nota"
-          className="flex h-14 shrink-0 items-center gap-1.5 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 text-sm font-bold text-white shadow-[0_10px_24px_rgba(124,58,237,0.4)] transition-transform duration-150 active:scale-90"
+          className="flex h-14 shrink-0 items-center gap-1.5 rounded-full bg-[#5E548E] px-4 text-sm font-bold text-white shadow-none transition-transform duration-150 active:scale-90"
         >
           <Plus size={22} strokeWidth={2.6} />
           <span className="hidden min-[400px]:inline">Nova nota</span>
@@ -86,9 +86,7 @@ function TabButton({ tab, active, onSelect }: { tab: Tab; active: boolean; onSel
       onClick={onSelect}
       aria-current={active ? "page" : undefined}
       className={`flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[11px] transition-all duration-150 active:scale-90 ${
-        active
-          ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] font-bold text-white shadow-[0_6px_16px_rgba(124,58,237,0.35)]"
-          : "font-medium text-[#6B7280]"
+        active ? "bg-[#5E548E] font-bold text-white shadow-none" : "font-medium text-[#6B7280]"
       }`}
     >
       <tab.icon size={20} strokeWidth={active ? 2.5 : 2} />

@@ -184,13 +184,13 @@ function TranscriptBlocks({
             <button
               type="button"
               onClick={() => onSeek(segment.seconds ?? 0)}
-              className="inline-flex h-10 shrink-0 items-center rounded-full bg-[#EDE9FE] px-3 text-xs font-bold tabular-nums text-[#7C3AED] transition hover:bg-[#DDD6FE]"
+              className="inline-flex h-10 shrink-0 items-center rounded-full bg-[#ECEAF2] px-3 text-xs font-bold tabular-nums text-[#5E548E] transition hover:bg-[#D8D3E6]"
               aria-label={`Ouvir a partir de ${segment.label}`}
             >
               {segment.label}
             </button>
           ) : segment.label ? (
-            <span className="inline-flex h-10 shrink-0 items-center rounded-full bg-[#F3F4F8] px-3 text-xs font-bold tabular-nums text-[#6B7280]">
+            <span className="inline-flex h-10 shrink-0 items-center rounded-full bg-[#F6F5F1] px-3 text-xs font-bold tabular-nums text-[#6B7280]">
               {segment.label}
             </span>
           ) : null}
@@ -263,7 +263,7 @@ function AudioPlayer({
             const audio = audioRef.current;
             if (audio) audio.currentTime = Number(event.target.value);
           }}
-          className="h-6 min-w-0 flex-1 cursor-pointer accent-[#7C3AED]"
+          className="h-6 min-w-0 flex-1 cursor-pointer accent-[#5E548E]"
         />
         <span className="shrink-0">{formatClock(duration)}</span>
       </div>
@@ -274,13 +274,13 @@ function AudioPlayer({
             onClick={() => setDownloadOpen((open) => !open)}
             aria-label="Baixar áudio ou transcrição"
             aria-expanded={downloadOpen}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#374151] transition hover:bg-[#ECEEF2]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[#374151] transition hover:bg-[#ECEEF2]"
           >
             <Download size={17} />
           </button>
         )}
         {downloadOpen && (
-          <div className="absolute bottom-14 left-0 z-10 w-[min(14rem,calc(100vw-4rem))] rounded-3xl border border-[#E5E7EB] bg-white p-2 shadow-lg">
+          <div className="absolute bottom-14 left-0 z-10 w-[min(14rem,calc(100vw-4rem))] rounded-3xl border border-[#E5E7EB] bg-white p-2 shadow-none">
             {onDownloadAudio && (
               <button
                 type="button"
@@ -288,7 +288,7 @@ function AudioPlayer({
                   setDownloadOpen(false);
                   onDownloadAudio();
                 }}
-                className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[#F3F4F8]"
+                className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[#F6F5F1]"
               >
                 🎙️ Baixar áudio
               </button>
@@ -300,7 +300,7 @@ function AudioPlayer({
                   setDownloadOpen(false);
                   onDownloadTranscript();
                 }}
-                className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[#F3F4F8]"
+                className="flex w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium transition hover:bg-[#F6F5F1]"
               >
                 📝 Baixar transcrição
               </button>
@@ -313,7 +313,7 @@ function AudioPlayer({
             type="button"
             onClick={() => seekBy(-10)}
             aria-label="Voltar 10 segundos"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#374151] transition hover:bg-[#ECEEF2] sm:h-12 sm:w-12"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[#374151] transition hover:bg-[#ECEEF2] sm:h-12 sm:w-12"
           >
             <RotateCcw size={20} />
           </button>
@@ -334,7 +334,7 @@ function AudioPlayer({
             type="button"
             onClick={() => seekBy(10)}
             aria-label="Avançar 10 segundos"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#374151] transition hover:bg-[#ECEEF2] sm:h-12 sm:w-12"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[#374151] transition hover:bg-[#ECEEF2] sm:h-12 sm:w-12"
           >
             <RotateCw size={20} />
           </button>
@@ -344,12 +344,12 @@ function AudioPlayer({
           onClick={() => setRateOpen((open) => !open)}
           aria-label="Velocidade de reprodução"
           aria-expanded={rateOpen}
-          className="flex h-10 min-w-12 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] px-2.5 text-sm font-semibold text-[#374151] transition hover:bg-[#ECEEF2] sm:px-3"
+          className="flex h-10 min-w-12 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] px-2.5 text-sm font-semibold text-[#374151] transition hover:bg-[#ECEEF2] sm:px-3"
         >
           {rate}x
         </button>
         {rateOpen && (
-          <div className="absolute bottom-14 right-0 z-10 flex max-w-[calc(100vw-4rem)] flex-wrap justify-end gap-1 rounded-3xl border border-[#E5E7EB] bg-white p-1 shadow-lg">
+          <div className="absolute bottom-14 right-0 z-10 flex max-w-[calc(100vw-4rem)] flex-wrap justify-end gap-1 rounded-3xl border border-[#E5E7EB] bg-white p-1 shadow-none">
             {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((value) => (
               <button
                 key={value}
@@ -361,8 +361,8 @@ function AudioPlayer({
                 }}
                 className={`h-10 rounded-full px-2.5 text-sm font-medium transition ${
                   rate === value
-                    ? "bg-[#EDE9FE] text-[#7C3AED]"
-                    : "text-[#374151] hover:bg-[#F3F4F8]"
+                    ? "bg-[#ECEAF2] text-[#5E548E]"
+                    : "text-[#374151] hover:bg-[#F6F5F1]"
                 }`}
               >
                 {value}x
@@ -1183,7 +1183,7 @@ function MaterialPage() {
 
   if (loading)
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#F3F4F8] px-6">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#F6F5F1] px-6">
         <LoadingTips text="Carregando sua nota…" />
         <div className="mt-4 w-full max-w-md space-y-3" aria-hidden="true">
           <div className="skeleton-shimmer h-4 w-3/5 rounded-full" />
@@ -1267,7 +1267,7 @@ function MaterialPage() {
             type="button"
             onClick={() => setShareOpen((open) => !open)}
             aria-expanded={shareOpen}
-            className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 text-sm font-semibold text-white transition hover:opacity-90 sm:px-5"
+            className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[#5E548E] px-4 text-sm font-semibold text-white transition hover:opacity-90 sm:px-5"
           >
             <Share2 size={16} className="shrink-0" /> Compartilhar
             <span className="hidden sm:inline">ou exportar</span>
@@ -1281,7 +1281,7 @@ function MaterialPage() {
                 className="fixed inset-0 z-20 cursor-default"
                 onClick={() => setShareOpen(false)}
               />
-              <div className="absolute right-0 z-30 mt-2 max-h-[70dvh] w-[min(320px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-3xl border border-[#E5E7EB] bg-white p-2 shadow-[0_16px_40px_rgb(17_24_39/0.16)]">
+              <div className="absolute right-0 z-30 mt-2 max-h-[70dvh] w-[min(320px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-3xl border border-[#E5E7EB] bg-white p-2 shadow-none">
                 {[
                   {
                     label: "🔗 Copiar link da nota",
@@ -1489,7 +1489,7 @@ function MaterialPage() {
                       setShareOpen(false);
                       void item.action();
                     }}
-                    className="flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium text-[#374151] transition hover:bg-[#F3F4F8]"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium text-[#374151] transition hover:bg-[#F6F5F1]"
                   >
                     {item.label}
                   </button>
@@ -1507,7 +1507,7 @@ function MaterialPage() {
         <button
           type="button"
           onClick={() => navigate({ to: "/dashboard" })}
-          className="inline-flex min-h-10 items-center font-medium hover:text-[#7C3AED] hover:underline"
+          className="inline-flex min-h-10 items-center font-medium hover:text-[#5E548E] hover:underline"
         >
           Notas
         </button>
@@ -1524,7 +1524,7 @@ function MaterialPage() {
                 onClick={() => setEmojiOpen((open) => !open)}
                 aria-label="Trocar emoji da nota"
                 aria-expanded={emojiOpen}
-                className="flex h-12 w-12 items-center justify-center rounded-3xl bg-white text-3xl leading-none shadow-sm transition hover:ring-2 hover:ring-[#DDD6FE] sm:h-14 sm:w-14 sm:text-4xl"
+                className="flex h-12 w-12 items-center justify-center rounded-3xl bg-white text-3xl leading-none shadow-sm transition hover:ring-2 hover:ring-[#D8D3E6] sm:h-14 sm:w-14 sm:text-4xl"
               >
                 {emoji ?? noteEmoji(material.title, effectiveType)}
               </button>
@@ -1536,7 +1536,7 @@ function MaterialPage() {
                     className="fixed inset-0 z-20 cursor-default"
                     onClick={() => setEmojiOpen(false)}
                   />
-                  <div className="absolute left-0 z-30 mt-2 w-[min(320px,calc(100vw-2rem))] rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-[0_16px_40px_rgb(17_24_39/0.16)]">
+                  <div className="absolute left-0 z-30 mt-2 w-[min(320px,calc(100vw-2rem))] rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-none">
                     <p className="px-1 text-xs font-bold uppercase tracking-wide text-[#9CA3AF]">
                       Emoji da nota
                     </p>
@@ -1576,7 +1576,7 @@ function MaterialPage() {
                             setEmojiOverride(user.id, materialId, option);
                             setEmojiOpen(false);
                           }}
-                          className="flex h-11 items-center justify-center rounded-xl text-xl transition hover:bg-[#EDE9FE]"
+                          className="flex h-11 items-center justify-center rounded-xl text-xl transition hover:bg-[#ECEAF2]"
                         >
                           {option}
                         </button>
@@ -1589,7 +1589,7 @@ function MaterialPage() {
                         setEmojiOverride(user.id, materialId, null);
                         setEmojiOpen(false);
                       }}
-                      className="mt-2 min-h-11 w-full rounded-full py-2 text-sm font-medium text-[#7C3AED] transition hover:bg-[#F5F3FF]"
+                      className="mt-2 min-h-11 w-full rounded-full py-2 text-sm font-medium text-[#5E548E] transition hover:bg-[#F1EFF6]"
                     >
                       Voltar ao emoji automático
                     </button>
@@ -1611,11 +1611,11 @@ function MaterialPage() {
                   onChange={(event) => setTitleDraft(event.target.value)}
                   maxLength={120}
                   aria-label="Título da nota"
-                  className="h-12 w-full min-w-0 basis-full rounded-2xl border border-[#A855F7] bg-white px-4 text-lg font-bold outline-none sm:w-auto sm:flex-1 sm:basis-auto"
+                  className="h-12 w-full min-w-0 basis-full rounded-2xl border border-[#6B6395] bg-white px-4 text-lg font-bold outline-none sm:w-auto sm:flex-1 sm:basis-auto"
                 />
                 <button
                   type="submit"
-                  className="h-11 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 text-sm font-semibold text-white"
+                  className="h-11 rounded-full bg-[#5E548E] px-4 text-sm font-semibold text-white"
                 >
                   Salvar
                 </button>
@@ -1650,7 +1650,7 @@ function MaterialPage() {
                 type="button"
                 onClick={() => setFolderOpen((open) => !open)}
                 aria-expanded={folderOpen}
-                className="inline-flex h-10 max-w-full items-center gap-1.5 rounded-full bg-white px-3 font-medium text-[#374151] shadow-sm transition hover:ring-2 hover:ring-[#DDD6FE]"
+                className="inline-flex h-10 max-w-full items-center gap-1.5 rounded-full bg-white px-3 font-medium text-[#374151] shadow-sm transition hover:ring-2 hover:ring-[#D8D3E6]"
               >
                 <span aria-hidden="true">📁</span>
                 <span className="max-w-[10rem] truncate sm:max-w-[14rem]">
@@ -1735,10 +1735,10 @@ function MaterialPage() {
                   storagePath: material.storage_path,
                 })
               }
-              className="flex min-h-[4.5rem] w-full items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 py-4 text-left transition hover:border-[#DDD6FE] sm:gap-4 sm:px-5"
+              className="flex min-h-[4.5rem] w-full items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 py-4 text-left transition hover:border-[#D8D3E6] sm:gap-4 sm:px-5"
             >
               <span
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[22px]"
                 aria-hidden="true"
               >
                 {sourceEmoji(effectiveType)}
@@ -1777,10 +1777,10 @@ function MaterialPage() {
                       storagePath: source.storagePath,
                     });
                   }}
-                  className="flex min-h-[4.5rem] w-full items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 py-4 text-left transition hover:border-[#DDD6FE] sm:gap-4 sm:px-5"
+                  className="flex min-h-[4.5rem] w-full items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 py-4 text-left transition hover:border-[#D8D3E6] sm:gap-4 sm:px-5"
                 >
                   <span
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[22px]"
                     aria-hidden="true"
                   >
                     {sourceEmoji(
@@ -1840,7 +1840,7 @@ function MaterialPage() {
             <button
               type="button"
               onClick={() => window.open(sourceUrl, "_blank", "noopener,noreferrer")}
-              className="inline-flex h-10 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+              className="inline-flex h-10 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6]"
             >
               Abrir arquivo original
             </button>
@@ -1877,8 +1877,8 @@ function MaterialPage() {
               <div className="min-w-0">
                 <h2 className="text-lg font-semibold">Transforme este conteúdo em estudo</h2>
                 <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#6B7280]">
-                  A organização inteligente transforma o arquivo em resumo, tópicos, flashcards e
-                  quiz. Para áudio e vídeo, primeiro fazemos a transcrição.
+                  O arquivo vira resumo, tópicos, flashcards e quiz. Para áudio e vídeo, primeiro
+                  fazemos a transcrição.
                 </p>
                 <Button
                   className="mt-4"
@@ -1904,9 +1904,9 @@ function MaterialPage() {
         {material.status === "processing" && !output && (
           <section
             aria-live="polite"
-            className="mt-4 flex items-center gap-3 rounded-3xl border border-[#DDD6FE] bg-white p-5"
+            className="mt-4 flex items-center gap-3 rounded-3xl border border-[#D8D3E6] bg-white p-5"
           >
-            <Loader2 className="shrink-0 animate-spin text-[#7C3AED]" size={20} />
+            <Loader2 className="shrink-0 animate-spin text-[#5E548E]" size={20} />
             <div>
               <p className="font-semibold">Organizando seu material...</p>
               <p className="mt-0.5 text-[13px] text-[#6B7280]">
@@ -1926,12 +1926,12 @@ function MaterialPage() {
                     key={label}
                     type="button"
                     onClick={action}
-                    className="flex min-h-[72px] items-center gap-3.5 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#DDD6FE] active:scale-[0.99]"
+                    className="flex min-h-[72px] items-center gap-3.5 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#D8D3E6] active:scale-[0.99]"
                   >
                     <span className={`pastel-circle ${pastel} h-11 w-11`}>
                       <Icon size={20} />
                     </span>
-                    <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#7C3AED]">
+                    <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#5E548E]">
                       {label}
                     </span>
                     <ChevronRight className="shrink-0 text-[#9CA3AF]" size={19} />
@@ -1958,7 +1958,7 @@ function MaterialPage() {
                           search: { jogo },
                         })
                       }
-                      className="flex items-center gap-3 rounded-2xl px-4 py-3 text-left transition hover:bg-[#F5F3FF]"
+                      className="flex items-center gap-3 rounded-2xl px-4 py-3 text-left transition hover:bg-[#F1EFF6]"
                     >
                       <span className="text-2xl" aria-hidden="true">
                         {emoji}
@@ -1975,23 +1975,20 @@ function MaterialPage() {
               <button
                 type="button"
                 onClick={() => navigate({ to: "/slides/$materialId", params: { materialId } })}
-                className="mt-3 flex min-h-[72px] w-full items-center gap-3.5 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#DDD6FE] active:scale-[0.99]"
+                className="mt-3 flex min-h-[72px] w-full items-center gap-3.5 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#D8D3E6] active:scale-[0.99]"
               >
                 <span className="pastel-circle pastel-lavender h-11 w-11">
                   <Presentation size={20} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 text-[15px] font-semibold text-[#7C3AED]">
+                  <span className="flex items-center gap-2 text-[15px] font-semibold text-[#5E548E]">
                     Gerar slides a partir da nota
-                    <span className="rounded-full bg-[#A855F7] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                      Novo
-                    </span>
                   </span>
                   <span className="block text-[13px] text-[#6B7280]">
                     Apresentação pronta para revisar e exportar
                   </span>
                 </span>
-                <span className="hidden shrink-0 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 py-2 text-sm font-semibold text-white sm:inline-flex">
+                <span className="hidden shrink-0 rounded-full bg-[#5E548E] px-4 py-2 text-sm font-semibold text-white sm:inline-flex">
                   Gerar apresentação
                 </span>
                 <ChevronRight className="shrink-0 text-[#9CA3AF] sm:hidden" size={19} />
@@ -2021,8 +2018,8 @@ function MaterialPage() {
                   }}
                   className={`min-h-10 min-w-max flex-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition sm:px-4 ${
                     activeSection === id
-                      ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
-                      : "text-[#6B7280] hover:bg-[#F3F4F8]"
+                      ? "bg-[#5E548E] text-white"
+                      : "text-[#6B7280] hover:bg-[#F6F5F1]"
                   }`}
                 >
                   {label}
@@ -2057,8 +2054,8 @@ function MaterialPage() {
               {topics.length > 0 && (
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {topics.map((topic, index) => (
-                    <article key={index} className="rounded-2xl bg-[#F3F4F8] p-4">
-                      <h3 className="font-semibold text-[#7C3AED]">{topic.title}</h3>
+                    <article key={index} className="rounded-2xl bg-[#F6F5F1] p-4">
+                      <h3 className="font-semibold text-[#5E548E]">{topic.title}</h3>
                       <p className="mt-1 text-sm leading-relaxed text-[#6B7280]">
                         {topic.explanation}
                       </p>
@@ -2075,7 +2072,7 @@ function MaterialPage() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold text-[#7C3AED]">Transcrição</h2>
+                    <h2 className="text-lg font-semibold text-[#5E548E]">Transcrição</h2>
                     <p className="mt-0.5 text-[13px] text-[#6B7280]">
                       Texto extraído do áudio ou vídeo para você revisar e estudar.
                     </p>
@@ -2116,7 +2113,7 @@ function MaterialPage() {
                     </Button>
                   </div>
                 </div>
-                <div className="mt-5 max-h-[55dvh] overflow-y-auto overscroll-contain rounded-2xl bg-[#F3F4F8] p-4 sm:p-5">
+                <div className="mt-5 max-h-[55dvh] overflow-y-auto overscroll-contain rounded-2xl bg-[#F6F5F1] p-4 sm:p-5">
                   <TranscriptBlocks
                     transcript={output.transcript}
                     {...(effectiveType === "audio"
@@ -2138,7 +2135,7 @@ function MaterialPage() {
                 className="mt-4 scroll-mt-36 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-7"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-[#7C3AED]">Flashcards</h2>
+                  <h2 className="text-lg font-semibold text-[#5E548E]">Flashcards</h2>
                   <span className="text-[13px] tabular-nums text-[#6B7280]">
                     {Math.min(flashcardIndex + 1, orderedFlashcards.length)} /{" "}
                     {orderedFlashcards.length}
@@ -2148,7 +2145,7 @@ function MaterialPage() {
                 </div>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#ECEEF2]">
                   <div
-                    className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED)] transition-all"
+                    className="h-full rounded-full bg-[#5E548E] transition-all"
                     style={{
                       width: `${((flashcardIndex + 1) / Math.max(1, orderedFlashcards.length)) * 100}%`,
                     }}
@@ -2164,8 +2161,8 @@ function MaterialPage() {
                     className="relative block min-h-[300px] w-full text-left transition-transform duration-500 [transform-style:preserve-3d] sm:min-h-[360px]"
                     style={{ transform: showAnswer ? "rotateY(180deg)" : "rotateY(0deg)" }}
                   >
-                    <span className="absolute inset-0 flex flex-col rounded-[24px] border border-[#E5E7EB] bg-white p-5 shadow-[0_10px_30px_rgb(17_24_39/0.08)] [backface-visibility:hidden] sm:p-8">
-                      <span className="text-xs font-bold uppercase tracking-wide text-[#7C3AED]">
+                    <span className="absolute inset-0 flex flex-col rounded-[24px] border border-[#E5E7EB] bg-white p-5 shadow-none [backface-visibility:hidden] sm:p-8">
+                      <span className="text-xs font-bold uppercase tracking-wide text-[#5E548E]">
                         Pergunta
                       </span>
                       <span className="mt-4 min-h-0 flex-1 overflow-y-auto break-words text-lg font-semibold leading-relaxed sm:text-xl">
@@ -2176,10 +2173,10 @@ function MaterialPage() {
                       </span>
                     </span>
                     <span
-                      className="absolute inset-0 flex flex-col rounded-[24px] border border-[#DDD6FE] bg-[#F5F3FF] p-5 shadow-[0_10px_30px_rgb(17_24_39/0.08)] [backface-visibility:hidden] sm:p-8"
+                      className="absolute inset-0 flex flex-col rounded-[24px] border border-[#D8D3E6] bg-[#F1EFF6] p-5 shadow-none [backface-visibility:hidden] sm:p-8"
                       style={{ transform: "rotateY(180deg)" }}
                     >
-                      <span className="text-xs font-bold uppercase tracking-wide text-[#7C3AED]">
+                      <span className="text-xs font-bold uppercase tracking-wide text-[#5E548E]">
                         Resposta
                       </span>
                       <span className="mt-4 min-h-0 flex-1 overflow-y-auto break-words text-base leading-relaxed sm:text-lg">
@@ -2226,7 +2223,7 @@ function MaterialPage() {
                           ),
                         );
                       }}
-                      className="h-12 rounded-full bg-[#D1FAE5] font-semibold text-[#065F46] ring-1 ring-[#6EE7B7] transition hover:bg-[#A7F3D0]"
+                      className="h-12 rounded-full bg-[#E6EEE7] font-semibold text-[#065F46] ring-1 ring-[#8FAE94] transition hover:bg-[#A7F3D0]"
                     >
                       ✓ Acertei
                     </button>
@@ -2258,7 +2255,7 @@ function MaterialPage() {
                       setShowAnswer(false);
                       toast.success("Flashcards embaralhados.");
                     }}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#F3F4F8] px-4 text-sm font-medium text-[#374151] transition hover:bg-[#ECEEF2]"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#F6F5F1] px-4 text-sm font-medium text-[#374151] transition hover:bg-[#ECEEF2]"
                   >
                     <Shuffle size={15} /> Embaralhar
                   </button>
@@ -2281,7 +2278,7 @@ function MaterialPage() {
                 className="mt-4 scroll-mt-36 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-7"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-[#7C3AED]">Quiz</h2>
+                  <h2 className="text-lg font-semibold text-[#5E548E]">Quiz</h2>
                   <span className="text-[13px] tabular-nums text-[#6B7280]">
                     {quizDone
                       ? `Placar: ${quizScore}/${quiz.length}`
@@ -2290,7 +2287,7 @@ function MaterialPage() {
                 </div>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#ECEEF2]">
                   <div
-                    className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] transition-all"
+                    className="h-full rounded-full bg-[#5E548E] transition-all"
                     style={{
                       width: `${((quizDone ? quiz.length : quizIndex) / quiz.length) * 100}%`,
                     }}
@@ -2346,15 +2343,15 @@ function MaterialPage() {
                                 aria-pressed={picked}
                                 className={`flex min-h-12 items-center gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-medium transition ${
                                   quizPicked === null
-                                    ? "border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#A855F7] hover:bg-[#EDE9FE]"
+                                    ? "border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#6B6395] hover:bg-[#ECEAF2]"
                                     : isAnswer
-                                      ? "border-[#6EE7B7] bg-[#D1FAE5]"
+                                      ? "border-[#8FAE94] bg-[#E6EEE7]"
                                       : picked
                                         ? "border-[#FCA5A5] bg-[#FEF2F2]"
                                         : "border-[#E5E7EB] bg-white opacity-60"
                                 }`}
                               >
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#7C3AED] ring-1 ring-[#E5E7EB]">
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[#5E548E] ring-1 ring-[#E5E7EB]">
                                   {"ABCD"[optionIndex] ?? optionIndex + 1}
                                 </span>
                                 <span className="min-w-0 flex-1 break-words">{option}</span>
@@ -2370,7 +2367,7 @@ function MaterialPage() {
                           <div
                             className={`mt-4 rounded-2xl p-4 text-sm leading-6 ${
                               quizPicked === item.answer
-                                ? "bg-[#D1FAE5] text-[#065F46]"
+                                ? "bg-[#E6EEE7] text-[#065F46]"
                                 : "bg-[#FEF2F2] text-[#991B1B]"
                             }`}
                             role="status"
@@ -2411,7 +2408,7 @@ function MaterialPage() {
 
             {!quiz.length && (
               <section className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white p-6 text-center">
-                <CheckCircle2 className="mx-auto text-[#7C3AED]" size={24} />
+                <CheckCircle2 className="mx-auto text-[#5E548E]" size={24} />
                 <h2 className="mt-3 font-semibold">Terminou de estudar?</h2>
                 <p className="mt-1 text-sm text-[#6B7280]">
                   Marque o material como concluído para salvar seu progresso.
@@ -2448,7 +2445,7 @@ function MaterialPage() {
                   className={`flex h-12 w-12 items-center justify-center rounded-full text-[22px] transition ${
                     feedback === "down"
                       ? "bg-[#FEF2F2] ring-2 ring-[#FCA5A5]"
-                      : "bg-[#F3F4F8] hover:bg-[#ECEEF2]"
+                      : "bg-[#F6F5F1] hover:bg-[#ECEEF2]"
                   }`}
                 >
                   👎
@@ -2464,8 +2461,8 @@ function MaterialPage() {
                   }}
                   className={`flex h-12 w-12 items-center justify-center rounded-full text-[22px] transition ${
                     feedback === "up"
-                      ? "bg-[#D1FAE5] ring-2 ring-[#6EE7B7]"
-                      : "bg-[#F3F4F8] hover:bg-[#ECEEF2]"
+                      ? "bg-[#E6EEE7] ring-2 ring-[#8FAE94]"
+                      : "bg-[#F6F5F1] hover:bg-[#ECEEF2]"
                   }`}
                 >
                   👍
@@ -2487,39 +2484,39 @@ function MaterialPage() {
                     search: { rascunho: "Reescreva minhas notas para ", modo: "reescrever" },
                   })
                 }
-                className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:px-4"
+                className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6] sm:px-4"
               >
-                <PenLine size={16} className="text-[#7C3AED]" /> Reescrever notas
+                <PenLine size={16} className="text-[#5E548E]" /> Reescrever notas
               </button>
               <button
                 type="button"
                 onClick={() => void generateMindMap()}
-                className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:px-4"
+                className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6] sm:px-4"
               >
-                <Network size={16} className="text-[#7C3AED]" /> Ver mapa mental
+                <Network size={16} className="text-[#5E548E]" /> Ver mapa mental
               </button>
               <button
                 type="button"
                 onClick={() => setTranslateOpen(true)}
-                className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:px-4"
+                className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6] sm:px-4"
               >
-                <Languages size={16} className="text-[#7C3AED]" /> Traduzir
+                <Languages size={16} className="text-[#5E548E]" /> Traduzir
               </button>
             </>
           )}
           <button
             type="button"
             onClick={() => navigate({ to: "/editor/$materialId", params: { materialId } })}
-            className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:px-4"
+            className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6] sm:px-4"
           >
-            <PenLine size={16} className="text-[#7C3AED]" /> Editar nota
+            <PenLine size={16} className="text-[#5E548E]" /> Editar nota
           </button>
           <button
             type="button"
             onClick={() => setReportOpen(true)}
-            className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:px-4"
+            className="inline-flex h-11 max-w-full items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3.5 text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6] sm:px-4"
           >
-            <Flag size={16} className="text-[#7C3AED]" /> Denunciar nota
+            <Flag size={16} className="text-[#5E548E]" /> Denunciar nota
           </button>
           <button
             type="button"
@@ -2546,7 +2543,7 @@ function MaterialPage() {
           <form
             onSubmit={(event) => void sendReport(event)}
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[94dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[24px] sm:p-8"
+            className="max-h-[94dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-none sm:rounded-[24px] sm:p-8"
           >
             <div className="flex items-center justify-between gap-4">
               <h2 id="report-title" className="text-xl font-semibold tracking-tight">
@@ -2556,7 +2553,7 @@ function MaterialPage() {
                 type="button"
                 onClick={() => setReportOpen(false)}
                 aria-label="Fechar"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[#6B7280] transition hover:bg-[#ECEEF2]"
               >
                 <X size={19} />
               </button>
@@ -2572,7 +2569,7 @@ function MaterialPage() {
               id="report-reason"
               value={reportReason}
               onChange={(event) => setReportReason(event.target.value)}
-              className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#A855F7]"
+              className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#6B6395]"
             >
               {REPORT_REASONS.map((reason) => (
                 <option key={reason} value={reason}>
@@ -2590,7 +2587,7 @@ function MaterialPage() {
               maxLength={2000}
               rows={4}
               placeholder="Explique o que está errado, com links se tiver…"
-              className="mt-2 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 py-3 text-[15px] outline-none focus:border-[#A855F7]"
+              className="mt-2 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 py-3 text-[15px] outline-none focus:border-[#6B6395]"
             />
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
@@ -2603,7 +2600,7 @@ function MaterialPage() {
               <button
                 type="submit"
                 disabled={sendingReport}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#5E548E] px-5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
               >
                 {sendingReport && <Loader2 className="animate-spin" size={17} />}
                 {sendingReport ? "Enviando…" : "Enviar denúncia"}
@@ -2615,14 +2612,14 @@ function MaterialPage() {
 
       {translateOpen && output && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
-          <div className="max-h-[94dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[24px] sm:p-8">
+          <div className="max-h-[94dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-none sm:rounded-[24px] sm:p-8">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-xl font-semibold tracking-tight">Traduzir nota</h2>
               <button
                 type="button"
                 onClick={() => setTranslateOpen(false)}
                 aria-label="Fechar"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[#6B7280] transition hover:bg-[#ECEEF2]"
               >
                 <X size={19} />
               </button>
@@ -2637,7 +2634,7 @@ function MaterialPage() {
               id="translation-language"
               value={language}
               onChange={(event) => setLanguage(event.target.value)}
-              className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#A855F7]"
+              className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#6B6395]"
             >
               {TRANSLATE_LANGUAGES.map((item) => (
                 <option key={item.value} value={item.value}>
@@ -2649,12 +2646,12 @@ function MaterialPage() {
               Traduzir com IA
             </Button>
             {translated && (
-              <div className="mt-5 max-h-[46dvh] overflow-y-auto rounded-3xl bg-[#F3F4F8] p-5 text-sm leading-6">
-                <strong className="text-[#7C3AED]">Resumo traduzido</strong>
+              <div className="mt-5 max-h-[46dvh] overflow-y-auto rounded-3xl bg-[#F6F5F1] p-5 text-sm leading-6">
+                <strong className="text-[#5E548E]">Resumo traduzido</strong>
                 <p className="mt-2 whitespace-pre-line">{translated.summary}</p>
                 {translated.topics.length > 0 && (
                   <>
-                    <strong className="mt-5 block text-[#7C3AED]">Tópicos</strong>
+                    <strong className="mt-5 block text-[#5E548E]">Tópicos</strong>
                     {translated.topics.map((topic) => (
                       <div key={topic.title} className="mt-3">
                         <p className="font-semibold">{topic.title}</p>
@@ -2665,7 +2662,7 @@ function MaterialPage() {
                 )}
                 {translatedTranscript && (
                   <>
-                    <strong className="mt-5 block text-[#7C3AED]">Transcrição traduzida</strong>
+                    <strong className="mt-5 block text-[#5E548E]">Transcrição traduzida</strong>
                     <p className="mt-2 whitespace-pre-line">{translatedTranscript}</p>
                   </>
                 )}
@@ -2718,14 +2715,14 @@ function MaterialPage() {
 
       {showMindMap && output && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
-          <div className="max-h-[96dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[24px] sm:p-6">
+          <div className="max-h-[96dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-none sm:rounded-[24px] sm:p-6">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-xl font-semibold tracking-tight">Mapa mental</h2>
               <button
                 type="button"
                 onClick={() => setShowMindMap(false)}
                 aria-label="Fechar"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[#6B7280] transition hover:bg-[#ECEEF2]"
               >
                 <X size={19} />
               </button>
@@ -2768,7 +2765,7 @@ function MaterialPage() {
 
       {sourceSheet && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
-          <div className="flex max-h-[94dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-2xl sm:rounded-[24px]">
+          <div className="flex max-h-[94dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-t-[24px] bg-white shadow-none sm:rounded-[24px]">
             <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-[#E5E7EB] sm:hidden" />
             <div className="flex items-start justify-between gap-3 px-4 pb-2 pt-5 sm:px-6">
               <div className="min-w-0">
@@ -2784,7 +2781,7 @@ function MaterialPage() {
                 type="button"
                 onClick={() => setSourceSheet(null)}
                 aria-label="Fechar"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[#6B7280] transition hover:bg-[#ECEEF2]"
               >
                 <X size={19} />
               </button>
@@ -2818,8 +2815,8 @@ function MaterialPage() {
                 </div>
               )}
               {sourceSheet.transcript ? (
-                <div className="mt-4 rounded-3xl bg-[#F3F4F8] p-5">
-                  <h3 className="mb-3 text-sm font-semibold text-[#7C3AED]">Transcrição</h3>
+                <div className="mt-4 rounded-3xl bg-[#F6F5F1] p-5">
+                  <h3 className="mb-3 text-sm font-semibold text-[#5E548E]">Transcrição</h3>
                   <TranscriptBlocks
                     transcript={sourceSheet.transcript}
                     {...(sourceSheet.audioUrl
@@ -2830,7 +2827,7 @@ function MaterialPage() {
                   />
                 </div>
               ) : (
-                <p className="mt-4 rounded-3xl bg-[#F3F4F8] p-5 text-sm leading-6 text-[#6B7280]">
+                <p className="mt-4 rounded-3xl bg-[#F6F5F1] p-5 text-sm leading-6 text-[#6B7280]">
                   A transcrição aparece aqui quando esta fonte terminar de processar.
                 </p>
               )}
@@ -2894,14 +2891,14 @@ function MaterialPage() {
 
       {addSourceOpen && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#111827]/40 sm:items-center sm:p-4">
-          <div className="max-h-[94dvh] w-full max-w-[720px] overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[24px] sm:p-6">
+          <div className="max-h-[94dvh] w-full max-w-[720px] overflow-y-auto overscroll-contain rounded-t-[24px] bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-none sm:rounded-[24px] sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl font-semibold tracking-tight">Adicionar fonte</h2>
               <button
                 type="button"
                 onClick={() => setAddSourceOpen(false)}
                 aria-label="Fechar"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[#6B7280] transition hover:bg-[#ECEEF2]"
               >
                 <X size={19} />
               </button>
@@ -2940,7 +2937,7 @@ function MaterialPage() {
             </div>
 
             {(addSourceTab === "audio" || addSourceTab === "document") && (
-              <label className="mt-5 flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#DDD6FE] bg-[#F5F3FF] px-5 py-6 text-center transition hover:border-[#A855F7]">
+              <label className="mt-5 flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#D8D3E6] bg-[#F1EFF6] px-5 py-6 text-center transition hover:border-[#6B6395]">
                 <span className="text-3xl" aria-hidden="true">
                   {addSourceTab === "audio" ? "🎙️" : "📄"}
                 </span>
@@ -2974,7 +2971,7 @@ function MaterialPage() {
                   onChange={(event) => setAddSourceUrl(event.target.value)}
                   placeholder="https://exemplo.com/artigo-da-aula"
                   inputMode="url"
-                  className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] px-4 text-[15px] outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+                  className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] px-4 text-[15px] outline-none placeholder:text-[#9CA3AF] focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20"
                 />
               </div>
             )}
@@ -2989,7 +2986,7 @@ function MaterialPage() {
                   onChange={(event) => setAddSourceText(event.target.value)}
                   placeholder="Cole ou digite o texto da nova fonte..."
                   rows={7}
-                  className="mt-2 w-full resize-y rounded-2xl border border-[#E5E7EB] px-4 py-3 text-[15px] leading-6 outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+                  className="mt-2 w-full resize-y rounded-2xl border border-[#E5E7EB] px-4 py-3 text-[15px] leading-6 outline-none placeholder:text-[#9CA3AF] focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20"
                 />
               </div>
             )}
@@ -3012,17 +3009,17 @@ function MaterialPage() {
       {output && (
         <div className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl md:bottom-6 md:left-[6.5rem]">
           {chatOpen && chatMessages.length > 0 && (
-            <div className="mb-3 max-h-44 space-y-2 overflow-y-auto rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-[0_8px_30px_rgb(17_24_39/0.12)]">
+            <div className="mb-3 max-h-44 space-y-2 overflow-y-auto rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-none">
               {chatMessages.slice(-4).map((message) => (
                 <div
                   key={message.id}
                   className={
                     message.role === "assistant"
-                      ? "rounded-2xl bg-[#EDE9FE] p-3 text-sm"
-                      : "ml-4 rounded-2xl bg-[#F3F4F8] p-3 text-sm sm:ml-8"
+                      ? "rounded-2xl bg-[#ECEAF2] p-3 text-sm"
+                      : "ml-4 rounded-2xl bg-[#F6F5F1] p-3 text-sm sm:ml-8"
                   }
                 >
-                  <strong className="block text-xs text-[#7C3AED]">
+                  <strong className="block text-xs text-[#5E548E]">
                     {message.role === "assistant" ? "Pineapple IA" : "Você"}
                   </strong>
                   <p className="mt-1 whitespace-pre-wrap break-words">{message.content}</p>
@@ -3032,7 +3029,7 @@ function MaterialPage() {
           )}
           <form
             onSubmit={sendChat}
-            className="flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] sm:gap-2"
+            className="flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white p-1.5 shadow-none sm:gap-2"
           >
             <button
               type="button"
@@ -3053,7 +3050,7 @@ function MaterialPage() {
             <button
               type="submit"
               disabled={sendingChat || !chatText.trim()}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white transition hover:opacity-90 disabled:opacity-40"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5E548E] text-white transition hover:opacity-90 disabled:opacity-40"
               aria-label="Enviar pergunta"
             >
               {sendingChat ? (

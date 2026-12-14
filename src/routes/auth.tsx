@@ -300,7 +300,7 @@ function AuthPage() {
 
   return (
     <main className="min-h-[100dvh] bg-background lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]">
-      <section className="relative hidden overflow-hidden border-r border-[#E5E7EB] bg-[#F3F4F8] p-12 text-[#111827] lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden border-r border-[#E5E7EB] bg-[#F6F5F1] p-12 text-[#111827] lg:flex lg:flex-col lg:justify-between">
         <Link
           to="/"
           className="relative flex w-fit items-center gap-3"
@@ -314,7 +314,7 @@ function AuthPage() {
           <span className="text-lg font-bold tracking-[-0.03em]">Pineapple Note</span>
         </Link>
         <div className="relative max-w-xl">
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white">
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[#5E548E] text-white">
             <GraduationCap size={28} />
           </div>
           <h1 className="text-4xl font-bold leading-tight tracking-tight">
@@ -350,7 +350,7 @@ function AuthPage() {
         </p>
       </section>
 
-      <section className="flex min-h-[100dvh] items-center justify-center bg-[#F3F4F8] px-4 py-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10">
+      <section className="flex min-h-[100dvh] items-center justify-center bg-[#F6F5F1] px-4 py-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10">
         <div className="w-full max-w-md px-0.5">
           <Link
             to="/"
@@ -366,7 +366,7 @@ function AuthPage() {
           </Link>
           <div className="rounded-3xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-8">
             <div
-              className="mb-8 grid grid-cols-2 rounded-full bg-[#F3F4F8] p-1"
+              className="mb-8 grid grid-cols-2 rounded-full bg-[#F6F5F1] p-1"
               aria-label="Escolher acesso ou cadastro"
             >
               <Button
@@ -415,7 +415,7 @@ function AuthPage() {
             </p>
 
             {message && (
-              <div className="mt-6 flex gap-3 rounded-2xl border border-[#DDD6FE] bg-[#EDE9FE] p-4 text-sm text-[#7C3AED]">
+              <div className="mt-6 flex gap-3 rounded-2xl border border-[#D8D3E6] bg-[#ECEAF2] p-4 text-sm text-[#5E548E]">
                 <CheckCircle2 className="shrink-0" size={20} />
                 <span>{message}</span>
               </div>
@@ -509,7 +509,7 @@ function AuthPage() {
                           setError("");
                           setMessage("");
                         }}
-                        className="min-h-10 text-xs font-semibold text-[#7C3AED] hover:underline"
+                        className="min-h-10 text-xs font-semibold text-[#5E548E] hover:underline"
                       >
                         Esqueci minha senha
                       </button>

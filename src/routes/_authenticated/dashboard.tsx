@@ -68,7 +68,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { property: "og:title", content: "Pineapple Note — Sua aula. Organizada pela IA." },
       {
         property: "og:description",
-        content: "Transforme conteúdo em conhecimento com uma central de estudos inteligente.",
+        content: "Suas notas, resumos, quiz e flashcards em um só lugar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -956,7 +956,7 @@ function Index() {
             <button
               type="button"
               onClick={() => navigate({ to: "/admin" })}
-              className="hidden h-11 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#374151] transition hover:border-[#DDD6FE] sm:inline-flex"
+              className="hidden h-11 items-center rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-semibold text-[#374151] transition hover:border-[#D8D3E6] sm:inline-flex"
             >
               Administração
             </button>
@@ -964,7 +964,7 @@ function Index() {
           <button
             type="button"
             onClick={() => openNewNote("menu")}
-            className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-3.5 text-sm font-semibold text-white transition hover:opacity-90 sm:px-5"
+            className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#5E548E] px-3.5 text-sm font-semibold text-white transition hover:opacity-90 sm:px-5"
           >
             <Plus size={17} /> Nova nota
           </button>
@@ -975,7 +975,7 @@ function Index() {
               setProfileStep("profile");
               setProfileOpen(true);
             }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-sm font-bold text-[#7C3AED] ring-1 ring-[#DDD6FE]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ECEAF2] text-sm font-bold text-[#5E548E] ring-1 ring-[#D8D3E6]"
           >
             {initials}
           </button>
@@ -999,7 +999,7 @@ function Index() {
       <p className="break-words text-sm text-[#6B7280]">
         {`${greeting}, ${displayName.split(" ")[0]}`}
         {isAdmin && (
-          <span className="ml-2 rounded-full bg-[#EDE9FE] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#7C3AED]">
+          <span className="ml-2 rounded-full bg-[#ECEAF2] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#5E548E]">
             Admin
           </span>
         )}
@@ -1011,12 +1011,12 @@ function Index() {
             <article className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#7C3AED]">Primeiros passos</p>
+                  <p className="text-sm font-semibold text-[#5E548E]">Primeiros passos</p>
                   <h2 className="mt-1 text-lg font-semibold">
                     Deixe sua central pronta para estudar
                   </h2>
                 </div>
-                <span className="shrink-0 rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold text-[#7C3AED]">
+                <span className="shrink-0 rounded-full bg-[#ECEAF2] px-3 py-1 text-xs font-bold text-[#5E548E]">
                   {completedOnboardingSteps}/{onboardingSteps.length}
                 </span>
               </div>
@@ -1026,12 +1026,12 @@ function Index() {
                     key={step.label}
                     type="button"
                     onClick={step.action}
-                    className="flex min-h-14 items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F3F4F8] px-3 text-left text-sm font-medium transition hover:border-[#DDD6FE]"
+                    className="flex min-h-14 items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F6F5F1] px-3 text-left text-sm font-medium transition hover:border-[#D8D3E6]"
                   >
                     {step.complete ? (
-                      <CheckCircle2 className="shrink-0 text-[#7C3AED]" size={20} />
+                      <CheckCircle2 className="shrink-0 text-[#5E548E]" size={20} />
                     ) : (
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#DDD6FE] text-[11px] font-bold text-[#7C3AED]">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#D8D3E6] text-[11px] font-bold text-[#5E548E]">
                         {index + 1}
                       </span>
                     )}
@@ -1068,7 +1068,7 @@ function Index() {
               key={card.label}
               type="button"
               onClick={card.action}
-              className="flex min-h-[96px] items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#DDD6FE] active:scale-[0.99] sm:min-h-[110px] sm:gap-4 sm:px-5"
+              className="flex min-h-[96px] items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#D8D3E6] active:scale-[0.99] sm:min-h-[110px] sm:gap-4 sm:px-5"
             >
               <span className={`pastel-circle ${card.pastel} h-12 w-12 sm:h-14 sm:w-14`}>
                 <card.icon size={24} strokeWidth={1.9} />
@@ -1087,29 +1087,29 @@ function Index() {
           <button
             type="button"
             onClick={() => chooseFile("Enviar vídeo")}
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6]"
           >
-            <Video size={16} className="text-[#7C3AED]" /> Enviar vídeo
+            <Video size={16} className="text-[#5E548E]" /> Enviar vídeo
           </button>
           <button
             type="button"
             onClick={() => void openDemoLesson()}
             disabled={loadingDemo}
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] disabled:opacity-60"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6] disabled:opacity-60"
           >
-            <BookOpen size={16} className="text-[#7C3AED]" />
+            <BookOpen size={16} className="text-[#5E548E]" />
             {loadingDemo ? "Preparando aula exemplo…" : "Experimentar aula exemplo"}
           </button>
         </div>
 
         {selectedFile && !newNoteOpen && (
           <div
-            className="mt-4 rounded-3xl border border-[#DDD6FE] bg-white p-4 text-sm"
+            className="mt-4 rounded-3xl border border-[#D8D3E6] bg-white p-4 text-sm"
             aria-live="polite"
           >
             <div className="flex items-center justify-between gap-3">
               <span className="min-w-0 truncate font-medium">{selectedFile.name}</span>
-              <span className="shrink-0 font-semibold text-[#7C3AED]">
+              <span className="shrink-0 font-semibold text-[#5E548E]">
                 {uploadingMaterial ? "Enviando..." : "Pronto"}
               </span>
             </div>
@@ -1118,7 +1118,7 @@ function Index() {
                 className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#ECEEF2]"
                 aria-label="Enviando material"
               >
-                <div className="h-full w-2/5 animate-[pulse_1.4s_ease-in-out_infinite] rounded-full bg-[#A855F7]" />
+                <div className="h-full w-2/5 animate-[pulse_1.4s_ease-in-out_infinite] rounded-full bg-[#6B6395]" />
               </div>
             )}
             <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -1156,7 +1156,7 @@ function Index() {
                 type="button"
                 onClick={() => setFolderMenuOpen((open) => !open)}
                 aria-expanded={folderMenuOpen}
-                className="inline-flex h-11 max-w-[62vw] items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:max-w-xs"
+                className="inline-flex h-11 max-w-[62vw] items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6] sm:max-w-xs"
               >
                 <span aria-hidden="true">📁</span>
                 <span className="min-w-0 truncate">
@@ -1194,7 +1194,7 @@ function Index() {
             <button
               type="button"
               onClick={() => navigate({ to: "/library" })}
-              className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap px-1 text-sm font-semibold text-[#7C3AED] hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap px-1 text-sm font-semibold text-[#5E548E] hover:underline"
             >
               Ver biblioteca <ArrowRight size={15} />
             </button>
@@ -1224,7 +1224,7 @@ function Index() {
             }}
             aria-label="Buscar notas"
             placeholder="Buscar notas"
-            className="h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-11 pr-11 text-[15px] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+            className="h-12 w-full rounded-full border border-[#E5E7EB] bg-white pl-11 pr-11 text-[15px] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20"
           />
           {search && (
             <button
@@ -1234,7 +1234,7 @@ function Index() {
                 setSearch("");
                 searchInputRef.current?.focus();
               }}
-              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#6B7280] transition hover:bg-[#F3F4F8]"
+              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#6B7280] transition hover:bg-[#F6F5F1]"
             >
               <X size={16} />
             </button>
@@ -1256,8 +1256,8 @@ function Index() {
               onClick={() => setTypeFilter(value)}
               className={`h-10 rounded-full px-3.5 text-sm font-medium transition sm:px-4 ${
                 typeFilter === value
-                  ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
-                  : "border border-[#E5E7EB] bg-white text-[#374151] hover:border-[#DDD6FE]"
+                  ? "bg-[#5E548E] text-white"
+                  : "border border-[#E5E7EB] bg-white text-[#374151] hover:border-[#D8D3E6]"
               }`}
             >
               {label}
@@ -1311,7 +1311,7 @@ function Index() {
                     className="flex min-h-[4.5rem] w-full items-center gap-3 px-4 py-4 text-left transition hover:bg-[#F9FAFB] sm:gap-4 sm:px-5"
                   >
                     <span
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[22px]"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[22px]"
                       aria-hidden="true"
                     >
                       {emojiOverride(user.id, material.id) ??
@@ -1384,7 +1384,7 @@ function Index() {
 
       <form
         onSubmit={askNotes}
-        className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl rounded-[28px] border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_30px_rgb(17_24_39/0.12)] md:bottom-6 md:left-[6.5rem]"
+        className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-3xl rounded-[28px] border border-[#E5E7EB] bg-white p-1.5 shadow-none md:bottom-6 md:left-[6.5rem]"
       >
         <div
           className="flex flex-wrap items-center gap-1 px-2 pb-1 pt-1"
@@ -1412,8 +1412,8 @@ function Index() {
               onClick={() => setChatScope(value)}
               className={`h-8 max-w-full truncate rounded-full px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
                 chatScope === value
-                  ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
-                  : "bg-[#F3F4F8] text-[#374151] hover:bg-[#EDE9FE]"
+                  ? "bg-[#5E548E] text-white"
+                  : "bg-[#F6F5F1] text-[#374151] hover:bg-[#ECEAF2]"
               }`}
             >
               {label}
@@ -1438,7 +1438,7 @@ function Index() {
             type="submit"
             disabled={!chatQuestion.trim()}
             aria-label="Enviar pergunta"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white transition hover:opacity-90 disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5E548E] text-white transition hover:opacity-90 disabled:opacity-40"
           >
             <ArrowUp size={20} strokeWidth={2.4} />
           </button>
@@ -1447,7 +1447,7 @@ function Index() {
 
       {newNoteOpen && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-[#111827]/30 sm:items-center sm:p-4">
-          <div className="relative flex max-h-[96dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-t-[24px] bg-white text-[#111827] shadow-2xl sm:rounded-[24px]">
+          <div className="relative flex max-h-[96dvh] w-full max-w-[720px] flex-col overflow-hidden rounded-t-[24px] bg-white text-[#111827] shadow-none sm:rounded-[24px]">
             <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-[#E5E7EB] sm:hidden" />
             <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-5 sm:px-6">
               <h2 className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">
@@ -1464,7 +1464,7 @@ function Index() {
               <button
                 type="button"
                 onClick={closeNewNote}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8] text-[#6B7280] transition hover:bg-[#ECEEF2]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F6F5F1] text-[#6B7280] transition hover:bg-[#ECEEF2]"
                 aria-label="Fechar"
               >
                 <X size={20} />
@@ -1488,7 +1488,7 @@ function Index() {
                               : "document",
                       )
                     }
-                    className="flex min-h-[88px] w-full items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#DDD6FE] active:scale-[0.99] sm:gap-4 sm:px-5"
+                    className="flex min-h-[88px] w-full items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#D8D3E6] active:scale-[0.99] sm:gap-4 sm:px-5"
                   >
                     <span className={`pastel-circle ${card.pastel} h-12 w-12 sm:h-14 sm:w-14`}>
                       <card.icon size={24} strokeWidth={1.9} />
@@ -1504,15 +1504,15 @@ function Index() {
                   type="button"
                   onClick={() => void openDemoLesson()}
                   disabled={loadingDemo}
-                  className="flex min-h-[72px] w-full items-center gap-3 rounded-3xl border border-dashed border-[#DDD6FE] bg-[#F5F3FF] px-4 text-left transition hover:border-[#A855F7] disabled:opacity-60 sm:gap-4 sm:px-5"
+                  className="flex min-h-[72px] w-full items-center gap-3 rounded-3xl border border-dashed border-[#D8D3E6] bg-[#F1EFF6] px-4 text-left transition hover:border-[#6B6395] disabled:opacity-60 sm:gap-4 sm:px-5"
                 >
                   <span className="pastel-circle pastel-lavender h-12 w-12">
                     <BookOpen size={21} />
                   </span>
-                  <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#7C3AED]">
+                  <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#5E548E]">
                     {loadingDemo ? "Preparando aula exemplo…" : "Experimentar aula exemplo"}
                   </span>
-                  <ChevronRight className="shrink-0 text-[#A855F7]" size={20} />
+                  <ChevronRight className="shrink-0 text-[#6B6395]" size={20} />
                 </button>
               </div>
             )}
@@ -1528,7 +1528,7 @@ function Index() {
                   onChange={(event) => setNoteTitle(event.target.value)}
                   placeholder="Adicione um título..."
                   maxLength={120}
-                  className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-[15px] outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+                  className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-[15px] outline-none placeholder:text-[#9CA3AF] focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20"
                 />
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -1540,7 +1540,7 @@ function Index() {
                       id="note-folder"
                       value={noteFolderId ?? ""}
                       onChange={(event) => setNoteFolderId(event.target.value || null)}
-                      className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#A855F7]"
+                      className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#6B6395]"
                     >
                       <option value="">Sem pasta</option>
                       {listFolders(user.id).map((folder) => (
@@ -1558,7 +1558,7 @@ function Index() {
                       id="note-language"
                       value={noteLanguage}
                       onChange={(event) => setNoteLanguage(event.target.value)}
-                      className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#A855F7]"
+                      className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#6B6395]"
                     >
                       {NOTE_LANGUAGES.map((item) => (
                         <option key={item.value} value={item.value}>
@@ -1575,10 +1575,8 @@ function Index() {
                       type="button"
                       onClick={() => void toggleRecording()}
                       aria-label={recording ? "Parar gravação" : "Iniciar gravação"}
-                      className={`flex h-24 w-24 items-center justify-center rounded-full text-white shadow-lg transition active:scale-95 ${
-                        recording
-                          ? "bg-[#DC2626]"
-                          : "bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)]"
+                      className={`flex h-24 w-24 items-center justify-center rounded-full text-white shadow-none transition active:scale-95 ${
+                        recording ? "bg-[#DC2626]" : "bg-[#5E548E]"
                       }`}
                     >
                       {recording ? <CircleStop size={38} /> : <Mic2 size={38} />}
@@ -1599,7 +1597,7 @@ function Index() {
                         : "Este navegador não transcreve ao vivo. Sem problema: ao salvar, o áudio é convertido e transcrito no servidor."}
                     </p>
                     {liveTranscript && (
-                      <p className="mt-3 max-h-28 w-full overflow-y-auto rounded-2xl bg-[#F3F4F8] p-3 text-left text-sm leading-6 text-[#374151]">
+                      <p className="mt-3 max-h-28 w-full overflow-y-auto rounded-2xl bg-[#F6F5F1] p-3 text-left text-sm leading-6 text-[#374151]">
                         {liveTranscript}
                       </p>
                     )}
@@ -1621,7 +1619,7 @@ function Index() {
                         value={micDeviceId}
                         onChange={(event) => setMicDeviceId(event.target.value)}
                         disabled={recording}
-                        className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#A855F7] disabled:opacity-50"
+                        className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-[15px] outline-none focus:border-[#6B6395] disabled:opacity-50"
                       >
                         <option value="">Microfone padrão do aparelho</option>
                         {micDevices
@@ -1641,11 +1639,11 @@ function Index() {
                     </div>
                     <p className="mt-6 text-center text-xs leading-5 text-[#9CA3AF]">
                       Ao gravar, você confirma que tem permissão para gravar de acordo com nossa{" "}
-                      <a href="/privacidade" className="font-medium text-[#7C3AED] underline">
+                      <a href="/privacidade" className="font-medium text-[#5E548E] underline">
                         Política de Privacidade
                       </a>{" "}
                       e nossos{" "}
-                      <a href="/termos" className="font-medium text-[#7C3AED] underline">
+                      <a href="/termos" className="font-medium text-[#5E548E] underline">
                         Termos de Uso
                       </a>
                       .
@@ -1663,10 +1661,10 @@ function Index() {
                           { duration: 8000 },
                         )
                       }
-                      className="mb-4 flex h-12 w-full items-center justify-between rounded-full border border-[#E5E7EB] bg-white px-5 text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE]"
+                      className="mb-4 flex h-12 w-full items-center justify-between rounded-full border border-[#E5E7EB] bg-white px-5 text-sm font-medium text-[#374151] transition hover:border-[#D8D3E6]"
                     >
                       <span className="flex min-w-0 items-center gap-2 text-left">
-                        <CircleHelp size={18} className="shrink-0 text-[#7C3AED]" /> Como importar
+                        <CircleHelp size={18} className="shrink-0 text-[#5E548E]" /> Como importar
                         do Gravador
                       </span>
                       <ChevronRight size={18} className="shrink-0 text-[#9CA3AF]" />
@@ -1681,7 +1679,7 @@ function Index() {
                           fileRef.current.click();
                         }
                       }}
-                      className="mt-2 flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#DDD6FE] bg-[#F5F3FF] px-5 py-6 text-center transition hover:border-[#A855F7]"
+                      className="mt-2 flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#D8D3E6] bg-[#F1EFF6] px-5 py-6 text-center transition hover:border-[#6B6395]"
                     >
                       <span className="pastel-circle pastel-mint h-12 w-12">
                         <AudioLines size={21} />
@@ -1694,7 +1692,7 @@ function Index() {
                       </span>
                     </button>
                     <Button
-                      className="mt-6 min-h-12 w-full disabled:bg-[#EDE9FE] disabled:bg-none disabled:text-[#A78BFA] disabled:opacity-100"
+                      className="mt-6 min-h-12 w-full disabled:bg-[#ECEAF2] disabled:bg-none disabled:text-[#9A93B8] disabled:opacity-100"
                       onClick={() => void saveMaterial()}
                       disabled={!selectedFile || uploadingMaterial}
                     >
@@ -1744,7 +1742,7 @@ function Index() {
                               fileRef.current.click();
                             }
                           }}
-                          className="mt-4 flex min-h-36 w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#DDD6FE] bg-[#F5F3FF] px-5 py-6 text-center transition hover:border-[#A855F7]"
+                          className="mt-4 flex min-h-36 w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-[#D8D3E6] bg-[#F1EFF6] px-5 py-6 text-center transition hover:border-[#6B6395]"
                         >
                           <span className="pastel-circle pastel-yellow h-12 w-12">
                             <FileUp size={21} />
@@ -1757,7 +1755,7 @@ function Index() {
                           </span>
                         </button>
                         <Button
-                          className="mt-6 min-h-12 w-full disabled:bg-[#EDE9FE] disabled:bg-none disabled:text-[#A78BFA] disabled:opacity-100"
+                          className="mt-6 min-h-12 w-full disabled:bg-[#ECEAF2] disabled:bg-none disabled:text-[#9A93B8] disabled:opacity-100"
                           onClick={() => void saveMaterial()}
                           disabled={!selectedFile || uploadingMaterial}
                         >
@@ -1775,10 +1773,10 @@ function Index() {
                           onChange={(event) => setNoteText(event.target.value)}
                           placeholder="Cole ou digite seu texto aqui..."
                           rows={8}
-                          className="mt-2 w-full resize-y rounded-2xl border border-[#E5E7EB] bg-white px-4 py-3 text-[15px] leading-6 outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+                          className="mt-2 w-full resize-y rounded-2xl border border-[#E5E7EB] bg-white px-4 py-3 text-[15px] leading-6 outline-none placeholder:text-[#9CA3AF] focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20"
                         />
                         <Button
-                          className="mt-4 min-h-12 w-full disabled:bg-[#EDE9FE] disabled:bg-none disabled:text-[#A78BFA] disabled:opacity-100"
+                          className="mt-4 min-h-12 w-full disabled:bg-[#ECEAF2] disabled:bg-none disabled:text-[#9A93B8] disabled:opacity-100"
                           onClick={() => void saveTextMaterial()}
                           disabled={!noteText.trim() || uploadingMaterial}
                         >
@@ -1801,14 +1799,14 @@ function Index() {
                       placeholder="https://exemplo.com/artigo-da-aula"
                       inputMode="url"
                       autoComplete="url"
-                      className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-[15px] outline-none placeholder:text-[#9CA3AF] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20"
+                      className="mt-2 h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-[15px] outline-none placeholder:text-[#9CA3AF] focus:border-[#6B6395] focus:ring-2 focus:ring-[#6B6395]/20"
                     />
                     <p className="mt-2 text-[13px] text-[#6B7280]">
                       Funciona com páginas e artigos da web, como YouTube e TikTok quando o conteúdo
                       está acessível.
                     </p>
                     <Button
-                      className="mt-6 min-h-12 w-full disabled:bg-[#EDE9FE] disabled:bg-none disabled:text-[#A78BFA] disabled:opacity-100"
+                      className="mt-6 min-h-12 w-full disabled:bg-[#ECEAF2] disabled:bg-none disabled:text-[#9A93B8] disabled:opacity-100"
                       onClick={() => void saveUrlMaterial()}
                       disabled={uploadingMaterial || !sourceUrl.trim()}
                     >
@@ -1820,7 +1818,7 @@ function Index() {
                 <button
                   type="button"
                   onClick={() => setNoteFlow("menu")}
-                  className="mt-6 flex h-11 w-full items-center justify-center gap-1 rounded-full text-sm font-semibold text-[#7C3AED] transition hover:bg-[#F5F3FF]"
+                  className="mt-6 flex h-11 w-full items-center justify-center gap-1 rounded-full text-sm font-semibold text-[#5E548E] transition hover:bg-[#F1EFF6]"
                 >
                   Mais opções de nota <ChevronRight size={16} />
                 </button>

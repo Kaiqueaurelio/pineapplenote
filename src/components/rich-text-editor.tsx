@@ -26,18 +26,18 @@ export const richTextClassName =
   "text-[15px] leading-7 text-[#374151] outline-none " +
   "[&_h1]:mb-2 [&_h1]:mt-4 [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:text-[#111827] " +
   "[&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-[#111827] " +
-  "[&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#7C3AED] " +
+  "[&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-[#5E548E] " +
   "[&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 " +
   "[&_ul.checklist]:list-none [&_ul.checklist]:pl-1 [&_li]:my-1 " +
-  "[&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-[#DDD6FE] [&_blockquote]:pl-4 [&_blockquote]:italic " +
-  "[&_code]:rounded [&_code]:bg-[#F3F4F8] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px] " +
-  "[&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-2xl [&_pre]:bg-[#F3F4F8] [&_pre]:p-4 [&_pre]:text-[13px] " +
-  "[&_a]:font-medium [&_a]:text-[#7C3AED] [&_a]:underline " +
+  "[&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-[#D8D3E6] [&_blockquote]:pl-4 [&_blockquote]:italic " +
+  "[&_code]:rounded [&_code]:bg-[#F6F5F1] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px] " +
+  "[&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-2xl [&_pre]:bg-[#F6F5F1] [&_pre]:p-4 [&_pre]:text-[13px] " +
+  "[&_a]:font-medium [&_a]:text-[#5E548E] [&_a]:underline " +
   "[&_hr]:my-4 [&_hr]:border-[#E5E7EB] " +
   "[&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_table]:text-sm " +
   "[&_td]:border [&_td]:border-[#E5E7EB] [&_td]:px-3 [&_td]:py-2 " +
-  "[&_th]:border [&_th]:border-[#E5E7EB] [&_th]:bg-[#F3F4F8] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left " +
-  "[&_input[type=checkbox]]:mr-2 [&_input[type=checkbox]]:h-4 [&_input[type=checkbox]]:w-4 [&_input[type=checkbox]]:accent-[#7C3AED]";
+  "[&_th]:border [&_th]:border-[#E5E7EB] [&_th]:bg-[#F6F5F1] [&_th]:px-3 [&_th]:py-2 [&_th]:text-left " +
+  "[&_input[type=checkbox]]:mr-2 [&_input[type=checkbox]]:h-4 [&_input[type=checkbox]]:w-4 [&_input[type=checkbox]]:accent-[#5E548E]";
 
 function exec(command: string, value?: string) {
   document.execCommand("styleWithCSS", false, "true");
@@ -61,7 +61,7 @@ function ToolButton({
       // preventDefault mantém a seleção do editor ao clicar na toolbar
       onMouseDown={(event) => event.preventDefault()}
       onClick={onAction}
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#374151] transition hover:bg-[#EDE9FE] hover:text-[#7C3AED] active:scale-95"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#374151] transition hover:bg-[#ECEAF2] hover:text-[#5E548E] active:scale-95"
     >
       {children}
     </button>
@@ -118,7 +118,7 @@ export function RichTextEditor({
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white focus-within:border-[#A855F7]">
+    <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white focus-within:border-[#6B6395]">
       <div
         className="flex flex-wrap items-center gap-0.5 border-b border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1.5"
         role="toolbar"
@@ -129,7 +129,7 @@ export function RichTextEditor({
           defaultValue="P"
           onMouseDown={(event) => event.stopPropagation()}
           onChange={(event) => run("formatBlock", event.target.value)}
-          className="h-10 shrink-0 rounded-xl border border-[#E5E7EB] bg-white px-2 text-sm font-medium outline-none focus:border-[#A855F7]"
+          className="h-10 shrink-0 rounded-xl border border-[#E5E7EB] bg-white px-2 text-sm font-medium outline-none focus:border-[#6B6395]"
         >
           {STYLES.map((style) => (
             <option key={style.block} value={style.block}>
@@ -160,7 +160,7 @@ export function RichTextEditor({
         </ToolButton>
         <label
           title="Destacar texto"
-          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#374151] transition hover:bg-[#EDE9FE] hover:text-[#7C3AED]"
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#374151] transition hover:bg-[#ECEAF2] hover:text-[#5E548E]"
         >
           <Highlighter size={17} />
           <input
@@ -173,14 +173,14 @@ export function RichTextEditor({
         </label>
         <label
           title="Cor do texto"
-          className="flex h-10 w-10 shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl text-sm font-bold text-[#374151] transition hover:bg-[#EDE9FE] hover:text-[#7C3AED]"
+          className="flex h-10 w-10 shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl text-sm font-bold text-[#374151] transition hover:bg-[#ECEAF2] hover:text-[#5E548E]"
         >
           A
-          <span className="h-1 w-4 rounded bg-[#7C3AED]" aria-hidden="true" />
+          <span className="h-1 w-4 rounded bg-[#5E548E]" aria-hidden="true" />
           <input
             type="color"
             aria-label="Cor do texto"
-            defaultValue="#7C3AED"
+            defaultValue="#5E548E"
             className="sr-only"
             onChange={(event) => run("foreColor", event.target.value)}
           />

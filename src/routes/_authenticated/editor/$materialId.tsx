@@ -152,8 +152,8 @@ function EditorPage() {
             : "Autosave ligado";
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
-      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F6F5F1] text-[#111827]">
+      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F6F5F1]">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
           <Button
             variant="ghost"
@@ -214,7 +214,7 @@ function EditorPage() {
                   setTitle(event.target.value);
                   scheduleSave();
                 }}
-                className="mt-2 h-12 w-full max-w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base font-bold outline-none focus:border-[#A855F7]"
+                className="mt-2 h-12 w-full max-w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base font-bold outline-none focus:border-[#6B6395]"
               />
             </section>
             <section className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">

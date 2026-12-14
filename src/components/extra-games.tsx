@@ -12,14 +12,14 @@ export type StudyPair = { term: string; definition: string };
 
 const cardClass = "rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-6";
 const primaryBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#5E548E] px-5 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50";
 const ghostBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-bold transition hover:border-[#DDD6FE] disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 text-sm font-bold transition hover:border-[#D8D3E6] disabled:opacity-50";
 
 function ResultBox({ result }: { result: RecallResult }) {
   return (
-    <div className="mt-4 rounded-2xl bg-[#F5F3FF] p-4" role="status">
-      <p className="text-2xl font-black text-[#7C3AED]">
+    <div className="mt-4 rounded-2xl bg-[#F1EFF6] p-4" role="status">
+      <p className="text-2xl font-black text-[#5E548E]">
         {result.score}
         <span className="text-sm font-bold text-[#6B7280]"> / 100</span>
       </p>
@@ -69,7 +69,7 @@ export function BlurtGame({ materialId, concepts }: { materialId: string; concep
     <section className={cardClass}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-bold">🗣️ Blurt — despeje o que lembra</h3>
-        <span className="rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold text-[#7C3AED]">
+        <span className="rounded-full bg-[#ECEAF2] px-3 py-1 text-xs font-bold text-[#5E548E]">
           {String(Math.floor(seconds / 60)).padStart(2, "0")}:
           {String(seconds % 60).padStart(2, "0")}
         </span>
@@ -86,7 +86,7 @@ export function BlurtGame({ materialId, concepts }: { materialId: string; concep
         }}
         placeholder="Comece a despejar: conceitos, definições, exemplos…"
         aria-label="Sua recordação livre"
-        className="mt-4 min-h-40 w-full rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-base leading-7 outline-none focus:border-[#A855F7] sm:text-sm"
+        className="mt-4 min-h-40 w-full rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-base leading-7 outline-none focus:border-[#6B6395] sm:text-sm"
       />
       <div className="mt-3 flex flex-wrap gap-2">
         <button
@@ -213,9 +213,9 @@ export function SpeedReadGame({ text }: { text: string }) {
           {word.slice(pivot + 1)}
         </p>
       </div>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#EDE9FE]">
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#ECEAF2]">
         <div
-          className="h-full bg-[linear-gradient(90deg,#A855F7,#7C3AED)] transition-all"
+          className="h-full bg-[#5E548E] transition-all"
           style={{ width: `${((index + 1) / words.length) * 100}%` }}
         />
       </div>
@@ -233,7 +233,7 @@ export function SpeedReadGame({ text }: { text: string }) {
         step={25}
         value={wpm}
         onChange={(event) => setWpm(Number(event.target.value))}
-        className="mt-1 w-full accent-[#7C3AED]"
+        className="mt-1 w-full accent-[#5E548E]"
       />
       <div className="mt-3 flex flex-wrap justify-center gap-2">
         <button
@@ -292,8 +292,8 @@ export function FeynmanGame({ materialId, pairs }: { materialId: string; pairs: 
         Explique o conceito abaixo como se fosse para uma criança de 10 anos, sem jargão. O tutor
         aponta as lacunas da sua explicação.
       </p>
-      <div className="mt-4 rounded-2xl bg-[#F5F3FF] p-4 text-center">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#7C3AED]">Conceito</p>
+      <div className="mt-4 rounded-2xl bg-[#F1EFF6] p-4 text-center">
+        <p className="text-xs font-bold uppercase tracking-wide text-[#5E548E]">Conceito</p>
         <p className="mt-1 break-words text-xl font-black [overflow-wrap:anywhere]">{pair.term}</p>
       </div>
       <textarea
@@ -301,7 +301,7 @@ export function FeynmanGame({ materialId, pairs }: { materialId: string; pairs: 
         onChange={(event) => setText(event.target.value)}
         placeholder="Explique com suas palavras, com um exemplo do dia a dia…"
         aria-label="Sua explicação Feynman"
-        className="mt-3 min-h-36 w-full rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-base leading-7 outline-none focus:border-[#A855F7] sm:text-sm"
+        className="mt-3 min-h-36 w-full rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-base leading-7 outline-none focus:border-[#6B6395] sm:text-sm"
       />
       <div className="mt-3 flex flex-wrap gap-2">
         <button

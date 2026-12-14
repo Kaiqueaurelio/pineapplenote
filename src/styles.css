@@ -77,35 +77,35 @@
 }
 
 :root {
-  --radius: 1rem;
-  --background: oklch(0.968 0.005 264); /* #F3F4F8 */
+  --radius: 0.625rem;
+  --background: oklch(0.965 0.008 95); /* #F6F5F1 */
   --foreground: oklch(0.21 0.034 264.665); /* #111827 */
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.627 0.233 303.9); /* #A855F7 */
+  --primary: oklch(0.45 0.07 290); /* #6B6395 */
   --primary-foreground: oklch(0.99 0.01 300);
   --secondary: oklch(0.945 0.006 264); /* #ECEEF2 */
   --secondary-foreground: oklch(0.208 0.042 265.755);
   --muted: oklch(0.945 0.006 264);
   --muted-foreground: oklch(0.551 0.027 264.364); /* #6B7280 */
-  --accent: oklch(0.943 0.029 294.588); /* #EDE9FE */
+  --accent: oklch(0.935 0.015 290); /* #ECEAF2 */
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.928 0.006 264.531); /* #E5E7EB */
   --input: oklch(0.928 0.006 264.531);
-  --ring: oklch(0.627 0.233 303.9);
+  --ring: oklch(0.45 0.07 290);
   --green-soft: oklch(0.93 0.075 150);
   --green-strong: oklch(0.45 0.15 150);
   --brand-yellow: oklch(0.8 0.11 87);
   --yellow-soft: oklch(0.95 0.09 91);
   --yellow-strong: oklch(0.54 0.14 72);
-  --brand-violet: oklch(0.541 0.281 293.009); /* #7C3AED */
+  --brand-violet: oklch(0.45 0.07 290); /* #5E548E */
   --brand-violet-foreground: oklch(0.99 0.01 291);
-  --violet-soft: oklch(0.943 0.029 294.588); /* #EDE9FE */
-  --violet-border: oklch(0.876 0.045 294.713); /* #DDD6FE */
+  --violet-soft: oklch(0.935 0.015 290); /* #ECEAF2 */
+  --violet-border: oklch(0.87 0.025 290); /* #D8D3E6 */
   --ink: oklch(0.19 0.055 269);
   --ink-foreground: oklch(0.98 0.01 105);
   --ink-muted: oklch(0.79 0.025 270);
@@ -114,14 +114,14 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.968 0.005 264); /* #F3F4F8 */
+  --sidebar: oklch(0.965 0.008 95); /* #F6F5F1 */
   --sidebar-foreground: oklch(0.21 0.034 264.665); /* #111827 */
-  --sidebar-primary: oklch(0.627 0.233 303.9); /* #A855F7 */
+  --sidebar-primary: oklch(0.45 0.07 290); /* #6B6395 */
   --sidebar-primary-foreground: oklch(0.99 0.01 300);
-  --sidebar-accent: oklch(0.943 0.029 294.588); /* #EDE9FE */
-  --sidebar-accent-foreground: oklch(0.541 0.281 293.009); /* #7C3AED */
+  --sidebar-accent: oklch(0.935 0.015 290); /* #ECEAF2 */
+  --sidebar-accent-foreground: oklch(0.45 0.07 290); /* #5E548E */
   --sidebar-border: oklch(0.928 0.006 264.531); /* #E5E7EB */
-  --sidebar-ring: oklch(0.627 0.233 303.9); /* #A855F7 */
+  --sidebar-ring: oklch(0.45 0.07 290); /* #6B6395 */
 }
 
 .dark {
@@ -293,7 +293,7 @@ body,
   button:focus-visible,
   [role="button"]:focus-visible,
   summary:focus-visible {
-    outline: 2px solid #a855f7;
+    outline: 2px solid #6b6395;
     outline-offset: 2px;
   }
 
@@ -321,33 +321,14 @@ body,
     box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent);
   }
 
-  .pineapple-grid {
-    background-image:
-      linear-gradient(
-        45deg,
-        transparent 46%,
-        color-mix(in oklab, var(--brand-violet) 70%, transparent) 48%,
-        color-mix(in oklab, var(--brand-violet) 70%, transparent) 52%,
-        transparent 54%
-      ),
-      linear-gradient(
-        -45deg,
-        transparent 46%,
-        color-mix(in oklab, var(--primary) 70%, transparent) 48%,
-        color-mix(in oklab, var(--primary) 70%, transparent) 52%,
-        transparent 54%
-      );
-    background-size: 46px 46px;
-  }
-
   .pineapple-ios-surface {
-    background: #f3f4f8;
+    background: #f6f5f1;
     color: #111827;
   }
 
   .pineapple-ios-card {
     border: 1px solid #e5e7eb;
-    border-radius: 1.5rem;
+    border-radius: 0.75rem;
     background: #fff;
   }
 
@@ -370,25 +351,23 @@ body,
   /* Card padrão da referência: branco, borda #E5E7EB, raio 20px. */
   .coco-card {
     border: 1px solid #e5e7eb;
-    border-radius: 1.25rem;
+    border-radius: 0.75rem;
     background: #fff;
   }
 
   .pineapple-ios-sheet {
     border-radius: 2.125rem 2.125rem 0 0;
-    background: #f3f4f8;
-    box-shadow: 0 -20px 60px rgb(0 0 0 / 12%);
+    background: #f6f5f1;
+    box-shadow: none;
+    border-top: 1px solid #e3e1da;
   }
 
   .coco-title {
-    background-image: linear-gradient(90deg, #a855f7, #7c3aed, #4f46e5);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: #3f3a52;
   }
 
   .bg-brand-gradient {
-    background-image: linear-gradient(90deg, #a855f7, #7c3aed, #4f46e5);
+    background-color: #5e548e;
   }
 
   .pastel-circle {
@@ -397,26 +376,26 @@ body,
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    border: 1px solid #ddd6fe;
-    color: #7c3aed;
+    border: 1px solid #e3e1da;
+    color: #5e548e;
   }
   .pastel-pink {
-    background: #fce7f3;
+    background: #efeee9;
   }
   .pastel-yellow {
-    background: #fef3c7;
+    background: #efeee9;
   }
   .pastel-mint {
-    background: #d1fae5;
+    background: #efeee9;
   }
   .pastel-peach {
-    background: #ffedd5;
+    background: #efeee9;
   }
   .pastel-blue {
-    background: #dbeafe;
+    background: #efeee9;
   }
   .pastel-lavender {
-    background: #ede9fe;
+    background: #efeee9;
   }
 
   .material-icon {
