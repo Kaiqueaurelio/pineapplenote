@@ -44,11 +44,12 @@ ai-tools e study-chat". Sem republicar as funções, o código novo não entra.
 
 Limites honestos da NVIDIA nesta API:
 
-- Transcrição de áudio/vídeo e leitura de PDF/DOC/PPT não têm endpoint REST
-  simples (ASR/TTS da NVIDIA são gRPC/Riva ou NIM próprio). Essas entradas
-  só funcionam se o segredo opcional `GEMINI_API_KEY` também estiver
-  cadastrado, como reserva. Sem ele, o app mostra erro claro em português.
-  Link, texto colado e arquivos .txt/.md funcionam só com a NVIDIA.
+- Só a chave NVIDIA é usada. PDF, DOCX e PPTX têm o texto extraído no
+  servidor e organizado pela NVIDIA; .doc/.ppt antigos pedem conversão.
+  Gravação pelo app transcreve ao vivo no navegador (Chrome, Edge e Safari
+  recentes) e a NVIDIA organiza. Áudio enviado em WAV/OGG/OPUS/FLAC tenta o
+  ASR hospedado da NVIDIA com a mesma chave; outros formatos e vídeo mostram
+  erro claro em português, sem prometer transcrição.
 - Podcast em áudio gerado por IA também não existe nesta API: a função
   devolve o roteiro e o app reproduz com a voz do navegador/aparelho.
 
