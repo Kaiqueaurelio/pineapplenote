@@ -295,22 +295,30 @@ async function transcribeWithNvidia(
       : mimeType.includes("opus")
         ? "opus"
         : "ogg";
-  const form = new FormData();
-  form.append("file", new Blob([bytes as BlobPart], { type: mimeType }), `audio.${extension}`);
-  form.append("language", "pt-BR");
-  form.append("word_time_offsets", "false");
-  const response = await fetch(Deno.env.get("NVIDIA_ASR_URL")?.trim() || NVIDIA_ASR_URL, {
-    method: "POST",
-    signal: AbortSignal.timeout(120_000),
-    headers: { Authorization: `Bearer ${apiKey}` },
-    body: form,
-  });
+  const url = Deno.env.get("NVIDIA_ASR_URL")?.trim() || NVIDIA_ASR_URL;
+  const send = async (withHints: boolean) => {
+    const form = new FormData();
+    form.append("file", new Blob([bytes as BlobPart], { type: mimeType }), `audio.${extension}`);
+    if (withHints) {
+      form.append("language", "pt-BR");
+      form.append("word_time_offsets", "false");
+    }
+    return fetch(url, {
+      method: "POST",
+      signal: AbortSignal.timeout(120_000),
+      headers: { Authorization: `Bearer ${apiKey}` },
+      body: form,
+    });
+  };
+  // WAV convertido no cliente: PCM 16-bit, mono, 16 kHz.
+  let response = await send(true);
+  if (!response.ok) response = await send(false);
   const data = await response.json().catch(() => null);
   const text =
     data?.text ?? data?.transcript ?? data?.results?.[0]?.alternatives?.[0]?.transcript ?? "";
   if (!response.ok || typeof text !== "string" || !text.trim())
     throw new Error(
-      `Não foi possível transcrever “${title}” no servidor. Grave pelo aplicativo (a transcrição acontece no navegador) ou envie o áudio em WAV, OGG, OPUS ou FLAC.`,
+      `Não foi possível transcrever “${title}” no servidor agora. Tente novamente em alguns minutos ou grave pelo aplicativo.`,
     );
   return text.trim().slice(0, 180000);
 }
@@ -481,14 +489,14 @@ ${textContent}`;
       } else if (mimeType.startsWith("audio/")) {
         if (!/(wav|ogg|opus|flac)/.test(mimeType))
           throw new Error(
-            "Este formato de áudio não é transcrito no servidor. Grave pelo aplicativo (a transcrição acontece no navegador) ou envie o áudio em WAV, OGG, OPUS ou FLAC.",
+            "Este áudio chegou sem conversão. Envie de novo pelo aplicativo: MP3, M4A e WebM são convertidos no aparelho antes de transcrever.",
           );
         textContent = await transcribeWithNvidia(nvidiaKey, bytes, mimeType, material.title);
         sourceTranscript = textContent;
         sourceLabel = "transcrição do áudio";
       } else if (mimeType.startsWith("video/")) {
         throw new Error(
-          "Vídeo não é transcrito no servidor só com a chave NVIDIA. Grave o áudio pelo aplicativo ou envie a faixa de áudio em WAV, OGG, OPUS ou FLAC.",
+          "Este vídeo chegou sem conversão. Envie de novo pelo aplicativo: se o navegador decodificar o áudio, ele é convertido e transcrito.",
         );
       } else {
         throw new Error("Formato de arquivo não aceito para processamento.");
