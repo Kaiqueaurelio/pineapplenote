@@ -356,7 +356,7 @@ Deno.serve(async (req) => {
         })
       : supabase;
 
-  const nvidiaKey = Deno.env.get("NVIDIA_API_KEY");
+  const nvidiaKey = Deno.env.get("NVIDIA_API_KEY") ?? Deno.env.get("NVIDIA");
   if (!nvidiaKey) return json({ error: "NVIDIA_API_KEY não configurada no servidor." }, 503);
 
   let processingMaterialId: string | null = null;

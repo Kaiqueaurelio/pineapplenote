@@ -37,7 +37,7 @@ segredo opcional `NVIDIA_MODEL`; o padrão é `meta/llama-3.3-70b-instruct`.
 
 Para cadastrar a chave pela Lovable: abra o projeto Pineapple Note
 (conta kcaiqueo@gmail.com) > More > Database > Manage > Edge functions >
-Secrets, adicione `NVIDIA_API_KEY` com a chave `nvapi-...` e salve.
+Secrets, adicione `NVIDIA_API_KEY` (preferido; o nome `NVIDIA` também é aceito) com a chave `nvapi-...` e salve.
 Alternativa: pedir no chat do projeto "cadastre o segredo NVIDIA_API_KEY
 com este valor: ..." e depois "publique as Edge Functions process-material,
 ai-tools e study-chat". Sem republicar as funções, o código novo não entra.

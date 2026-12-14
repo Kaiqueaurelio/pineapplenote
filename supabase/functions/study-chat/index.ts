@@ -93,7 +93,7 @@ Deno.serve(async (req) => {
       { error: "Muitas solicitações seguidas. Aguarde um minuto e tente novamente." },
       429,
     );
-  const apiKey = Deno.env.get("NVIDIA_API_KEY");
+  const apiKey = Deno.env.get("NVIDIA_API_KEY") ?? Deno.env.get("NVIDIA");
   if (!apiKey) return json({ error: "NVIDIA_API_KEY não configurada no servidor." }, 503);
   try {
     const { materialId, message } = await req.json();
