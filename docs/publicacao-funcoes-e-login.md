@@ -1,6 +1,6 @@
 # Publicação das funções de IA e provedores de login
 
-Conta principal do Pineapple Note: themusicaas@gmail.com (Lovable).
+App oficial: pineapplenote.lovable.app / pineapplenote.vercel.app (conta kcaiqueo@gmail.com).
 Este documento deixa tudo pronto no GitHub; os passos de painel são os
 únicos que não dá para fazer só pelo repositório.
 
@@ -21,11 +21,36 @@ supabase functions deploy process-material
 supabase functions deploy ai-tools
 supabase functions deploy study-chat
 supabase functions deploy admin-actions
-supabase secrets set GEMINI_API_KEY=<chave>
+supabase secrets set NVIDIA_API_KEY=<chave-nvapi> NVIDIA_MODEL=meta/llama-3.3-70b-instruct
 ```
 
 Sem o deploy, o app mostra "Failed to send a request to the Edge Function"
 e nenhuma nota é organizada.
+
+## Provedor de IA: NVIDIA
+
+Texto (resumo, tópicos, flashcards, quiz, chat, chat global, tradução,
+mapa mental, slides, prova e roteiro de podcast) usa a API da NVIDIA
+(`https://integrate.api.nvidia.com/v1/chat/completions`, compatível com
+OpenAI) com o segredo `NVIDIA_API_KEY`. O modelo é configurável pelo
+segredo opcional `NVIDIA_MODEL`; o padrão é `meta/llama-3.3-70b-instruct`.
+
+Para cadastrar a chave pela Lovable: abra o projeto Pineapple Note
+(conta kcaiqueo@gmail.com) > More > Database > Manage > Edge functions >
+Secrets, adicione `NVIDIA_API_KEY` com a chave `nvapi-...` e salve.
+Alternativa: pedir no chat do projeto "cadastre o segredo NVIDIA_API_KEY
+com este valor: ..." e depois "publique as Edge Functions process-material,
+ai-tools e study-chat". Sem republicar as funções, o código novo não entra.
+
+Limites honestos da NVIDIA nesta API:
+
+- Transcrição de áudio/vídeo e leitura de PDF/DOC/PPT não têm endpoint REST
+  simples (ASR/TTS da NVIDIA são gRPC/Riva ou NIM próprio). Essas entradas
+  só funcionam se o segredo opcional `GEMINI_API_KEY` também estiver
+  cadastrado, como reserva. Sem ele, o app mostra erro claro em português.
+  Link, texto colado e arquivos .txt/.md funcionam só com a NVIDIA.
+- Podcast em áudio gerado por IA também não existe nesta API: a função
+  devolve o roteiro e o app reproduz com a voz do navegador/aparelho.
 
 ## Migration de pastas
 

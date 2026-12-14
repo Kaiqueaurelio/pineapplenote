@@ -15,10 +15,10 @@ flowchart LR
     Student[Estudante] --> App[Aplicativo web]
     App --> DB[Supabase]
     App --> Chat[Edge Function study-chat]
-    Chat --> Gemini[Provedor Gemini]
+    Chat --> NVIDIA[Provedor NVIDIA]
 ```
 
-A função study-chat mantém a chave do provedor fora do navegador e exige autenticação. A disponibilidade do chat depende da configuração do Supabase e da chave Gemini no ambiente de execução.
+A função study-chat mantém a chave do provedor fora do navegador e exige autenticação. A disponibilidade do chat depende da configuração do Supabase e da chave NVIDIA no ambiente de execução.
 
 ## Tecnologias
 
@@ -45,7 +45,7 @@ A configuração local deve seguir o arquivo .env.example. Não inclua chaves re
 
 1. Aplique a migração drizzle/migrations/0006_material_chat_messages.sql no projeto Supabase correto.
 2. Publique supabase/functions/study-chat/index.ts com validação JWT ativa.
-3. Configure GEMINI_API_KEY em Edge Functions → Secrets. GEMINI_MODEL é opcional; o padrão documentado no código é gemini-3.8-flash.
+3. Configure NVIDIA_API_KEY em Edge Functions → Secrets. NVIDIA_MODEL é opcional; o padrão no código é meta/llama-3.3-70b-instruct. GEMINI_API_KEY é opcional, só como reserva para transcrever áudio/vídeo e ler PDF/DOC/PPT.
 4. Confirme RLS na tabela material_chat_messages e valide que a função atende somente usuários autenticados.
 
 Para desenvolvimento local da Edge Function, use supabase/functions/.env.example como referência e mantenha as credenciais em um arquivo ignorado pelo Git.
@@ -74,4 +74,4 @@ docs/                        Documentação do projeto
 
 ## Escopo atual
 
-O processamento de áudio, vídeo, documentos e links e as ferramentas de IA dependem das Edge Functions publicadas e da chave Gemini configurada no Supabase. O cadastro é restrito a e-mails institucionais (domínios gerenciados no painel admin, tabela `signup_email_domains`). Termos de Uso e Política de Privacidade ficam em `/termos` e `/privacidade`.
+O processamento de áudio, vídeo, documentos e links e as ferramentas de IA dependem das Edge Functions publicadas e da chave NVIDIA configurada no Supabase (áudio/vídeo/PDF/DOC/PPT também precisam da chave Gemini opcional). O cadastro é restrito a e-mails institucionais (domínios gerenciados no painel admin, tabela `signup_email_domains`). Termos de Uso e Política de Privacidade ficam em `/termos` e `/privacidade`.
