@@ -80,7 +80,7 @@ export function AppShell({
                   aria-label={item.label}
                   title={item.label}
                   onClick={() => void navigate({ to: item.to })}
-                  className={`flex w-full items-center justify-center rounded-2xl px-1 py-1.5 transition hover:bg-white ${
+                  className={`group flex w-full items-center justify-center rounded-2xl px-1 py-1.5 transition hover:bg-white ${
                     isActive ? "font-semibold text-[#111827]" : "font-medium text-[#374151]"
                   }`}
                 >
@@ -88,7 +88,7 @@ export function AppShell({
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border ${
                       isActive
                         ? "border-[#DDD6FE] bg-[#EDE9FE] text-[#7C3AED]"
-                        : "border-[#E5E7EB] bg-white text-[#6B7280]"
+                        : "border-[#E5E7EB] bg-white text-[#6B7280] group-hover:border-[#DDD6FE] group-hover:text-[#7C3AED]"
                     }`}
                   >
                     <item.icon size={21} strokeWidth={isActive ? 2.3 : 2} />
@@ -100,7 +100,7 @@ export function AppShell({
           </nav>
         </aside>
 
-        <main className="w-full min-w-0 flex-1 px-4 pb-44 pt-6 sm:px-6 md:pb-36 lg:pt-8">
+        <main className="w-full min-w-0 flex-1 px-4 pb-32 pt-6 sm:px-6 md:pb-16 lg:pt-8">
           {children}
         </main>
       </div>

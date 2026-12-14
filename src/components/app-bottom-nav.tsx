@@ -11,7 +11,7 @@ const tabs: Tab[] = [
   { label: "Início", icon: Home, to: "/dashboard" },
   { label: "Notas", icon: Library, to: "/library" },
   { label: "Estudar", icon: GraduationCap, to: "/study" },
-  { label: "Perfil", icon: UserRound, to: "/settings" },
+  { label: "Ajustes", icon: UserRound, to: "/settings" },
 ];
 
 export function AppBottomNav({
@@ -54,7 +54,7 @@ export function AppBottomNav({
           type="button"
           onClick={create}
           aria-label="Criar nova nota"
-          className="-mt-9 flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white shadow-lg ring-[6px] ring-[#F3F4F8] transition-transform duration-150 active:scale-90"
+          className="-mt-9 flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white shadow-[0_8px_20px_rgba(124,58,237,0.35)] ring-[6px] ring-[#F3F4F8] transition-transform duration-150 active:scale-90"
         >
           <Plus size={30} strokeWidth={2.6} />
         </button>
@@ -73,14 +73,17 @@ function TabButton({ tab, active, onSelect }: { tab: Tab; active: boolean; onSel
       type="button"
       onClick={onSelect}
       aria-current={active ? "page" : undefined}
-      className={`relative flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] transition-all duration-150 active:scale-90 ${
+      className={`flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] transition-all duration-150 active:scale-90 ${
         active ? "font-bold text-[#7C3AED]" : "font-medium text-[#6B7280]"
       }`}
     >
-      {active && (
-        <span className="absolute -top-2.5 h-1 w-7 rounded-full bg-[#A855F7] transition-all duration-200" />
-      )}
-      <tab.icon size={21} strokeWidth={active ? 2.5 : 2} />
+      <span
+        className={`flex h-8 w-12 items-center justify-center rounded-full border transition-colors ${
+          active ? "border-[#DDD6FE] bg-[#EDE9FE]" : "border-transparent"
+        }`}
+      >
+        <tab.icon size={21} strokeWidth={active ? 2.5 : 2} />
+      </span>
       {tab.label}
     </button>
   );

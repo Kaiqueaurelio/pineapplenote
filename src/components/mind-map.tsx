@@ -49,7 +49,7 @@ export function MindMap({ data }: { data: MindMapData }) {
   });
 
   return (
-    <div className="relative max-w-full overflow-hidden rounded-3xl bg-[#F3F4F8]">
+    <div className="relative max-w-full overflow-hidden rounded-3xl border border-[#E5E7EB] bg-[#F3F4F8]">
       <div className="absolute right-3 top-3 z-10 flex gap-1.5">
         <button
           type="button"
@@ -117,6 +117,13 @@ export function MindMap({ data }: { data: MindMapData }) {
           );
         }}
       >
+        <defs>
+          <linearGradient id="pineapple-center" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#A855F7" />
+            <stop offset="55%" stopColor="#7C3AED" />
+            <stop offset="100%" stopColor="#4F46E5" />
+          </linearGradient>
+        </defs>
         <g transform={`translate(${offset.x} ${offset.y}) scale(${scale})`}>
           {nodes.map((node) => (
             <g key={node.title}>
@@ -180,7 +187,14 @@ export function MindMap({ data }: { data: MindMapData }) {
               </text>
             </g>
           ))}
-          <rect x={cx - 115} y={cy - 40} width={230} height={80} rx={24} fill="#111827" />
+          <rect
+            x={cx - 115}
+            y={cy - 40}
+            width={230}
+            height={80}
+            rx={24}
+            fill="url(#pineapple-center)"
+          />
           <text x={cx} y={cy - 6} textAnchor="middle" fontSize={13} fill="#C4B5FD">
             🍍 Tema central
           </text>

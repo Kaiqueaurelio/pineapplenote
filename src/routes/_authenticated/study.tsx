@@ -90,17 +90,17 @@ function StudyPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-background pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-10">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827] pb-[calc(9rem+env(safe-area-inset-bottom))] lg:pb-10">
       <main className="mx-auto w-full max-w-3xl px-3 pt-8 sm:px-6">
-        <p className="text-[15px] font-semibold text-muted-foreground">Revisão do dia</p>
+        <p className="text-[15px] font-semibold text-[#7C3AED]">Revisão do dia</p>
         <h1 className="mt-1 break-words text-[32px] font-bold leading-tight tracking-[-1.2px] sm:text-[34px]">
           Estudar
         </h1>
 
         <section className="mt-6 grid min-w-0 gap-3 sm:grid-cols-2">
-          <div className="min-w-0 rounded-[28px] bg-yellow-soft p-4 shadow-sm sm:p-5">
+          <div className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card text-brand-orange shadow-sm">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[#D97706]">
                 <Flame
                   size={24}
                   className={streak > 0 ? "text-[#f97316]" : "text-muted-foreground"}
@@ -116,18 +116,18 @@ function StudyPage() {
             <p className="mt-4 break-words text-sm text-foreground/80">{streakMessage(streak)}</p>
           </div>
 
-          <div className="min-w-0 rounded-[28px] bg-violet-soft p-4 shadow-sm sm:p-5">
+          <div className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-sm font-bold text-brand-violet">
+              <span className="flex items-center gap-2 text-sm font-bold text-[#7C3AED]">
                 <Target size={18} /> Meta de hoje
               </span>
               <span className="text-sm font-black tabular-nums">
                 {Math.min(todayCount, DAILY_GOAL)}/{DAILY_GOAL}
               </span>
             </div>
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-card">
+            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-[#EDE9FE]">
               <div
-                className="h-full rounded-full bg-primary transition-all duration-700"
+                className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] transition-all duration-700"
                 style={{ width: `${goalPct}%` }}
               />
             </div>
@@ -144,7 +144,7 @@ function StudyPage() {
           {loading ? (
             <MaterialListSkeleton count={2} />
           ) : queue.length === 0 ? (
-            <div className="rounded-[28px] bg-card px-4 py-10 text-center shadow-sm sm:px-6">
+            <div className="rounded-3xl border border-[#E5E7EB] bg-white px-4 py-10 text-center sm:px-6">
               <img
                 src="/pineapple-note-app-icon.png"
                 alt=""
@@ -156,7 +156,7 @@ function StudyPage() {
                 incluídos.
               </p>
               <Button
-                className="mt-5 min-h-11 w-full whitespace-normal rounded-full sm:w-auto"
+                className="mt-5 min-h-11 w-full whitespace-normal rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white hover:opacity-90 sm:w-auto"
                 onClick={() => void openDemo()}
                 disabled={demoLoading}
               >
@@ -168,9 +168,12 @@ function StudyPage() {
               {queue.map((material) => {
                 const pct = progressById[material.id] ?? 0;
                 return (
-                  <li key={material.id} className="min-w-0 rounded-[24px] bg-card p-4 shadow-sm">
+                  <li
+                    key={material.id}
+                    className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4"
+                  >
                     <div className="flex items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-secondary">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
                         <Brain size={20} />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -192,7 +195,7 @@ function StudyPage() {
                         <Layers size={16} /> Flashcards
                       </Button>
                       <Button
-                        className="min-h-11 min-w-0 rounded-full px-2"
+                        className="min-h-11 min-w-0 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-2 text-white hover:opacity-90"
                         onClick={() =>
                           navigate({
                             to: "/games/$materialId",
