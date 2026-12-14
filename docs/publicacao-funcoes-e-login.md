@@ -21,7 +21,7 @@ supabase functions deploy process-material
 supabase functions deploy ai-tools
 supabase functions deploy study-chat
 supabase functions deploy admin-actions
-supabase secrets set NVIDIA_API_KEY=<chave-nvapi> NVIDIA_MODEL=meta/llama-3.3-70b-instruct
+supabase secrets set NVIDIA_API_KEY=<chave-nvapi> NVIDIA_MODEL=z-ai/glm-5.3-flash
 ```
 
 Sem o deploy, o app mostra "Failed to send a request to the Edge Function"
@@ -33,7 +33,7 @@ Texto (resumo, tópicos, flashcards, quiz, chat, chat global, tradução,
 mapa mental, slides, prova e roteiro de podcast) usa a API da NVIDIA
 (`https://integrate.api.nvidia.com/v1/chat/completions`, compatível com
 OpenAI) com o segredo `NVIDIA_API_KEY`. O modelo é configurável pelo
-segredo opcional `NVIDIA_MODEL`; o padrão é `meta/llama-3.3-70b-instruct`.
+segredo opcional `NVIDIA_MODEL`; o padrão é `z-ai/glm-5.3-flash`.
 
 Para cadastrar a chave pela Lovable: abra o projeto Pineapple Note
 (conta kcaiqueo@gmail.com) > More > Database > Manage > Edge functions >

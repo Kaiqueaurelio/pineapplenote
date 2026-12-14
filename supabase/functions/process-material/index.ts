@@ -80,7 +80,7 @@ const studySchema = {
 
 // Provedor de IA de texto: NVIDIA (API compatível com OpenAI).
 const NVIDIA_CHAT_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-const NVIDIA_DEFAULT_MODEL = "meta/llama-3.3-70b-instruct";
+const NVIDIA_DEFAULT_MODEL = "z-ai/glm-5.3-flash";
 
 function parseJsonLoose(text: string) {
   const cleaned = text.replace(/```(?:json)?/gi, "").trim();
@@ -115,12 +115,27 @@ async function callNvidia(
       max_tokens: maxTokens,
     }),
   });
-  const data = await response.json().catch(() => null);
-  if (!response.ok)
+  const raw = await response.text().catch(() => "");
+  let data: { choices?: Array<{ message?: { content?: unknown } }> } | null = null;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = null;
+  }
+  if (!response.ok) {
+    // Log seguro p/ diagnóstico: status + trecho curto do corpo, sem a chave.
+    console.error(
+      `[nvidia] chat HTTP ${response.status} model=${model} body=${raw.replace(/nvapi-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 300)}`,
+    );
     throw new Error("O serviço de IA (NVIDIA) não respondeu agora. Tente novamente em instantes.");
+  }
   const text = data?.choices?.[0]?.message?.content;
-  if (typeof text !== "string" || !text.trim())
+  if (typeof text !== "string" || !text.trim()) {
+    console.error(
+      `[nvidia] chat sem conteúdo HTTP ${response.status} model=${model} body=${raw.replace(/nvapi-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 300)}`,
+    );
     throw new Error("O serviço de IA (NVIDIA) não retornou conteúdo.");
+  }
   return text;
 }
 
@@ -313,9 +328,23 @@ async function transcribeWithNvidia(
   // WAV convertido no cliente: PCM 16-bit, mono, 16 kHz.
   let response = await send(true);
   if (!response.ok) response = await send(false);
-  const data = await response.json().catch(() => null);
+  const raw = await response.text().catch(() => "");
+  let data: {
+    text?: unknown;
+    transcript?: unknown;
+    results?: Array<{ alternatives?: Array<{ transcript?: unknown }> }>;
+  } | null = null;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = null;
+  }
   const text =
     data?.text ?? data?.transcript ?? data?.results?.[0]?.alternatives?.[0]?.transcript ?? "";
+  if (!response.ok || typeof text !== "string" || !text.trim())
+    console.error(
+      `[nvidia] asr HTTP ${response.status} body=${raw.replace(/nvapi-[A-Za-z0-9_-]+/g, "[redacted]").slice(0, 300)}`,
+    );
   if (!response.ok || typeof text !== "string" || !text.trim())
     throw new Error(
       `Não foi possível transcrever “${title}” no servidor agora. Tente novamente em alguns minutos ou grave pelo aplicativo.`,
