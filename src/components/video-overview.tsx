@@ -97,6 +97,12 @@ export function VideoOverview({
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [narrationLang, setNarrationLang] = useState("pt-BR");
+  const [narrationRate, setNarrationRate] = useState(0.98);
+  const langRef = useRef(narrationLang);
+  langRef.current = narrationLang;
+  const rateRef = useRef(narrationRate);
+  rateRef.current = narrationRate;
   const indexRef = useRef(0);
   const playingRef = useRef(false);
 
@@ -133,8 +139,8 @@ export function VideoOverview({
       }
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(`${current.title}. ${current.text}`);
-      utterance.lang = "pt-BR";
-      utterance.rate = 0.98;
+      utterance.lang = langRef.current;
+      utterance.rate = rateRef.current;
       utterance.onend = () => {
         if (playingRef.current) speakScene(sceneIndex + 1);
       };
@@ -171,6 +177,25 @@ export function VideoOverview({
       setIndex(clamped);
     }
   };
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (event.key === "Escape") {
+        stopNarration();
+        onClose();
+      } else if (event.key === "ArrowRight") goTo(indexRef.current + 1);
+      else if (event.key === "ArrowLeft") goTo(indexRef.current - 1);
+      else if (event.key === " ") {
+        event.preventDefault();
+        togglePlay();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scenes.length]);
 
   /** Exporta as cenas como WebM (sem narração) desenhando num canvas. */
   async function exportWebm() {
@@ -334,6 +359,37 @@ export function VideoOverview({
         </p>
 
         <div className="mt-4">{stylePicker}</div>
+
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="block text-sm font-semibold">
+            Idioma da narração
+            <select
+              value={narrationLang}
+              onChange={(event) => setNarrationLang(event.target.value)}
+              className="mt-1 min-h-11 w-full rounded-2xl border border-[#E5E7EB] bg-white px-3 text-base outline-none focus:border-[#A855F7] sm:text-sm"
+            >
+              <option value="pt-BR">Português (Brasil)</option>
+              <option value="en-US">English</option>
+              <option value="es-ES">Español</option>
+            </select>
+          </label>
+          <label className="block text-sm font-semibold">
+            Velocidade da voz: {narrationRate.toFixed(2)}x
+            <input
+              type="range"
+              min={0.7}
+              max={1.4}
+              step={0.02}
+              value={narrationRate}
+              onChange={(event) => setNarrationRate(Number(event.target.value))}
+              className="mt-3 w-full accent-[#7C3AED]"
+            />
+          </label>
+        </div>
+        <p className="mt-2 hidden text-xs text-[#9CA3AF] sm:block">
+          Atalhos: Espaço reproduz/pausa · setas trocam de cena · Esc fecha. A voz é a do seu
+          aparelho (Web Speech).
+        </p>
 
         <div
           className="relative mt-4 overflow-hidden rounded-3xl transition-colors"

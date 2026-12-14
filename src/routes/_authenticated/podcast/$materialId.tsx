@@ -50,6 +50,33 @@ const formats = [
   },
 ];
 
+const durations = [
+  {
+    id: "curto",
+    label: "Curto (S)",
+    detail: "≈ 3 min",
+    style: "episódio curto, cerca de 3 minutos, 6 a 8 turnos",
+  },
+  {
+    id: "medio",
+    label: "Médio (M)",
+    detail: "≈ 6 min",
+    style: "episódio médio, cerca de 6 minutos, 10 a 14 turnos",
+  },
+  {
+    id: "longo",
+    label: "Longo (L)",
+    detail: "≈ 10 min",
+    style: "episódio longo, cerca de 10 minutos, 16 a 22 turnos, aprofundando exemplos",
+  },
+] as const;
+
+const podcastLanguages = [
+  { id: "pt-BR", label: "Português (Brasil)" },
+  { id: "en-US", label: "English" },
+  { id: "es-ES", label: "Español" },
+] as const;
+
 export const Route = createFileRoute("/_authenticated/podcast/$materialId")({
   head: () => ({ meta: [{ title: "Podcast — Pineapple Note" }] }),
   component: PodcastPage,
@@ -76,6 +103,8 @@ function PodcastPage() {
         (item) => item.id === localStorage.getItem(`pineapple-podcast-format-${materialId}`),
       ) ?? formats[0],
   );
+  const [duration, setDuration] = useState<(typeof durations)[number]>(durations[1]);
+  const [language, setLanguage] = useState<(typeof podcastLanguages)[number]>(podcastLanguages[0]);
   const [audioUrl, setAudioUrl] = useState("");
   const [audioGenerating, setAudioGenerating] = useState(false);
 
@@ -102,6 +131,14 @@ function PodcastPage() {
     return () => window.speechSynthesis.cancel();
   }, [materialId, user.id]);
 
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") navigate({ to: "/material/$materialId", params: { materialId } });
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate, materialId]);
+
   const baseScript = useMemo(() => {
     if (!output) return "";
     const summary = output.summary?.trim() ?? "";
@@ -121,7 +158,7 @@ function PodcastPage() {
       body: {
         action: "podcast",
         materialId,
-        style: `${format.style}${twoVoices ? ", com duas vozes (Kai e Lia)" : `, voz ${voice.tone}`}`,
+        style: `${format.style}, ${duration.style}, idioma ${language.label}${twoVoices ? ", com duas vozes (Kai e Lia)" : `, voz ${voice.tone}`}`,
       },
     });
     setGenerating(false);
@@ -149,7 +186,7 @@ function PodcastPage() {
       body: {
         action: "podcast-audio",
         materialId,
-        style: `${format.style}${twoVoices ? ", com duas vozes (Kai e Lia)" : `, voz ${voice.tone}`}`,
+        style: `${format.style}, ${duration.style}, idioma ${language.label}${twoVoices ? ", com duas vozes (Kai e Lia)" : `, voz ${voice.tone}`}`,
       },
     });
     setAudioGenerating(false);
@@ -213,7 +250,7 @@ function PodcastPage() {
       const speaker = speakerMatch?.[1]?.trim().toLowerCase() ?? "";
       const text = speakerMatch ? speakerMatch[2] : turn;
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "pt-BR";
+      utterance.lang = language.id;
       utterance.rate = 0.98;
       // Duas vozes no TTS do aparelho: pitch diferente por apresentador.
       utterance.pitch = twoVoices
@@ -324,7 +361,7 @@ function PodcastPage() {
                       const sample = new SpeechSynthesisUtterance(
                         `Olá! Eu sou ${item.name} e vou revisar esta nota com você.`,
                       );
-                      sample.lang = "pt-BR";
+                      sample.lang = language.id;
                       sample.pitch = item.pitch;
                       window.speechSynthesis.speak(sample);
                     }}
@@ -405,6 +442,55 @@ function PodcastPage() {
               </div>
             </div>
           </button>
+        </section>
+
+        <section className="mt-8 sm:mt-10">
+          <h3 className="text-2xl font-black">Duração e idioma</h3>
+          <div
+            className="mt-4 grid grid-cols-3 gap-2 sm:gap-3"
+            role="group"
+            aria-label="Duração do episódio"
+          >
+            {durations.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={duration.id === item.id}
+                onClick={() => setDuration(item)}
+                className={`min-h-16 rounded-3xl border bg-white p-3 text-center transition ${
+                  duration.id === item.id
+                    ? "border-[#A855F7] ring-2 ring-[#A855F7]/25"
+                    : "border-[#E5E7EB] hover:border-[#DDD6FE]"
+                }`}
+              >
+                <span className="block text-sm font-black">{item.label}</span>
+                <span className="block text-xs text-muted-foreground">{item.detail}</span>
+              </button>
+            ))}
+          </div>
+          <label className="mt-4 block text-sm font-black" htmlFor="podcast-language">
+            Idioma do episódio
+          </label>
+          <select
+            id="podcast-language"
+            value={language.id}
+            onChange={(event) =>
+              setLanguage(
+                podcastLanguages.find((item) => item.id === event.target.value) ??
+                  podcastLanguages[0],
+              )
+            }
+            className="mt-2 min-h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none focus:border-[#A855F7] sm:max-w-sm sm:text-sm"
+          >
+            {podcastLanguages.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+          <p className="mt-2 text-xs text-muted-foreground">
+            A duração guia o tamanho do roteiro gerado; a prévia de voz usa a voz do seu aparelho.
+          </p>
         </section>
 
         <section className="mt-8 min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4  sm:mt-10 sm:p-7">

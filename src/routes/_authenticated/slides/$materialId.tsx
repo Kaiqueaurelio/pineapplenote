@@ -59,6 +59,14 @@ const styles = [
 
 type Slide = { title: string; body: string; takeaway: string };
 
+const slideCounts = [5, 7, 10, 12, 15] as const;
+const slideLanguages = [
+  { id: "pt-BR", label: "Português (Brasil)" },
+  { id: "en-US", label: "English" },
+  { id: "es-ES", label: "Español" },
+  { id: "fr-FR", label: "Français" },
+] as const;
+
 export const Route = createFileRoute("/_authenticated/slides/$materialId")({
   head: () => ({ meta: [{ title: "Criar slides — Pineapple Note" }] }),
   component: SlidesPage,
@@ -82,6 +90,8 @@ function SlidesPage() {
     }
   });
   const [slideIndex, setSlideIndex] = useState(0);
+  const [slideCount, setSlideCount] = useState<number>(10);
+  const [language, setLanguage] = useState<(typeof slideLanguages)[number]>(slideLanguages[0]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -106,11 +116,33 @@ function SlidesPage() {
     })();
   }, [materialId, user.id]);
 
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (event.key === "Escape") navigate({ to: "/material/$materialId", params: { materialId } });
+      else if (event.key === "ArrowRight" || event.key === " ") {
+        event.preventDefault();
+        setSlideIndex((value) => Math.min(slides.length - 1, value + 1));
+      } else if (event.key === "ArrowLeft") {
+        setSlideIndex((value) => Math.max(0, value - 1));
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate, materialId, slides.length]);
+
   async function generate() {
     if (!material || generating) return;
     setGenerating(true);
     const { data, error } = await supabase.functions.invoke("ai-tools", {
-      body: { action: "slides", materialId, style: style.name, instructions },
+      body: {
+        action: "slides",
+        materialId,
+        style: style.name,
+        instructions:
+          `Gere exatamente ${slideCount} slides, todos os textos em ${language.label}. ${instructions}`.trim(),
+      },
     });
     setGenerating(false);
     if (error || data?.error) {
@@ -271,6 +303,59 @@ function SlidesPage() {
             </button>
           ))}
         </section>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <div>
+            <p className="text-sm font-black" id="slide-count-label">
+              Número de slides
+            </p>
+            <div
+              className="mt-2 flex flex-wrap gap-2"
+              role="group"
+              aria-labelledby="slide-count-label"
+            >
+              {slideCounts.map((count) => (
+                <button
+                  key={count}
+                  type="button"
+                  aria-pressed={slideCount === count}
+                  onClick={() => setSlideCount(count)}
+                  className={`min-h-11 min-w-11 rounded-full px-3 text-sm font-bold transition ${
+                    slideCount === count
+                      ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
+                      : "border border-[#E5E7EB] bg-white hover:border-[#DDD6FE]"
+                  }`}
+                >
+                  {count}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-black" htmlFor="slide-language">
+              Idioma dos slides
+            </label>
+            <select
+              id="slide-language"
+              value={language.id}
+              onChange={(event) =>
+                setLanguage(
+                  slideLanguages.find((item) => item.id === event.target.value) ??
+                    slideLanguages[0],
+                )
+              }
+              className="mt-2 min-h-12 w-full rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none focus:border-[#A855F7] sm:text-sm"
+            >
+              {slideLanguages.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Atalhos na prévia: setas ou Espaço para navegar · Esc para voltar · PDF no botão acima.
+        </p>
         <label className="mt-8 block text-sm font-black" htmlFor="slide-instructions">
           Instruções personalizadas
         </label>

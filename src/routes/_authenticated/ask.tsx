@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUp, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowUp, Loader2, Mic } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { listenOnce, speechRecognitionSupported } from "@/lib/study-tools";
+import { LoadingTips } from "@/components/loading-tips";
 
 import { MascotLoading } from "@/components/mascot-loading";
 import { supabase } from "@/integrations/supabase/client";
@@ -183,6 +185,14 @@ function AskPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pergunta, loading]);
 
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") navigate({ to: "/dashboard" });
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate]);
+
   return (
     <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
       <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
@@ -207,7 +217,7 @@ function AskPage() {
 
       <main className="mx-auto flex min-h-[calc(100dvh-4.5rem)] w-full max-w-3xl flex-col px-3 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-4">
         {loading ? (
-          <MascotLoading text="Carregando suas notas…" />
+          <LoadingTips text="Carregando suas notas…" />
         ) : notes.length === 0 ? (
           <section className="my-auto min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-5 text-center sm:p-8">
             <p className="text-6xl" aria-hidden="true">
@@ -341,6 +351,22 @@ function AskPage() {
             disabled={sending || loading}
             className="h-11 min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-[#9CA3AF] sm:text-[15px]"
           />
+          <button
+            type="button"
+            aria-label="Perguntar por voz"
+            disabled={!speechRecognitionSupported()}
+            onClick={() => {
+              const stop = listenOnce(
+                (transcript) => void send(transcript),
+                () => toast.error("Não consegui ouvir. Confira a permissão do microfone."),
+              );
+              if (!stop) toast.error("Entrada por voz não é suportada neste navegador.");
+              else toast.info("Ouvindo… fale sua pergunta.");
+            }}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED] transition hover:bg-[#DDD6FE] disabled:opacity-40"
+          >
+            <Mic size={19} />
+          </button>
           <button
             type="submit"
             disabled={sending || !question.trim()}
