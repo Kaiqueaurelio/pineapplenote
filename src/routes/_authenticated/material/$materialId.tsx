@@ -48,6 +48,7 @@ import {
   safeFilename,
 } from "@/lib/export-note";
 import { TRANSLATE_LANGUAGES } from "@/lib/languages";
+import { convertToWav16k, needsAudioConversion } from "@/lib/audio-convert";
 import {
   addExtraSource,
   assignFolder,
@@ -428,6 +429,7 @@ function MaterialPage() {
   const [addSourceUrl, setAddSourceUrl] = useState("");
   const [addSourceText, setAddSourceText] = useState("");
   const [addingSource, setAddingSource] = useState(false);
+  const [addSourceLabel, setAddSourceLabel] = useState("Adicionando e processando…");
   const [creatingStudy, setCreatingStudy] = useState<"flashcards" | "quiz" | null>(null);
   // Quiz passo a passo
   const [quizIndex, setQuizIndex] = useState(0);
@@ -805,24 +807,30 @@ function MaterialPage() {
         if (error || !data) throw new Error("insert");
         childId = data.id;
       } else {
-        const file =
+        const pickedFile =
           addSourceTab === "text"
             ? new File([addSourceText.trim()], "fonte-texto.txt", { type: "text/plain" })
             : addSourceFile;
-        if (!file || (addSourceTab === "text" && !addSourceText.trim())) {
+        if (!pickedFile || (addSourceTab === "text" && !addSourceText.trim())) {
           toast.error("Escolha o arquivo ou cole o texto da nova fonte.");
           return;
         }
-        if (file.size > 200 * 1024 * 1024) {
+        if (pickedFile.size > 200 * 1024 * 1024) {
           toast.error("Arquivo maior que 200 MB não é aceito.");
           return;
         }
-        title = addSourceTab === "text" ? "Texto adicionado" : file.name;
+        // MP3/M4A/WebM e vídeo decodificável viram WAV 16 kHz no aparelho.
+        const file =
+          addSourceTab === "audio" && needsAudioConversion(pickedFile)
+            ? await convertToWav16k(pickedFile, setAddSourceLabel)
+            : pickedFile;
+        setAddSourceLabel("Adicionando e processando…");
+        title = addSourceTab === "text" ? "Texto adicionado" : pickedFile.name;
         sourceType =
           addSourceTab === "audio"
-            ? file.type.startsWith("video/")
-              ? "video"
-              : "audio"
+            ? file !== pickedFile || !file.type.startsWith("video/")
+              ? "audio"
+              : "video"
             : "document";
         storagePath = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-120)}`;
         const { error: uploadError } = await supabase.storage
@@ -884,10 +892,15 @@ function MaterialPage() {
       toast.success(
         merged ? "Fonte incorporada ao resumo e à transcrição." : "Fonte processada e listada.",
       );
-    } catch {
-      toast.error("Não foi possível adicionar a fonte. Tente novamente.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error && /conversão|converter|ler o áudio/.test(error.message)
+          ? error.message
+          : "Não foi possível adicionar a fonte. Tente novamente.",
+      );
     } finally {
       setAddingSource(false);
+      setAddSourceLabel("Adicionando e processando…");
     }
   }
 
@@ -2654,7 +2667,7 @@ function MaterialPage() {
                 ((addSourceTab === "audio" || addSourceTab === "document") && !addSourceFile)
               }
             >
-              {addingSource ? "Adicionando e processando…" : "Adicionar e incorporar à nota"}
+              {addingSource ? addSourceLabel : "Adicionar e incorporar à nota"}
             </Button>
           </div>
         </div>

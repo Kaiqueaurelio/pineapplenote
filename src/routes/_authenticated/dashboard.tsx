@@ -53,6 +53,7 @@ import {
   setMaterialLanguage,
 } from "@/lib/note-folders";
 import { ensureDemoMaterial } from "@/lib/demo-material";
+import { convertToWav16k, needsAudioConversion } from "@/lib/audio-convert";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -140,6 +141,7 @@ function Index() {
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [uploadingMaterial, setUploadingMaterial] = useState(false);
+  const [uploadLabel, setUploadLabel] = useState("Enviando...");
   const [profileOpen, setProfileOpen] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   // Um diálogo só, com etapa: trocar de diálogo no mesmo tick fazia o Radix
@@ -623,10 +625,25 @@ function Index() {
   async function saveMaterial() {
     if (!selectedFile || uploadingMaterial) return;
     setUploadingMaterial(true);
-    const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-120);
+    // MP3/M4A/WebM e vídeo decodificável viram WAV 16 kHz no aparelho,
+    // para o servidor transcrever só com a chave NVIDIA. Sem transcrição
+    // ao vivo, a conversão é o caminho; com ela, o original já basta.
+    let uploadFile = selectedFile;
+    if (needsAudioConversion(selectedFile) && !liveTranscriptRef.current.trim()) {
+      try {
+        uploadFile = await convertToWav16k(selectedFile, setUploadLabel);
+      } catch (error) {
+        setUploadingMaterial(false);
+        setUploadLabel("Enviando...");
+        toast.error(error instanceof Error ? error.message : "Não foi possível converter o áudio.");
+        return;
+      }
+    }
+    setUploadLabel("Enviando...");
+    const safeName = uploadFile.name.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-120);
     const path = `${user.id}/${crypto.randomUUID()}-${safeName}`;
     const sourceType =
-      selectedType === "Gravar áudio"
+      uploadFile !== selectedFile || selectedType === "Gravar áudio"
         ? "audio"
         : selectedType === "Enviar vídeo"
           ? "video"
@@ -634,8 +651,8 @@ function Index() {
 
     const { error: uploadError } = await supabase.storage
       .from("study-materials")
-      .upload(path, selectedFile, {
-        contentType: selectedFile.type || "application/octet-stream",
+      .upload(path, uploadFile, {
+        contentType: uploadFile.type || "application/octet-stream",
         upsert: false,
       });
 
@@ -651,7 +668,7 @@ function Index() {
         user_id: user.id,
         title: noteTitle.trim() || selectedFile.name,
         source_type: sourceType,
-        mime_type: selectedFile.type || "application/octet-stream",
+        mime_type: uploadFile.type || "application/octet-stream",
         storage_path: path,
         status: "uploaded",
       })
@@ -1413,7 +1430,7 @@ function Index() {
                     <p className="mt-2 max-w-sm text-[13px] leading-5 text-[#6B7280]">
                       {speechSupported
                         ? "A transcrição acontece ao vivo neste navegador enquanto você grava."
-                        : "Este navegador não transcreve ao vivo (funciona no Chrome, Edge e Safari recentes). O áudio fica salvo, mas para organizar grave em um navegador com transcrição."}
+                        : "Este navegador não transcreve ao vivo. Sem problema: ao salvar, o áudio é convertido e transcrito no servidor."}
                     </p>
                     {liveTranscript && (
                       <p className="mt-3 max-h-28 w-full overflow-y-auto rounded-2xl bg-[#F3F4F8] p-3 text-left text-sm leading-6 text-[#374151]">
@@ -1426,7 +1443,7 @@ function Index() {
                         onClick={() => void saveMaterial()}
                         disabled={uploadingMaterial}
                       >
-                        {uploadingMaterial ? "Enviando..." : "Criar nota da gravação"}
+                        {uploadingMaterial ? uploadLabel : "Criar nota da gravação"}
                       </Button>
                     )}
                     <div className="mt-6 w-full text-left">
@@ -1507,7 +1524,7 @@ function Index() {
                         {selectedFile?.name ?? "Selecionar arquivo de áudio"}
                       </span>
                       <span className="text-[13px] text-[#6B7280]">
-                        WAV, OGG, OPUS ou FLAC transcrevem no servidor · até 200 MB
+                        MP3, M4A, WAV, OGG, OPUS ou FLAC · converte e transcreve · até 1 hora
                       </span>
                     </button>
                     <Button
@@ -1515,7 +1532,7 @@ function Index() {
                       onClick={() => void saveMaterial()}
                       disabled={!selectedFile || uploadingMaterial}
                     >
-                      {uploadingMaterial ? "Enviando..." : "Criar nota"}
+                      {uploadingMaterial ? uploadLabel : "Criar nota"}
                     </Button>
                   </div>
                 )}
@@ -1578,7 +1595,7 @@ function Index() {
                           onClick={() => void saveMaterial()}
                           disabled={!selectedFile || uploadingMaterial}
                         >
-                          {uploadingMaterial ? "Enviando..." : "Criar nota"}
+                          {uploadingMaterial ? uploadLabel : "Criar nota"}
                         </Button>
                       </>
                     ) : (
