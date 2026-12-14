@@ -1,8 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
+  AudioLines,
   Bell,
   ChevronRight,
   CircleHelp,
+  Ear,
   FileText,
   KeyRound,
   Languages,
@@ -31,18 +33,29 @@ export const Route = createFileRoute("/_authenticated/settings")({
   component: SettingsPage,
 });
 
+const pastelTones = {
+  lavender: "pastel-lavender",
+  pink: "pastel-pink",
+  yellow: "pastel-yellow",
+  mint: "pastel-mint",
+  peach: "pastel-peach",
+  blue: "pastel-blue",
+} as const;
+
 function Row({
   icon: Icon,
   label,
   detail,
   onClick,
   danger = false,
+  tone = "lavender",
 }: {
   icon: typeof Bell;
   label: string;
   detail?: string;
   onClick?: () => void;
   danger?: boolean;
+  tone?: keyof typeof pastelTones;
 }) {
   return (
     <button
@@ -52,7 +65,9 @@ function Row({
         danger ? "text-[#DC2626]" : "text-[#111827]"
       }`}
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8]">
+      <span
+        className={`pastel-circle h-11 w-11 ${pastelTones[tone]} ${danger ? "text-[#DC2626]" : ""}`}
+      >
         <Icon size={20} />
       </span>
       <span className="min-w-0 flex-1">
@@ -65,11 +80,15 @@ function Row({
 }
 
 function Toggle({
+  icon: Icon,
+  tone = "lavender",
   label,
   detail,
   checked,
   onChange,
 }: {
+  icon: typeof Bell;
+  tone?: keyof typeof pastelTones;
   label: string;
   detail: string;
   checked: boolean;
@@ -83,13 +102,16 @@ function Toggle({
       onClick={() => onChange(!checked)}
       className="flex min-h-[68px] w-full items-center gap-3 border-b border-[#E5E7EB] px-4 py-3 text-left transition last:border-b-0 hover:bg-[#F9FAFB] sm:gap-4 sm:px-5"
     >
+      <span className={`pastel-circle h-11 w-11 ${pastelTones[tone]}`}>
+        <Icon size={20} />
+      </span>
       <span className="min-w-0 flex-1">
         <span className="block break-words text-[15px] font-medium">{label}</span>
         <span className="block break-words text-[13px] text-[#6B7280]">{detail}</span>
       </span>
       <span
         className={`relative h-8 w-14 shrink-0 rounded-full transition ${
-          checked ? "bg-[#A855F7]" : "bg-[#E5E7EB]"
+          checked ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)]" : "bg-[#E5E7EB]"
         }`}
       >
         <span
@@ -250,130 +272,147 @@ function SettingsPage() {
 
   return (
     <AppShell active="configuracoes">
-      <h1 className="break-words text-2xl font-semibold tracking-tight">Configurações</h1>
+      <div className="mx-auto w-full max-w-3xl">
+        <h1 className="break-words text-2xl font-semibold tracking-tight">Configurações</h1>
 
-      <section className="mt-6 min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-6">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-2xl sm:h-14 sm:w-14">
-            🍍
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="break-words text-lg font-semibold">
-              {displayName ||
-                (typeof user.user_metadata["full_name"] === "string"
-                  ? user.user_metadata["full_name"]
-                  : "Sua conta")}
-            </p>
-            <p className="break-all text-sm text-[#6B7280]">{user.email}</p>
-            <p className="mt-0.5 text-[13px] text-[#6B7280]">
-              {notesCount === null
-                ? "Carregando suas notas…"
-                : notesCount === 1
-                  ? "1 nota na sua conta"
-                  : `${notesCount} notas na sua conta`}
-            </p>
+        <section className="mt-6 min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-6">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <img
+              src="/pineapple-note-app-icon.png"
+              alt=""
+              className="h-12 w-12 shrink-0 rounded-full border border-[#DDD6FE] object-cover sm:h-14 sm:w-14"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-lg font-semibold">
+                {displayName ||
+                  (typeof user.user_metadata["full_name"] === "string"
+                    ? user.user_metadata["full_name"]
+                    : "Sua conta")}
+              </p>
+              <p className="break-all text-sm text-[#6B7280]">{user.email}</p>
+              <p className="mt-0.5 text-[13px] text-[#6B7280]">
+                {notesCount === null
+                  ? "Carregando suas notas…"
+                  : notesCount === 1
+                    ? "1 nota na sua conta"
+                    : `${notesCount} notas na sua conta`}
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-[#6B7280]">
-        Notas
-      </h2>
-      <section className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
-        <div className="flex min-h-[68px] flex-wrap items-center gap-3 border-b border-[#E5E7EB] px-4 py-3 sm:gap-4 sm:px-5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#F3F4F8]">
-            <Languages size={20} />
-          </span>
-          <label htmlFor="default-language" className="min-w-0 flex-1">
-            <span className="block text-[15px] font-medium">Idioma das notas</span>
-            <span className="block text-[13px] text-[#6B7280]">Padrão ao gravar e transcrever</span>
-          </label>
-          <select
-            id="default-language"
-            value={language}
-            onChange={(event) => {
-              setLanguage(event.target.value);
-              setDefaultLanguage(user.id, event.target.value);
-              toast.success("Idioma padrão salvo neste aparelho.");
-            }}
-            className="h-11 w-full min-w-0 rounded-full border border-[#E5E7EB] bg-[#F3F4F8] px-3 text-base font-medium outline-none focus:border-[#A855F7] sm:w-auto sm:max-w-[46%] sm:shrink-0 sm:text-sm"
-          >
-            {NOTE_LANGUAGES.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <Row
-          icon={Library}
-          label="Gravações e materiais"
-          detail="Ver todas as suas notas na biblioteca"
-          onClick={() => navigate({ to: "/library" })}
-        />
-      </section>
+        <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-[#6B7280]">
+          Notas
+        </h2>
+        <section className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+          <div className="flex min-h-[68px] flex-wrap items-center gap-3 border-b border-[#E5E7EB] px-4 py-3 sm:gap-4 sm:px-5">
+            <span className="pastel-circle pastel-blue h-11 w-11">
+              <Languages size={20} />
+            </span>
+            <label htmlFor="default-language" className="min-w-0 flex-1">
+              <span className="block text-[15px] font-medium">Idioma das notas</span>
+              <span className="block text-[13px] text-[#6B7280]">
+                Padrão ao gravar e transcrever
+              </span>
+            </label>
+            <select
+              id="default-language"
+              value={language}
+              onChange={(event) => {
+                setLanguage(event.target.value);
+                setDefaultLanguage(user.id, event.target.value);
+                toast.success("Idioma padrão salvo neste aparelho.");
+              }}
+              className="h-11 w-full min-w-0 rounded-full border border-[#E5E7EB] bg-white px-3 text-base font-medium outline-none focus:border-[#A855F7] sm:w-auto sm:max-w-[46%] sm:shrink-0 sm:text-sm"
+            >
+              {NOTE_LANGUAGES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Row
+            tone="mint"
+            icon={Library}
+            label="Gravações e materiais"
+            detail="Ver todas as suas notas na biblioteca"
+            onClick={() => navigate({ to: "/library" })}
+          />
+        </section>
 
-      <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-[#6B7280]">
-        Gravação e avisos
-      </h2>
-      <section className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
-        <Toggle
-          label="Redução de eco"
-          detail="Melhora a gravação em salas com reverberação"
-          checked={prefs.echoCancellation}
-          onChange={(value) => updatePrefs({ echoCancellation: value })}
-        />
-        <Toggle
-          label="Redução de ruído"
-          detail="Diminui barulhos de fundo na gravação"
-          checked={prefs.noiseSuppression}
-          onChange={(value) => updatePrefs({ noiseSuppression: value })}
-        />
-        <Row
-          icon={Bell}
-          label={`Notificações neste aparelho: ${notifications ? "ativadas" : "desativadas"}`}
-          detail="Avisos do navegador, sem e-mail extra"
-          onClick={() => void toggleNotifications()}
-        />
-        <Row
-          icon={Mic2}
-          label="Testar microfone"
-          detail="Abre a gravação de uma nova nota"
-          onClick={() => navigate({ to: "/dashboard", search: { novo: true } })}
-        />
-      </section>
+        <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-[#6B7280]">
+          Gravação e avisos
+        </h2>
+        <section className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+          <Toggle
+            icon={Ear}
+            tone="peach"
+            label="Redução de eco"
+            detail="Melhora a gravação em salas com reverberação"
+            checked={prefs.echoCancellation}
+            onChange={(value) => updatePrefs({ echoCancellation: value })}
+          />
+          <Toggle
+            icon={AudioLines}
+            tone="blue"
+            label="Redução de ruído"
+            detail="Diminui barulhos de fundo na gravação"
+            checked={prefs.noiseSuppression}
+            onChange={(value) => updatePrefs({ noiseSuppression: value })}
+          />
+          <Row
+            tone="yellow"
+            icon={Bell}
+            label={`Notificações neste aparelho: ${notifications ? "ativadas" : "desativadas"}`}
+            detail="Avisos do navegador, sem e-mail extra"
+            onClick={() => void toggleNotifications()}
+          />
+          <Row
+            tone="pink"
+            icon={Mic2}
+            label="Testar microfone"
+            detail="Abre a gravação de uma nova nota"
+            onClick={() => navigate({ to: "/dashboard", search: { novo: true } })}
+          />
+        </section>
 
-      <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-[#6B7280]">
-        Ajuda e conta
-      </h2>
-      <section className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
-        <Row
-          icon={CircleHelp}
-          label="Suporte e perguntas frequentes"
-          onClick={() => navigate({ to: "/support" })}
-        />
-        <Row
-          icon={FileText}
-          label="Termos de serviço"
-          onClick={() => navigate({ to: "/termos" })}
-        />
-        <Row
-          icon={Shield}
-          label="Política de Privacidade"
-          onClick={() => navigate({ to: "/privacidade" })}
-        />
-        <Row
-          icon={KeyRound}
-          label="Alterar senha"
-          detail="Troque a senha da sua conta"
-          onClick={openPasswordDialog}
-        />
-        <Row icon={LogOut} label="Sair" danger onClick={() => void signOut()} />
-      </section>
+        <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-[#6B7280]">
+          Ajuda e conta
+        </h2>
+        <section className="overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+          <Row
+            tone="lavender"
+            icon={CircleHelp}
+            label="Suporte e perguntas frequentes"
+            onClick={() => navigate({ to: "/support" })}
+          />
+          <Row
+            tone="blue"
+            icon={FileText}
+            label="Termos de serviço"
+            onClick={() => navigate({ to: "/termos" })}
+          />
+          <Row
+            tone="mint"
+            icon={Shield}
+            label="Política de Privacidade"
+            onClick={() => navigate({ to: "/privacidade" })}
+          />
+          <Row
+            tone="yellow"
+            icon={KeyRound}
+            label="Alterar senha"
+            detail="Troque a senha da sua conta"
+            onClick={openPasswordDialog}
+          />
+          <Row icon={LogOut} label="Sair" danger tone="pink" onClick={() => void signOut()} />
+        </section>
 
-      <p className="mt-8 text-center text-xs text-[#9CA3AF]">
-        Pineapple Note · Desenvolvido pela Decode Analytics
-      </p>
+        <p className="mt-8 text-center text-xs text-[#9CA3AF]">
+          Pineapple Note · Desenvolvido pela Decode Analytics
+        </p>
+      </div>
 
       {passwordOpen && (
         <div
@@ -420,7 +459,7 @@ function SettingsPage() {
                   value={currentPassword}
                   onChange={(event) => setCurrentPassword(event.target.value)}
                   disabled={changingPassword}
-                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] disabled:opacity-60"
+                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20 disabled:opacity-60"
                 />
               </div>
               <div>
@@ -435,7 +474,7 @@ function SettingsPage() {
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
                   disabled={changingPassword}
-                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] disabled:opacity-60"
+                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20 disabled:opacity-60"
                 />
                 <p className="mt-1 text-xs text-[#6B7280]">Pelo menos 8 caracteres.</p>
               </div>
@@ -451,7 +490,7 @@ function SettingsPage() {
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
                   disabled={changingPassword}
-                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] disabled:opacity-60"
+                  className="mt-1.5 h-12 w-full min-w-0 rounded-2xl border border-[#E5E7EB] bg-white px-4 text-base outline-none transition focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/20 disabled:opacity-60"
                 />
               </div>
             </div>

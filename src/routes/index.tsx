@@ -171,7 +171,7 @@ function LandingPage() {
       id="inicio"
       className="min-h-screen overflow-x-hidden bg-[#F3F4F8] text-[#111827] selection:bg-[#EDE9FE] selection:text-[#111827]"
     >
-      <header className="sticky top-0 z-50 border-b border-[#111827]/[0.06] bg-[#F3F4F8]">
+      <header className="sticky top-0 z-50 border-b border-[#E5E7EB] bg-[#F3F4F8]">
         <nav className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 sm:h-[76px] sm:px-9 lg:px-14">
           <Link
             to="/"
@@ -192,7 +192,7 @@ function LandingPage() {
             <Link
               to="/auth"
               search={{ mode: "login" }}
-              className="hidden min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-[#ECEEF2] sm:inline-flex"
+              className="hidden min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-white sm:inline-flex"
             >
               Entrar
             </Link>
@@ -231,7 +231,7 @@ function LandingPage() {
             <h1 className="max-w-[680px] text-[clamp(2.75rem,13vw,4.5rem)] font-medium leading-[.95] tracking-[-0.05em] sm:leading-[.88] lg:text-[clamp(4.5rem,7.35vw,7.25rem)] lg:tracking-[-0.075em]">
               Nunca mais
               <br />
-              anote tudo.
+              <span className="coco-title">anote tudo.</span>
             </h1>
             <p className="mt-7 max-w-[520px] text-base leading-7 text-[#6B7280] sm:mt-8 sm:text-lg sm:leading-8">
               Grave aulas, envie seus arquivos e receba notas, transcrições e materiais para estudar
@@ -267,10 +267,10 @@ function LandingPage() {
               aria-hidden="true"
               className="absolute -inset-2 rounded-[42%] bg-[#EDE9FE] blur-3xl sm:-inset-5"
             />
-            <div className="relative overflow-hidden rounded-2xl border border-[#E5E7EB]/10 bg-[#FFFFFF] p-3 shadow-sm sm:rounded-2xl sm:p-4">
+            <div className="relative overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-sm sm:rounded-2xl sm:p-4">
               <div className="flex items-center justify-between gap-4 px-2 pb-3 pt-1 sm:px-3 sm:pb-4">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
+                  <span className="pastel-circle pastel-lavender h-9 w-9">
                     <PreviewIcon size={17} />
                   </span>
                   <div className="min-w-0">
@@ -285,24 +285,24 @@ function LandingPage() {
                 </span>
               </div>
 
-              <div className="relative overflow-hidden rounded-[21px] bg-[#F3F4F8] p-4 sm:min-h-[410px] sm:p-6">
+              <div className="relative overflow-hidden rounded-[20px] bg-[#F3F4F8] p-4 sm:min-h-[410px] sm:p-6">
                 <div className="flex items-start justify-between gap-4">
                   <div className="max-w-[330px]">
-                    <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#827c70]">
+                    <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#6B7280]">
                       {preview.tag}
                     </p>
                     <h2 className="mt-2 text-xl font-semibold leading-tight tracking-[-.04em] sm:text-[27px]">
                       {preview.title}
                     </h2>
                   </div>
-                  <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#7C3AED] shadow-sm sm:flex">
+                  <span className="pastel-circle pastel-blue hidden h-9 w-9 sm:flex">
                     <BookOpen size={16} />
                   </span>
                 </div>
 
-                <div className="mt-5 rounded-2xl bg-white p-4 border border-[#E5E7EB]/10 sm:mt-6 sm:p-5">
+                <div className="mt-5 rounded-2xl border border-[#E5E7EB] bg-white p-4 sm:mt-6 sm:p-5">
                   <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#4B5563]">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EDE9FE] text-[#7C3AED]">
+                    <span className="pastel-circle pastel-lavender h-7 w-7">
                       <NotebookPen size={14} />
                     </span>
                     Resumo inteligente
@@ -310,14 +310,14 @@ function LandingPage() {
                   <p className="text-[13px] leading-[1.7] text-[#6B7280] sm:text-sm sm:leading-6">
                     {preview.summary}
                   </p>
-                  <div className="mt-4 flex items-center gap-2 border-t border-[#ECEEF2] pt-3 text-[10px] font-medium text-[#9CA3AF]">
+                  <div className="mt-4 flex items-center gap-2 border-t border-[#E5E7EB] pt-3 text-[10px] font-medium text-[#9CA3AF]">
                     <FileAudio2 size={13} /> Transcrição e tópicos organizados
                   </div>
                 </div>
 
                 <div className="mt-3 grid gap-2 sm:mt-4 sm:grid-cols-3">
                   {preview.cards.map((card, index) => (
-                    <div key={card} className="rounded-xl border border-[#E5E7EB] bg-white/85 p-3">
+                    <div key={card} className="rounded-2xl border border-[#E5E7EB] bg-white p-3">
                       <span className="text-[10px] font-bold text-[#A855F7]">0{index + 1}</span>
                       <p className="mt-1.5 text-[11px] font-semibold leading-4 text-[#4B5563]">
                         {card}
@@ -367,8 +367,8 @@ function LandingPage() {
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-5 -left-3 hidden items-center gap-3 rounded-2xl border border-[#E5E7EB]/[0.08] bg-white px-4 py-3 shadow-sm sm:flex lg:-left-10">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FCE7F3] text-[#7C3AED]">
+            <div className="absolute -bottom-5 -left-3 hidden items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-4 py-3 shadow-sm sm:flex lg:-left-10">
+              <span className="pastel-circle pastel-pink h-9 w-9">
                 <Check size={17} />
               </span>
               <span>
@@ -379,7 +379,7 @@ function LandingPage() {
           </div>
         </section>
 
-        <section className="border-y border-[#111827]/[0.08] bg-[#ECEEF2] px-4 py-7 sm:px-9 sm:py-9 lg:px-14">
+        <section className="border-y border-[#E5E7EB] bg-white px-4 py-7 sm:px-9 sm:py-9 lg:px-14">
           <div className="mx-auto flex max-w-[1260px] flex-wrap items-center justify-center gap-x-10 gap-y-4 text-center sm:justify-between">
             <p className="w-full text-xs font-semibold text-[#9CA3AF] sm:w-auto sm:text-left">
               Tudo para estudar melhor
@@ -415,11 +415,11 @@ function LandingPage() {
               {workflow.map(({ number, title, description, icon: Icon }) => (
                 <article
                   key={number}
-                  className="rounded-[22px] border border-[#E5E7EB]/[0.09] bg-[#FFFFFF] p-5 sm:p-7"
+                  className="rounded-[22px] border border-[#E5E7EB] bg-white p-5 sm:p-7"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-[#9CA3AF]">{number}</span>
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FEF3C7] text-[#7C3AED]">
+                    <span className="pastel-circle pastel-yellow h-10 w-10">
                       <Icon size={18} />
                     </span>
                   </div>
@@ -431,10 +431,7 @@ function LandingPage() {
           </div>
         </section>
 
-        <section
-          id="recursos"
-          className="scroll-mt-24 bg-[#ECEEF2] px-4 py-14 sm:px-9 sm:py-28 lg:px-14"
-        >
+        <section id="recursos" className="scroll-mt-24 px-4 py-14 sm:px-9 sm:py-28 lg:px-14">
           <div className="mx-auto max-w-[1260px]">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div className="max-w-[680px]">
@@ -448,13 +445,26 @@ function LandingPage() {
               </p>
             </div>
 
-            <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-x-8">
-              {featureItems.map(({ icon: Icon, title, description }) => (
+            <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4 lg:gap-4">
+              {featureItems.map(({ icon: Icon, title, description }, index) => (
                 <article
                   key={title}
-                  className="border-t border-[#E5E7EB] bg-white px-4 py-6 sm:px-5 sm:py-7"
+                  className="rounded-[20px] border border-[#E5E7EB] bg-white px-4 py-6 sm:px-5 sm:py-7"
                 >
-                  <Icon size={19} strokeWidth={1.7} className="text-[#7C3AED]" />
+                  <span
+                    className={`pastel-circle h-11 w-11 ${
+                      [
+                        "pastel-pink",
+                        "pastel-yellow",
+                        "pastel-mint",
+                        "pastel-blue",
+                        "pastel-peach",
+                        "pastel-lavender",
+                      ][index % 6]
+                    }`}
+                  >
+                    <Icon size={19} strokeWidth={1.9} />
+                  </span>
                   <h3 className="mt-5 text-base font-semibold tracking-[-.02em]">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-[#6B7280]">{description}</p>
                 </article>
@@ -464,20 +474,20 @@ function LandingPage() {
         </section>
 
         <section id="dispositivos" className="px-4 py-14 sm:px-9 sm:py-28 lg:px-14">
-          <div className="mx-auto grid max-w-[1260px] items-center gap-8 rounded-2xl bg-[#111827] px-5 py-8 text-[#F3F4F8] sm:px-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:gap-10 lg:px-14 lg:py-14">
+          <div className="mx-auto grid max-w-[1260px] items-center gap-8 rounded-3xl border border-[#E5E7EB] bg-white px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:gap-10 lg:px-14 lg:py-14">
             <div className="max-w-[680px]">
-              <p className="text-sm font-medium text-[#DDD6FE]">Para computador e celular</p>
+              <p className="text-sm font-semibold text-[#7C3AED]">Para computador e celular</p>
               <h2 className="mt-3 break-words text-[2rem] font-medium leading-[1.08] tracking-[-.04em] sm:text-6xl sm:leading-[1.03] sm:tracking-[-.06em]">
                 Sua atenção fica na aula. Suas notas ficam com você.
               </h2>
-              <p className="mt-5 max-w-[560px] leading-7 text-white/65">
+              <p className="mt-5 max-w-[560px] leading-7 text-[#6B7280]">
                 Acesse seus materiais pelo navegador e continue de onde parou, no seu próprio ritmo.
               </p>
             </div>
             <Link
               to="/auth"
               search={{ mode: "signup" }}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 self-start rounded-full bg-[#F3F4F8] px-6 text-sm font-semibold text-[#111827] transition hover:bg-white sm:w-auto lg:self-center"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 self-start rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto lg:self-center"
             >
               Criar minha conta <ArrowRight size={16} />
             </Link>
@@ -486,7 +496,7 @@ function LandingPage() {
 
         <section
           id="perguntas"
-          className="scroll-mt-24 border-t border-[#111827]/[0.08] px-4 py-14 sm:px-9 sm:py-24 lg:px-14"
+          className="scroll-mt-24 border-t border-[#E5E7EB] px-4 py-14 sm:px-9 sm:py-24 lg:px-14"
         >
           <div className="mx-auto grid max-w-[1260px] gap-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-20">
             <div>
@@ -495,7 +505,7 @@ function LandingPage() {
                 Perguntas frequentes.
               </h2>
             </div>
-            <div className="divide-y divide-[#111827]/[0.12] border-y border-[#111827]/[0.12]">
+            <div className="divide-y divide-[#E5E7EB] rounded-3xl border border-[#E5E7EB] bg-white px-5 sm:px-6">
               {faqs.map((faq) => (
                 <details key={faq.question} className="group py-5">
                   <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold">
@@ -515,7 +525,7 @@ function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#111827]/[0.08] px-4 py-7 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:px-9 lg:px-14">
+      <footer className="border-t border-[#E5E7EB] px-4 py-7 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:px-9 lg:px-14">
         <div className="mx-auto flex max-w-[1260px] flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <Link
             to="/"

@@ -1,5 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { CheckCircle2, Eye, EyeOff, GraduationCap, Loader2, Mail } from "lucide-react";
+import {
+  CheckCircle2,
+  CircleHelp,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Layers,
+  Loader2,
+  Mail,
+  MessageCircle,
+  Mic2,
+  NotebookPen,
+} from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { z } from "zod";
 
@@ -288,7 +300,7 @@ function AuthPage() {
 
   return (
     <main className="min-h-[100dvh] bg-background lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]">
-      <section className="relative hidden overflow-hidden bg-[#F3F4F8] p-12 text-[#111827] lg:flex lg:flex-col lg:justify-between">
+      <section className="relative hidden overflow-hidden border-r border-[#E5E7EB] bg-[#F3F4F8] p-12 text-[#111827] lg:flex lg:flex-col lg:justify-between">
         <Link
           to="/"
           className="relative flex w-fit items-center gap-3"
@@ -305,25 +317,32 @@ function AuthPage() {
           <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white">
             <GraduationCap size={28} />
           </div>
-          <h1 className="text-4xl font-extrabold leading-tight">
+          <h1 className="text-4xl font-bold leading-tight tracking-tight">
             Sua aula.
             <br />
-            Organizada pela IA.
+            <span className="coco-title">Organizada pela IA.</span>
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#6B7280]">
             Transforme aulas, áudios, vídeos e documentos em materiais prontos para estudar.
           </p>
           <div className="mt-7 flex flex-wrap gap-2">
-            {["🎙️ Transcrição", "📝 Resumo", "🃏 Flashcards", "❓ Quiz", "💬 Chat com a nota"].map(
-              (seal) => (
-                <span
-                  key={seal}
-                  className="rounded-full border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-medium text-[#374151]"
-                >
-                  {seal}
+            {[
+              { icon: Mic2, label: "Transcrição", tone: "pastel-pink" },
+              { icon: NotebookPen, label: "Resumo", tone: "pastel-yellow" },
+              { icon: Layers, label: "Flashcards", tone: "pastel-mint" },
+              { icon: CircleHelp, label: "Quiz", tone: "pastel-blue" },
+              { icon: MessageCircle, label: "Chat com a nota", tone: "pastel-lavender" },
+            ].map(({ icon: Icon, label, tone }) => (
+              <span
+                key={label}
+                className="inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white py-1.5 pl-1.5 pr-4 text-sm font-medium text-[#374151]"
+              >
+                <span className={`pastel-circle h-7 w-7 ${tone}`}>
+                  <Icon size={14} />
                 </span>
-              ),
-            )}
+                {label}
+              </span>
+            ))}
           </div>
         </div>
         <p className="relative text-sm text-[#6B7280]">
@@ -331,7 +350,7 @@ function AuthPage() {
         </p>
       </section>
 
-      <section className="flex min-h-[100dvh] items-center justify-center px-4 py-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10">
+      <section className="flex min-h-[100dvh] items-center justify-center bg-[#F3F4F8] px-4 py-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10">
         <div className="w-full max-w-md px-0.5">
           <Link
             to="/"
@@ -345,306 +364,309 @@ function AuthPage() {
             />
             <span className="text-base font-bold tracking-[-0.03em]">Pineapple Note</span>
           </Link>
-          <div
-            className="mb-8 grid grid-cols-2 rounded-full bg-[#ECEEF2] p-1"
-            aria-label="Escolher acesso ou cadastro"
-          >
-            <Button
-              type="button"
-              variant={mode === "login" ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => {
-                setMode("login");
-                setShowPassword(false);
-                setError("");
-                setMessage("");
-                void navigate({ to: "/auth", search: { mode: "login" }, replace: true });
-              }}
+          <div className="rounded-3xl border border-[#E5E7EB] bg-white p-5 shadow-card sm:p-8">
+            <div
+              className="mb-8 grid grid-cols-2 rounded-full bg-[#F3F4F8] p-1"
+              aria-label="Escolher acesso ou cadastro"
             >
-              Entrar
-            </Button>
-            <Button
-              type="button"
-              variant={mode === "signup" ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => {
-                setMode("signup");
-                setShowPassword(false);
-                setError("");
-                setMessage("");
-                void navigate({ to: "/auth", search: { mode: "signup" }, replace: true });
-              }}
-            >
-              Criar conta
-            </Button>
-          </div>
-
-          <h2 className="text-3xl font-extrabold">
-            {mode === "login"
-              ? "Que bom ter você de volta"
-              : mode === "recover"
-                ? "Recuperar senha"
-                : "Comece a estudar melhor"}
-          </h2>
-          <p className="mt-2 text-muted-foreground">
-            {mode === "login"
-              ? "Entre para continuar de onde parou."
-              : mode === "recover"
-                ? "Informe seu e-mail e enviamos um link para criar uma nova senha."
-                : "Crie sua conta e confirme seu e-mail para começar."}
-          </p>
-
-          {message && (
-            <div className="mt-6 flex gap-3 rounded-2xl border border-[#DDD6FE] bg-[#EDE9FE] p-4 text-sm text-[#7C3AED]">
-              <CheckCircle2 className="shrink-0" size={20} />
-              <span>{message}</span>
+              <Button
+                type="button"
+                variant={mode === "login" ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => {
+                  setMode("login");
+                  setShowPassword(false);
+                  setError("");
+                  setMessage("");
+                  void navigate({ to: "/auth", search: { mode: "login" }, replace: true });
+                }}
+              >
+                Entrar
+              </Button>
+              <Button
+                type="button"
+                variant={mode === "signup" ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => {
+                  setMode("signup");
+                  setShowPassword(false);
+                  setError("");
+                  setMessage("");
+                  void navigate({ to: "/auth", search: { mode: "signup" }, replace: true });
+                }}
+              >
+                Criar conta
+              </Button>
             </div>
-          )}
-          {error && (
-            <p
-              role="alert"
-              className="mt-6 rounded-2xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-            >
-              {error}
+
+            <h2 className="text-3xl font-bold tracking-tight">
+              {mode === "login"
+                ? "Que bom ter você de volta"
+                : mode === "recover"
+                  ? "Recuperar senha"
+                  : "Comece a estudar melhor"}
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              {mode === "login"
+                ? "Entre para continuar de onde parou."
+                : mode === "recover"
+                  ? "Informe seu e-mail e enviamos um link para criar uma nova senha."
+                  : "Crie sua conta e confirme seu e-mail para começar."}
             </p>
-          )}
 
-          <form key={mode} onSubmit={submit} noValidate className="mt-7 space-y-4">
-            {mode === "signup" && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="name">Nome completo</Label>
-                  <Input
-                    id="name"
-                    name="name"
-                    autoComplete="name"
-                    maxLength={80}
-                    required
-                    className="h-12 text-base"
-                  />
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="institution">Instituição</Label>
-                    <Input
-                      id="institution"
-                      name="institution"
-                      maxLength={120}
-                      placeholder="Sua faculdade"
-                      className="h-12 text-base"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="course">Curso</Label>
-                    <Input
-                      id="course"
-                      name="course"
-                      maxLength={120}
-                      placeholder="Seu curso"
-                      className="h-12 text-base"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-            <div className="space-y-2">
-              <Label htmlFor="email">E-mail</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 text-muted-foreground" size={18} />
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  maxLength={255}
-                  required
-                  className="h-11 pl-10"
-                  placeholder="voce@instituicao.edu.br"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  onBlur={(event) => setEmail(normalizeEmail(event.target.value))}
-                />
+            {message && (
+              <div className="mt-6 flex gap-3 rounded-2xl border border-[#DDD6FE] bg-[#EDE9FE] p-4 text-sm text-[#7C3AED]">
+                <CheckCircle2 className="shrink-0" size={20} />
+                <span>{message}</span>
               </div>
+            )}
+            {error && (
+              <p
+                role="alert"
+                className="mt-6 rounded-2xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                {error}
+              </p>
+            )}
+
+            <form key={mode} onSubmit={submit} noValidate className="mt-7 space-y-4">
               {mode === "signup" && (
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Aceitamos e-mails institucionais:{" "}
-                  <strong>{formatAcceptedDomains(acceptedDomains)}</strong>. Outras instituições
-                  podem ser incluídas pelo administrador.
-                </p>
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Nome completo</Label>
+                    <Input
+                      id="name"
+                      name="name"
+                      autoComplete="name"
+                      maxLength={80}
+                      required
+                      className="h-12 text-base"
+                    />
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="institution">Instituição</Label>
+                      <Input
+                        id="institution"
+                        name="institution"
+                        maxLength={120}
+                        placeholder="Sua faculdade"
+                        className="h-12 text-base"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="course">Curso</Label>
+                      <Input
+                        id="course"
+                        name="course"
+                        maxLength={120}
+                        placeholder="Seu curso"
+                        className="h-12 text-base"
+                      />
+                    </div>
+                  </div>
+                </>
               )}
-            </div>
-            {mode !== "recover" && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Senha</Label>
-                  {mode === "login" && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode("recover");
-                        setError("");
-                        setMessage("");
-                      }}
-                      className="min-h-10 text-xs font-semibold text-green-strong hover:underline"
-                    >
-                      Esqueci minha senha
-                    </button>
-                  )}
-                </div>
+                <Label htmlFor="email">E-mail</Label>
                 <div className="relative">
+                  <Mail className="absolute left-3.5 top-3.5 text-muted-foreground" size={18} />
                   <Input
-                    id="password"
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete={mode === "login" ? "current-password" : "new-password"}
+                    id="email"
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck={false}
-                    minLength={8}
-                    maxLength={72}
+                    maxLength={255}
                     required
-                    className="h-11 pr-11"
+                    className="h-12 pl-11"
+                    placeholder="voce@instituicao.edu.br"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    onBlur={(event) => setEmail(normalizeEmail(event.target.value))}
                   />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-0 top-0"
-                    onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </Button>
                 </div>
+                {mode === "signup" && (
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Aceitamos e-mails institucionais:{" "}
+                    <strong>{formatAcceptedDomains(acceptedDomains)}</strong>. Outras instituições
+                    podem ser incluídas pelo administrador.
+                  </p>
+                )}
               </div>
-            )}
-            <Button type="submit" className="w-full" disabled={pending}>
-              {pending && <Loader2 className="animate-spin" size={17} />}
-              {mode === "login"
-                ? "Entrar"
-                : mode === "recover"
-                  ? "Enviar link de recuperação"
-                  : "Criar conta"}
-            </Button>
-            {mode === "recover" && (
+              {mode !== "recover" && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password">Senha</Label>
+                    {mode === "login" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("recover");
+                          setError("");
+                          setMessage("");
+                        }}
+                        className="min-h-10 text-xs font-semibold text-[#7C3AED] hover:underline"
+                      >
+                        Esqueci minha senha
+                      </button>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete={mode === "login" ? "current-password" : "new-password"}
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      minLength={8}
+                      maxLength={72}
+                      required
+                      className="h-12 pr-12"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-1 top-1 h-10 w-10"
+                      onClick={() => setShowPassword((value) => !value)}
+                      aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              <Button type="submit" className="h-12 w-full text-[15px]" disabled={pending}>
+                {pending && <Loader2 className="animate-spin" size={17} />}
+                {mode === "login"
+                  ? "Entrar"
+                  : mode === "recover"
+                    ? "Enviar link de recuperação"
+                    : "Criar conta"}
+              </Button>
+              {mode === "recover" && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full text-sm"
+                  onClick={() => {
+                    setMode("login");
+                    setError("");
+                    setMessage("");
+                  }}
+                >
+                  Voltar para entrar
+                </Button>
+              )}
+            </form>
+
+            {mode === "login" && (
               <Button
                 type="button"
                 variant="ghost"
-                className="w-full text-sm"
-                onClick={() => {
-                  setMode("login");
-                  setError("");
-                  setMessage("");
-                }}
+                className="mt-3 w-full text-sm"
+                disabled={pending}
+                onClick={() => resendConfirmation(email)}
               >
-                Voltar para entrar
+                Reenviar confirmação de e-mail
               </Button>
             )}
-          </form>
 
-          {mode === "login" && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="mt-3 w-full text-sm"
-              disabled={pending}
-              onClick={() => resendConfirmation(email)}
-            >
-              Reenviar confirmação de e-mail
-            </Button>
-          )}
-
-          <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            ou continue com
-            <span className="h-px flex-1 bg-border" />
-          </div>
-          <div className="grid gap-2">
-            {providers.google && (
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-12 w-full text-[15px]"
-                disabled={pending}
-                onClick={() => signInWithProvider("google", "o Google")}
-              >
-                <span className="text-base font-extrabold">G</span> Continuar com Google
-              </Button>
-            )}
-            {providers.apple && (
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-12 w-full text-[15px]"
-                disabled={pending}
-                onClick={() => signInWithProvider("apple", "a Apple")}
-              >
-                Continuar com Apple
-              </Button>
-            )}
-            {providers.azure && (
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-12 w-full text-[15px]"
-                disabled={pending}
-                onClick={() => signInWithProvider("azure", "a Microsoft")}
-              >
-                Continuar com Microsoft
-              </Button>
-            )}
-            {providers.saml && !showSso && (
-              <Button
-                type="button"
-                variant="outline"
-                className="min-h-12 w-full text-[15px]"
-                disabled={pending}
-                onClick={() => setShowSso(true)}
-              >
-                Entrar com SAML SSO da instituição
-              </Button>
-            )}
-            {providers.saml && showSso && (
-              <div className="space-y-2 rounded-2xl border border-border p-3">
-                <Label htmlFor="sso-domain">Domínio da instituição</Label>
-                <Input
-                  id="sso-domain"
-                  type="text"
-                  inputMode="url"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  placeholder="faculdade.edu.br"
-                  value={ssoDomain}
-                  onChange={(event) => setSsoDomain(event.target.value)}
-                  className="h-11"
-                />
+            <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-border" />
+              ou continue com
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <div className="grid gap-2">
+              {providers.google && (
                 <Button
                   type="button"
-                  className="min-h-11 w-full"
+                  variant="outline"
+                  className="min-h-12 w-full text-[15px]"
                   disabled={pending}
-                  onClick={signInWithSso}
+                  onClick={() => signInWithProvider("google", "o Google")}
                 >
-                  Continuar com SAML SSO
+                  <span className="coco-title text-base font-extrabold">G</span> Continuar com
+                  Google
                 </Button>
-              </div>
-            )}
+              )}
+              {providers.apple && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-12 w-full text-[15px]"
+                  disabled={pending}
+                  onClick={() => signInWithProvider("apple", "a Apple")}
+                >
+                  Continuar com Apple
+                </Button>
+              )}
+              {providers.azure && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-12 w-full text-[15px]"
+                  disabled={pending}
+                  onClick={() => signInWithProvider("azure", "a Microsoft")}
+                >
+                  Continuar com Microsoft
+                </Button>
+              )}
+              {providers.saml && !showSso && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-12 w-full text-[15px]"
+                  disabled={pending}
+                  onClick={() => setShowSso(true)}
+                >
+                  Entrar com SAML SSO da instituição
+                </Button>
+              )}
+              {providers.saml && showSso && (
+                <div className="space-y-2 rounded-2xl border border-border p-3">
+                  <Label htmlFor="sso-domain">Domínio da instituição</Label>
+                  <Input
+                    id="sso-domain"
+                    type="text"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder="faculdade.edu.br"
+                    value={ssoDomain}
+                    onChange={(event) => setSsoDomain(event.target.value)}
+                    className="h-12"
+                  />
+                  <Button
+                    type="button"
+                    className="min-h-12 w-full"
+                    disabled={pending}
+                    onClick={signInWithSso}
+                  >
+                    Continuar com SAML SSO
+                  </Button>
+                </div>
+              )}
+            </div>
+            <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
+              Ao continuar, você concorda com os{" "}
+              <Link to="/termos" className="font-semibold underline">
+                Termos de Uso
+              </Link>{" "}
+              e a{" "}
+              <Link to="/privacidade" className="font-semibold underline">
+                Política de Privacidade
+              </Link>
+              .
+            </p>
           </div>
-          <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-            Ao continuar, você concorda com os{" "}
-            <Link to="/termos" className="font-semibold underline">
-              Termos de Uso
-            </Link>{" "}
-            e a{" "}
-            <Link to="/privacidade" className="font-semibold underline">
-              Política de Privacidade
-            </Link>
-            .
-          </p>
         </div>
       </section>
     </main>

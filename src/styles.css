@@ -114,14 +114,14 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --sidebar: oklch(0.968 0.005 264); /* #F3F4F8 */
+  --sidebar-foreground: oklch(0.21 0.034 264.665); /* #111827 */
+  --sidebar-primary: oklch(0.627 0.233 303.9); /* #A855F7 */
+  --sidebar-primary-foreground: oklch(0.99 0.01 300);
+  --sidebar-accent: oklch(0.943 0.029 294.588); /* #EDE9FE */
+  --sidebar-accent-foreground: oklch(0.541 0.281 293.009); /* #7C3AED */
+  --sidebar-border: oklch(0.928 0.006 264.531); /* #E5E7EB */
+  --sidebar-ring: oklch(0.627 0.233 303.9); /* #A855F7 */
 }
 
 .dark {
@@ -289,6 +289,14 @@ body,
     overflow-wrap: anywhere;
   }
 
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #a855f7;
+    outline-offset: 2px;
+  }
+
   p,
   h1,
   h2,
@@ -334,27 +342,36 @@ body,
 
   .pineapple-ios-surface {
     background: #f3f4f8;
-    color: #000;
+    color: #111827;
   }
 
   .pineapple-ios-card {
+    border: 1px solid #e5e7eb;
     border-radius: 1.5rem;
     background: #fff;
   }
 
   .pineapple-ios-field {
     min-height: 4rem;
+    border: 1px solid #e5e7eb;
     border-radius: 1rem;
     background: #fff;
-    color: #000;
+    color: #111827;
   }
 
   .pineapple-ios-muted {
-    color: #8e8e93;
+    color: #6b7280;
   }
 
   .pineapple-ios-danger {
-    color: #ff453a;
+    color: #dc2626;
+  }
+
+  /* Card padrão da referência: branco, borda #E5E7EB, raio 20px. */
+  .coco-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 1.25rem;
+    background: #fff;
   }
 
   .pineapple-ios-sheet {

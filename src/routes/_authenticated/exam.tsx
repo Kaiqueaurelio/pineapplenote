@@ -22,6 +22,7 @@ function ExamPage() {
   const [exam, setExam] = useState<Exam | null>(null);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [current, setCurrent] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -59,96 +60,154 @@ function ExamPage() {
 
   if (!exam)
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center p-6 text-center">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#F3F4F8] p-6 text-center">
         <p>Não foi possível criar esta prova.</p>
       </div>
     );
 
+  const question = exam.questions[current];
+  const selected = answers[current];
+  const answered = selected !== undefined;
+  const isCorrect = answered && selected === question?.answer;
+  const progressPct = Math.round(((current + (answered ? 1 : 0)) / exam.questions.length) * 100);
+
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-background">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
+      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
           <button
             type="button"
             onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-card"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-[#EDE9FE]"
             aria-label="Voltar"
           >
             <ArrowLeft size={20} />
           </button>
-          <h1 className="min-w-0 flex-1 truncate px-1 text-center font-black">{exam.title}</h1>
-          <div className="w-11 shrink-0" />
+          <h1 className="min-w-0 flex-1 truncate px-1 text-center font-bold">{exam.title}</h1>
+          <span className="shrink-0 rounded-full bg-[#EDE9FE] px-3 py-1 text-xs font-bold text-[#7C3AED]">
+            {submitted ? "Resultado" : `${current + 1} de ${exam.questions.length}`}
+          </span>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl space-y-4 px-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-6 sm:space-y-5 sm:px-4">
-        <section className="min-w-0 rounded-3xl bg-violet-soft p-4 sm:p-5">
-          <p className="break-words font-bold">{exam.instructions}</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {exam.questions.length} questões · 4 alternativas por questão
-          </p>
-        </section>
-        {exam.questions.map((question, index) => {
-          const selected = answers[index];
-          const correct = submitted && selected === question.answer;
-          const wrong = submitted && selected && selected !== question.answer;
-          return (
-            <section
-              key={index}
-              className="min-w-0 rounded-3xl border border-border bg-card p-4 shadow-card sm:p-5"
+      <main className="mx-auto w-full max-w-3xl px-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-4">
+        <div
+          className="h-2.5 overflow-hidden rounded-full bg-[#EDE9FE]"
+          role="progressbar"
+          aria-valuenow={submitted ? 100 : progressPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Progresso da prova"
+        >
+          <div
+            className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] transition-all duration-500"
+            style={{ width: `${submitted ? 100 : progressPct}%` }}
+          />
+        </div>
+
+        {submitted ? (
+          <section className="mt-5 rounded-3xl border border-[#E5E7EB] bg-white p-6 text-center sm:p-10">
+            <span
+              className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EDE9FE] text-5xl"
+              aria-hidden="true"
             >
-              <p className="break-words font-black [overflow-wrap:anywhere]">
-                {index + 1}. {question.question}
+              🍍
+            </span>
+            <h2 className="mt-5 text-2xl font-bold">
+              Você acertou {score} de {exam.questions.length}
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6B7280]">
+              {score === exam.questions.length
+                ? "Perfeito! Você dominou este material."
+                : "Revise as explicações refazendo a prova ou volte para a nota para reforçar os pontos que faltaram."}
+            </p>
+            <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => {
+                  setAnswers({});
+                  setSubmitted(false);
+                  setCurrent(0);
+                }}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-6 font-bold transition hover:border-[#DDD6FE]"
+              >
+                <RotateCcw size={17} /> Refazer
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 font-bold text-white transition hover:opacity-90"
+              >
+                <CheckCircle2 size={17} /> Voltar para a nota
+              </button>
+            </div>
+          </section>
+        ) : (
+          <>
+            <section className="mt-5 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+              <p className="break-words text-sm font-semibold text-[#7C3AED]">
+                {exam.instructions}
               </p>
-              <div className="mt-4 space-y-2">
-                {question.options.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() =>
-                      !submitted && setAnswers((current) => ({ ...current, [index]: option }))
-                    }
-                    className={`min-h-11 w-full break-words rounded-2xl border px-4 py-3 text-left text-sm transition [overflow-wrap:anywhere] ${selected === option ? "border-primary bg-green-soft" : "border-border hover:bg-secondary"} ${submitted && selected === option && correct ? "border-primary" : ""} ${submitted && selected === option && wrong ? "border-destructive bg-destructive/10" : ""}`}
-                  >
-                    {option}
-                  </button>
-                ))}
+            </section>
+            <section className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-7">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#9CA3AF]">
+                Questão {current + 1}
+              </p>
+              <h2 className="mt-2 break-words text-lg font-bold leading-7 [overflow-wrap:anywhere]">
+                {question.question}
+              </h2>
+              <div className="mt-5 space-y-2.5">
+                {question.options.map((option) => {
+                  const isSelected = selected === option;
+                  const isAnswer = option === question.answer;
+                  const state = !answered
+                    ? "border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#A855F7] hover:bg-[#EDE9FE]"
+                    : isAnswer
+                      ? "border-[#6EE7B7] bg-[#D1FAE5] text-[#065F46]"
+                      : isSelected
+                        ? "border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B]"
+                        : "border-[#E5E7EB] bg-white opacity-60";
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      disabled={answered}
+                      onClick={() => setAnswers((c) => ({ ...c, [current]: option }))}
+                      className={`min-h-12 w-full break-words rounded-2xl border px-4 py-3 text-left text-sm font-medium transition [overflow-wrap:anywhere] ${state}`}
+                    >
+                      {option}
+                      {answered && isAnswer ? " ✓" : answered && isSelected ? " ✗" : ""}
+                    </button>
+                  );
+                })}
               </div>
-              {submitted && (
-                <div className="mt-4 break-words rounded-2xl bg-secondary p-4 text-sm leading-6 [overflow-wrap:anywhere]">
-                  <strong>{correct ? "Correto." : `Resposta correta: ${question.answer}`}</strong>
-                  <p className="mt-1 text-muted-foreground">{question.explanation}</p>
+              {answered && (
+                <div
+                  className={`mt-5 break-words rounded-2xl p-4 text-sm leading-6 [overflow-wrap:anywhere] ${isCorrect ? "bg-[#D1FAE5] text-[#065F46]" : "bg-[#FEF2F2] text-[#991B1B]"}`}
+                  role="status"
+                >
+                  <strong>
+                    {isCorrect
+                      ? "Correto! 🎉"
+                      : `Não foi dessa vez. Resposta correta: ${question.answer}`}
+                  </strong>
+                  <p className="mt-1 opacity-90">{question.explanation}</p>
                 </div>
               )}
+              <button
+                type="button"
+                disabled={!answered}
+                onClick={() =>
+                  current + 1 >= exam.questions.length
+                    ? setSubmitted(true)
+                    : setCurrent(current + 1)
+                }
+                className="mt-6 min-h-12 w-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-6 font-bold text-white transition hover:opacity-90 disabled:opacity-40 sm:w-auto"
+              >
+                {current + 1 >= exam.questions.length ? "Ver resultado" : "Próxima questão"}
+              </button>
             </section>
-          );
-        })}
-        <div className="sticky bottom-[max(.75rem,env(safe-area-inset-bottom))] grid grid-cols-2 gap-2 rounded-3xl border border-border bg-background p-3 shadow-soft sm:flex sm:flex-row">
-          {submitted && (
-            <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 px-2 font-black sm:col-span-1 sm:flex-1">
-              <CheckCircle2 className="text-green-strong" size={20} /> Resultado: {score}/
-              {exam.questions.length}
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setAnswers({});
-              setSubmitted(false);
-            }}
-            className="min-h-12 min-w-0 rounded-2xl border border-border px-3 font-bold sm:px-5"
-          >
-            <RotateCcw size={17} className="mr-2 inline" />
-            Refazer
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubmitted(true)}
-            disabled={Object.keys(answers).length !== exam.questions.length}
-            className="min-h-12 min-w-0 rounded-2xl bg-foreground px-3 font-black text-background disabled:opacity-40 sm:px-5"
-          >
-            Ver resultado
-          </button>
-        </div>
+          </>
+        )}
       </main>
     </div>
   );

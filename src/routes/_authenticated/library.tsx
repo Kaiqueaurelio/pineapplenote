@@ -166,8 +166,8 @@ function LibraryPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-[#f2f2f7] pb-[calc(11rem+env(safe-area-inset-bottom))] text-black lg:pb-8">
-      <header className="sticky top-0 z-20 border-b border-[#d8d8dd] bg-[#f2f2f7]">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] pb-[calc(11rem+env(safe-area-inset-bottom))] text-[#111827] lg:pb-8">
+      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
         <div className="mx-auto flex h-[74px] w-full max-w-3xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <Button
             variant="ghost"
@@ -184,7 +184,7 @@ function LibraryPage() {
           <Button
             variant="ghost"
             size="icon"
-            className="ml-auto h-11 w-11 shrink-0 rounded-full border border-[#d8d8dd] bg-white/80"
+            className="ml-auto h-11 w-11 shrink-0 rounded-full border border-[#E5E7EB] bg-white"
             onClick={() => navigate({ to: "/settings" })}
             aria-label="Abrir configurações"
           >
@@ -196,12 +196,12 @@ function LibraryPage() {
       <main className="mx-auto w-full max-w-5xl px-3 py-6 sm:px-6 sm:py-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-[15px] font-semibold text-[#8e8e93]">Sua biblioteca</p>
+            <p className="text-[15px] font-semibold text-[#7C3AED]">Sua biblioteca</p>
             <h1 className="mt-1 break-words text-[32px] font-bold leading-tight tracking-[-1.2px] sm:text-5xl">
               Minhas notas
             </h1>
           </div>
-          <span className="hidden rounded-full bg-violet-soft px-3 py-1.5 text-xs font-bold text-brand-violet sm:block">
+          <span className="hidden rounded-full bg-[#EDE9FE] px-3 py-1.5 text-xs font-bold text-[#7C3AED] sm:block">
             {materials.length} {materials.length === 1 ? "nota" : "notas"}
           </span>
         </div>
@@ -215,7 +215,7 @@ function LibraryPage() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Buscar materiais"
             aria-label="Buscar materiais"
-            className="h-12 min-w-0 rounded-2xl border-0 bg-white pl-10 pr-12 text-[17px] shadow-none"
+            className="h-12 min-w-0 rounded-full border border-[#E5E7EB] bg-white pl-10 pr-12 text-[17px] shadow-none"
           />
           {search && (
             <button
@@ -233,7 +233,7 @@ function LibraryPage() {
           <button
             type="button"
             onClick={() => navigate({ to: "/dashboard", search: { novo: true } })}
-            className="mt-5 flex w-full min-w-0 items-center gap-3 rounded-3xl border border-border bg-card p-4 text-left shadow-card transition hover:-translate-y-0.5 sm:gap-4 sm:p-5"
+            className="mt-5 flex w-full min-w-0 items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white p-4 text-left transition hover:-translate-y-0.5 sm:gap-4 sm:p-5"
           >
             <img
               src="/pineapple-note-app-icon.png"
@@ -241,14 +241,14 @@ function LibraryPage() {
               className="h-12 w-12 shrink-0 rounded-2xl object-cover"
             />
             <span className="min-w-0 flex-1">
-              <span className="block break-words text-lg font-black text-brand-violet">
+              <span className="block break-words text-lg font-black text-[#7C3AED]">
                 Pronto para uma nova aula?
               </span>
               <span className="mt-0.5 block text-sm text-muted-foreground">
                 Transforme áudio, vídeo, PDF ou link em material de estudo.
               </span>
             </span>
-            <Plus className="shrink-0 text-brand-violet" size={22} />
+            <Plus className="shrink-0 text-[#7C3AED]" size={22} />
           </button>
         )}
 
@@ -269,8 +269,8 @@ function LibraryPage() {
               onClick={() => setFilter(value as typeof filter)}
               className={`min-h-11 shrink-0 rounded-full border px-4 text-xs font-bold transition ${
                 filter === value
-                  ? "border-black bg-black text-white"
-                  : "border-[#d8d8dd] bg-white text-[#636366] hover:bg-[#e5e5ea]"
+                  ? "border-transparent bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
+                  : "border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#DDD6FE] hover:bg-[#EDE9FE]"
               }`}
             >
               {label}
@@ -289,7 +289,7 @@ function LibraryPage() {
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value as typeof sort)}
-                className="h-11 max-w-full rounded-lg border border-border bg-card px-2 text-base font-semibold text-foreground outline-none focus:border-primary/50 sm:h-9 sm:text-xs"
+                className="h-11 max-w-full rounded-full border border-[#E5E7EB] bg-white px-2 text-base font-semibold text-foreground outline-none focus:border-primary/50 sm:h-9 sm:text-xs"
               >
                 <option value="recent">Mais recentes</option>
                 <option value="name">Nome A–Z</option>
@@ -303,7 +303,7 @@ function LibraryPage() {
             <MaterialListSkeleton />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-border px-4 py-12 text-center sm:px-5 sm:py-16">
+          <div className="mt-6 rounded-3xl border border-dashed border-[#DDD6FE] bg-white px-4 py-12 text-center sm:px-5 sm:py-16">
             <FileText className="mx-auto text-muted-foreground" size={28} />
             <h2 className="mt-4 font-bold">
               {materials.length ? "Nenhum material encontrado" : "Sua biblioteca está vazia"}
@@ -316,7 +316,7 @@ function LibraryPage() {
             {!materials.length && (
               <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
                 <Button
-                  className="min-h-11 w-full rounded-full sm:w-auto"
+                  className="min-h-11 w-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white hover:opacity-90 sm:w-auto"
                   onClick={() => navigate({ to: "/dashboard", search: { novo: true } })}
                 >
                   Criar primeira nota
@@ -345,10 +345,10 @@ function LibraryPage() {
               return (
                 <article
                   key={material.id}
-                  className="group min-w-0 rounded-[28px] border-0 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 sm:p-5"
+                  className="group min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 transition hover:-translate-y-0.5 sm:p-5"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#f2f2f7] text-black">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
                       <Icon size={21} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -375,9 +375,9 @@ function LibraryPage() {
                           <span>Progresso</span>
                           <span>{progressByMaterial[material.id] ?? 0}%</span>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                        <div className="h-2 overflow-hidden rounded-full bg-[#EDE9FE]">
                           <div
-                            className="h-full rounded-full bg-primary transition-all"
+                            className="h-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] transition-all"
                             style={{
                               width: `${Math.min(100, Math.max(0, progressByMaterial[material.id] ?? 0))}%`,
                             }}
@@ -388,7 +388,7 @@ function LibraryPage() {
                   </div>
                   <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                     <Button
-                      className="min-h-11 w-full rounded-full bg-black text-white hover:bg-black/90 sm:w-auto"
+                      className="min-h-11 w-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white hover:opacity-90 sm:w-auto"
                       onClick={() => void openMaterial(material)}
                       disabled={openingId === material.id}
                     >
@@ -413,7 +413,7 @@ function LibraryPage() {
           open={Boolean(deleteTarget)}
           onOpenChange={(open) => !open && !deleting && setDeleteTarget(null)}
         >
-          <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-1rem)] overflow-y-auto rounded-2xl sm:max-w-md">
+          <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-1rem)] overflow-y-auto rounded-3xl border-[#E5E7EB] sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="break-words">Remover material?</DialogTitle>
               <DialogDescription className="break-words">
@@ -451,7 +451,7 @@ function LibraryPage() {
 
       <div className="fixed inset-x-4 bottom-[max(5.15rem,calc(env(safe-area-inset-bottom)+4.5rem))] z-20 sm:hidden">
         <Button
-          className="h-14 w-full rounded-[1.35rem] bg-primary text-base font-black shadow-soft"
+          className="h-14 w-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-base font-black text-white shadow-soft hover:opacity-90"
           onClick={() => navigate({ to: "/dashboard", search: { novo: true } })}
         >
           <Plus size={21} /> Nova nota

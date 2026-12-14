@@ -182,7 +182,7 @@ function SlidesPage() {
             <button
               type="button"
               onClick={() => navigate({ to: "/library" })}
-              className="min-h-11 rounded-full bg-brand-violet px-5 font-bold text-brand-violet-foreground"
+              className="min-h-11 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 font-bold text-white hover:opacity-90"
             >
               Voltar para a biblioteca
             </button>
@@ -194,13 +194,13 @@ function SlidesPage() {
     );
 
   return (
-    <div className="min-h-[100dvh] overflow-x-clip bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-background">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#F3F4F8] text-[#111827]">
+      <header className="sticky top-0 z-20 border-b border-[#E5E7EB] bg-[#F3F4F8]">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-3 sm:px-6">
           <button
             type="button"
             onClick={() => navigate({ to: "/material/$materialId", params: { materialId } })}
-            className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3 shadow-card sm:px-4"
+            className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3  sm:px-4"
             aria-label="Voltar para a nota"
           >
             <ArrowLeft size={18} /> <span className="hidden sm:inline">Voltar</span>
@@ -213,7 +213,7 @@ function SlidesPage() {
               type="button"
               onClick={printDeck}
               disabled={generating || !slides.length}
-              className="flex h-11 items-center gap-2 rounded-full border border-border bg-card px-3 font-black disabled:opacity-50 sm:px-4"
+              className="flex h-11 items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-3 font-black disabled:opacity-50 sm:px-4"
               aria-label="Exportar PDF"
             >
               <Printer size={17} /> <span className="hidden sm:inline">PDF</span>
@@ -222,7 +222,7 @@ function SlidesPage() {
               type="button"
               onClick={downloadOutline}
               disabled={generating || !slides.length}
-              className="flex h-11 items-center gap-2 rounded-full bg-brand-violet px-3 font-black text-brand-violet-foreground disabled:opacity-50 sm:px-5"
+              className="flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-3 font-black text-white hover:opacity-90 disabled:opacity-50 sm:px-5"
               aria-label="Exportar apresentação"
             >
               <Download size={17} /> <span className="hidden min-[420px]:inline">Exportar</span>
@@ -243,7 +243,7 @@ function SlidesPage() {
               key={item.id}
               type="button"
               onClick={() => setStyle(item)}
-              className={`min-w-0 rounded-3xl border p-3 text-left shadow-card transition ${style.id === item.id ? "border-brand-violet ring-2 ring-brand-violet/25" : "border-border"}`}
+              className={`min-w-0 rounded-3xl border bg-white p-3 text-left transition ${style.id === item.id ? "border-[#A855F7] ring-2 ring-[#A855F7]/25" : "border-[#E5E7EB]"}`}
             >
               <div
                 className={`flex aspect-[3/2] items-center justify-center rounded-2xl p-4 sm:p-6 ${item.classes}`}
@@ -257,7 +257,7 @@ function SlidesPage() {
               </div>
               <div className="flex items-start gap-3 p-3">
                 <span
-                  className={`mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${style.id === item.id ? "border-brand-violet bg-brand-violet text-brand-violet-foreground" : "border-border"}`}
+                  className={`mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${style.id === item.id ? "border-[#A855F7] bg-[linear-gradient(135deg,#A855F7,#7C3AED,#4F46E5)] text-white" : "border-[#E5E7EB]"}`}
                 >
                   {style.id === item.id && <Check size={14} />}
                 </span>
@@ -279,20 +279,20 @@ function SlidesPage() {
           value={instructions}
           onChange={(event) => setInstructions(event.target.value)}
           placeholder="Ex.: use exemplos práticos, destaque fórmulas e deixe o último slide para revisão."
-          className="mt-2 min-h-28 w-full max-w-full rounded-2xl border border-border bg-card p-4 text-base outline-none focus:border-primary sm:text-sm"
+          className="mt-2 min-h-28 w-full max-w-full rounded-3xl border border-[#E5E7EB] bg-white p-4 text-base outline-none focus:border-[#A855F7] sm:text-sm"
         />
         <button
           type="button"
           onClick={() => void generate()}
           disabled={generating}
-          className="mt-4 min-h-12 w-full rounded-2xl bg-brand-violet px-4 py-3 font-black text-brand-violet-foreground sm:px-5"
+          className="mt-4 min-h-12 w-full rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-4 py-3 font-black text-white hover:opacity-90 sm:px-5"
         >
           {generating ? "Gerando apresentação…" : "Gerar apresentação"}
         </button>
 
-        <section className="mt-8 min-w-0 rounded-3xl border border-border bg-card p-4 shadow-card sm:mt-10 sm:p-8">
+        <section className="mt-8 min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4  sm:mt-10 sm:p-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-soft text-brand-violet">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#7C3AED]">
               <Presentation size={20} />
             </div>
             <div className="min-w-0">
@@ -329,7 +329,7 @@ function SlidesPage() {
                   type="button"
                   disabled={slideIndex === 0}
                   onClick={() => setSlideIndex((value) => value - 1)}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-border bg-card px-3 font-bold disabled:opacity-40 sm:px-4"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-[#E5E7EB] bg-white px-3 font-bold disabled:opacity-40 sm:px-4"
                 >
                   <ChevronLeft size={17} /> Anterior
                 </button>
@@ -343,8 +343,8 @@ function SlidesPage() {
                       onClick={() => setSlideIndex(index)}
                       className={`h-11 min-w-11 rounded-full px-2 text-sm font-bold transition ${
                         index === slideIndex
-                          ? "bg-brand-violet text-brand-violet-foreground"
-                          : "bg-secondary text-muted-foreground hover:bg-violet-soft"
+                          ? "bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] text-white"
+                          : "bg-white text-[#6B7280] hover:bg-[#EDE9FE]"
                       }`}
                     >
                       {index + 1}
@@ -355,7 +355,7 @@ function SlidesPage() {
                   type="button"
                   disabled={slideIndex >= slides.length - 1}
                   onClick={() => setSlideIndex((value) => value + 1)}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-brand-violet px-3 font-bold text-brand-violet-foreground disabled:opacity-40 sm:px-4"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-3 font-bold text-white hover:opacity-90 disabled:opacity-40 sm:px-4"
                 >
                   Próximo <ChevronRight size={17} />
                 </button>

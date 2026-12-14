@@ -146,8 +146,16 @@ function GamesPage() {
                   : "border-[#E5E7EB] hover:border-[#DDD6FE]"
               }`}
             >
-              <span className="text-3xl" aria-hidden="true">
+              <span
+                className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#EDE9FE] text-3xl"
+                aria-hidden="true"
+              >
                 {game.emoji}
+                {game.id === "cobrinha" && (
+                  <span className="absolute -right-3 -top-1 rounded-full bg-[#EC4899] px-2 py-0.5 text-[10px] font-bold text-white">
+                    Novo
+                  </span>
+                )}
               </span>
               <span className="mt-2 block break-words text-sm font-bold">{game.label}</span>
               <span className="block break-words text-xs text-[#6B7280]">{game.detail}</span>

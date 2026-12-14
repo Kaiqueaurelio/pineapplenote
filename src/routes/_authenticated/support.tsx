@@ -63,83 +63,87 @@ function SupportPage() {
 
   return (
     <AppShell active="suporte">
-      <h1 className="break-words text-2xl font-semibold tracking-tight">Suporte</h1>
-      <p className="mt-1 max-w-2xl text-sm text-[#6B7280]">
-        Respostas rápidas sobre como o Pineapple Note funciona. Não achou o que precisava? Fale com
-        a Decode Analytics.
-      </p>
+      <div className="mx-auto w-full max-w-3xl">
+        <h1 className="break-words text-2xl font-semibold tracking-tight">Suporte</h1>
+        <p className="mt-1 max-w-2xl text-sm text-[#6B7280]">
+          Respostas rápidas sobre como o Pineapple Note funciona. Não achou o que precisava? Fale
+          com a Decode Analytics.
+        </p>
 
-      <section className="mt-6 overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
-        {FAQ.map((item, index) => {
-          const open = openIndex === index;
-          return (
-            <div key={item.question} className="border-b border-[#E5E7EB] last:border-b-0">
-              <button
-                type="button"
-                aria-expanded={open}
-                onClick={() => setOpenIndex(open ? null : index)}
-                className="flex min-h-11 w-full items-center gap-3 px-4 py-4 text-left transition hover:bg-[#F9FAFB] sm:px-5"
-              >
-                <span className="min-w-0 flex-1 break-words text-[15px] font-semibold">
-                  {item.question}
-                </span>
-                <ChevronDown
-                  size={19}
-                  className={`shrink-0 text-[#9CA3AF] transition-transform ${open ? "rotate-180" : ""}`}
-                />
-              </button>
-              {open && (
-                <p className="break-words px-4 pb-5 text-sm leading-6 text-[#6B7280] sm:px-5">
-                  {item.answer}
-                </p>
-              )}
+        <section className="mt-6 overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+          {FAQ.map((item, index) => {
+            const open = openIndex === index;
+            return (
+              <div key={item.question} className="border-b border-[#E5E7EB] last:border-b-0">
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setOpenIndex(open ? null : index)}
+                  className="flex min-h-11 w-full items-center gap-3 px-4 py-4 text-left transition hover:bg-[#F9FAFB] sm:px-5"
+                >
+                  <span className="min-w-0 flex-1 break-words text-[15px] font-semibold">
+                    {item.question}
+                  </span>
+                  <span className="pastel-circle pastel-lavender h-8 w-8">
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform ${open ? "rotate-180" : ""}`}
+                    />
+                  </span>
+                </button>
+                {open && (
+                  <p className="break-words px-4 pb-5 text-sm leading-6 text-[#6B7280] sm:px-5">
+                    {item.answer}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </section>
+
+        <section className="mt-4 min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-6">
+          <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+            <span className="pastel-circle pastel-lavender h-12 w-12 shrink-0">
+              <Mail size={20} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="break-words font-semibold">Falar com a Decode Analytics</h2>
+              <p className="mt-0.5 text-sm text-[#6B7280]">
+                Conte o que aconteceu e, se der, o título da nota envolvida.
+              </p>
             </div>
-          );
-        })}
-      </section>
-
-      <section className="mt-4 min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-6">
-        <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-          <span className="pastel-circle pastel-lavender h-12 w-12 shrink-0">
-            <Mail size={20} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="break-words font-semibold">Falar com a Decode Analytics</h2>
-            <p className="mt-0.5 text-sm text-[#6B7280]">
-              Conte o que aconteceu e, se der, o título da nota envolvida.
-            </p>
+            <a
+              href="mailto:decoanalytics@outlook.com.br?subject=Suporte%20Pineapple%20Note"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto"
+            >
+              Enviar e-mail
+            </a>
           </div>
-          <a
-            href="mailto:decoanalytics@outlook.com.br?subject=Suporte%20Pineapple%20Note"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[linear-gradient(90deg,#A855F7,#7C3AED,#4F46E5)] px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto"
-          >
-            Enviar e-mail
-          </a>
-        </div>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/termos" })}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
-          >
-            Termos de serviço
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/privacidade" })}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
-          >
-            Política de Privacidade
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/settings" })}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
-          >
-            Configurações da conta
-          </button>
-        </div>
-      </section>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/termos" })}
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
+            >
+              Termos de serviço
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/privacidade" })}
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
+            >
+              Política de Privacidade
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/settings" })}
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-[#E5E7EB] bg-white px-4 text-center text-sm font-medium text-[#374151] transition hover:border-[#DDD6FE] sm:flex-none"
+            >
+              Configurações da conta
+            </button>
+          </div>
+        </section>
+      </div>
     </AppShell>
   );
 }
