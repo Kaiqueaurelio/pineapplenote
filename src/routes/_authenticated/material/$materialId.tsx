@@ -829,7 +829,7 @@ function MaterialPage() {
       .update({
         summary: mergedSummary,
         transcript: mergedTranscript,
-        topics: mergedTopics as unknown as Json,
+        topics: mergedTopics as unknown as NonNullable<Json>,
       })
       .eq("material_id", materialId)
       .eq("user_id", user.id);
@@ -840,7 +840,7 @@ function MaterialPage() {
       ...output,
       summary: mergedSummary,
       transcript: mergedTranscript,
-      topics: mergedTopics as unknown as Json,
+      topics: mergedTopics as unknown as NonNullable<Json>,
     });
     return true;
   }
@@ -1042,7 +1042,9 @@ function MaterialPage() {
     const { error: updateError } = await supabase
       .from("material_outputs")
       .update(
-        kind === "flashcards" ? { flashcards: generated as Json } : { quiz: generated as Json },
+        kind === "flashcards"
+          ? { flashcards: generated as NonNullable<Json> }
+          : { quiz: generated as NonNullable<Json> },
       )
       .eq("material_id", materialId)
       .eq("user_id", user.id);
@@ -1053,8 +1055,8 @@ function MaterialPage() {
     }
     setOutput(
       kind === "flashcards"
-        ? { ...output, flashcards: generated as Json }
-        : { ...output, quiz: generated as Json },
+        ? { ...output, flashcards: generated as NonNullable<Json> }
+        : { ...output, quiz: generated as NonNullable<Json> },
     );
     toast.success(kind === "flashcards" ? "Flashcards criados." : "Quiz criado.");
     window.setTimeout(
