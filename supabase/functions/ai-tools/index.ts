@@ -47,20 +47,28 @@ async function callNvidia(
   const userPrompt = schema
     ? `${prompt}\n\nResponda SOMENTE com um objeto JSON válido, sem markdown, seguindo exatamente este esquema JSON:\n${JSON.stringify(schema)}`
     : prompt;
-  const response = await fetch(NVIDIA_CHAT_URL, {
-    method: "POST",
-    signal: AbortSignal.timeout(90_000),
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: userPrompt },
-      ],
-      temperature: 0.3,
-      max_tokens: maxTokens,
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(NVIDIA_CHAT_URL, {
+      method: "POST",
+      signal: AbortSignal.timeout(90_000),
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: userPrompt },
+        ],
+        temperature: 0.3,
+        max_tokens: maxTokens,
+        reasoning_effort: "low",
+      }),
+    });
+  } catch (error) {
+    const mensagem = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    console.error(`[nvidia] timeout/erro de rede model=${model} mensagem=${mensagem}`);
+    throw error;
+  }
   const raw = await response.text().catch(() => "");
   let data: { choices?: Array<{ message?: { content?: unknown } }> } | null = null;
   try {
