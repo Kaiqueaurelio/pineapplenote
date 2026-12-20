@@ -314,12 +314,49 @@ body,
 
 @layer utilities {
   .shadow-soft {
-    box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 8%, transparent);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent),
+      0 8px 24px -18px color-mix(in oklab, var(--foreground) 28%, transparent);
   }
 
   .shadow-card {
-    box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 5%, transparent);
   }
+
+  /* Referências Mobbin/Dribbble/21st.dev/Awwwards/Behance, traduzidas sem
+     cara de IA: superfície sólida, borda fina, elevação mínima e
+     microinteração discreta (hover -1px, foco visível, sem brilho). */
+  .pn-card {
+    border: 1px solid #e3e1da;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(17 24 39 / 4%);
+  }
+  .pn-card-hover {
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+  @media (hover: hover) {
+    .pn-card-hover:hover {
+      transform: translateY(-1px);
+      border-color: #d8d3e6;
+      box-shadow: 0 2px 4px rgb(17 24 39 / 5%), 0 12px 28px -20px rgb(17 24 39 / 30%);
+    }
+  }
+  .pn-btn {
+    transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease,
+      color 160ms ease;
+  }
+  @media (hover: hover) {
+    .pn-btn:hover { transform: translateY(-1px); }
+  }
+  .pn-btn:active { transform: translateY(0); }
+  .pn-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #5e548e;
+  }
+  ::selection { background: #d8d3e6; color: #111827; }
 
   .pineapple-ios-surface {
     background: #f6f5f1;
@@ -350,9 +387,17 @@ body,
 
   /* Card padrão da referência: branco, borda #E5E7EB, raio 20px. */
   .coco-card {
-    border: 1px solid #e5e7eb;
-    border-radius: 0.75rem;
+    border: 1px solid #e3e1da;
+    border-radius: 1rem;
     background: #fff;
+    box-shadow: 0 1px 2px rgb(17 24 39 / 4%);
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+  @media (hover: hover) {
+    .coco-card:hover {
+      border-color: #d8d3e6;
+      box-shadow: 0 2px 4px rgb(17 24 39 / 5%), 0 12px 28px -20px rgb(17 24 39 / 30%);
+    }
   }
 
   .pineapple-ios-sheet {
