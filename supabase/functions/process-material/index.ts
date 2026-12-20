@@ -80,7 +80,7 @@ const studySchema = {
 
 // Provedor de IA de texto: NVIDIA (API compatível com OpenAI).
 const NVIDIA_CHAT_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-const NVIDIA_DEFAULT_MODEL = "z-ai/glm-5.3-flash";
+const NVIDIA_DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b";
 
 function parseJsonLoose(text: string) {
   const cleaned = text.replace(/```(?:json)?/gi, "").trim();
@@ -115,7 +115,6 @@ async function callNvidia(
         ],
         temperature: 0.3,
         max_tokens: maxTokens,
-        reasoning_effort: "low",
       }),
     });
   } catch (error) {
