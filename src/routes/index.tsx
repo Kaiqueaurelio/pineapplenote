@@ -258,7 +258,7 @@ function PhoneMockup() {
             FONTES (1)
           </p>
           <h3 className="mt-1 text-xl font-semibold text-slate-900">Biologia celular</h3>
-          <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+          <div className="pn-card mt-4 p-4">
             <div className="h-1.5 rounded-full bg-slate-200">
               <div className="h-full w-1/3 rounded-full" style={{ background: PURPLE }} />
             </div>
@@ -275,16 +275,12 @@ function PhoneMockup() {
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {["Quiz", "Flashcards", "Vídeo", "Chat", "Podcast", "Jogos"].map((item) => (
-              <div
-                key={item}
-                className="rounded-2xl bg-white p-3 text-sm font-bold shadow-sm"
-                style={{ color: PURPLE }}
-              >
+              <div key={item} className="pn-card p-3 text-sm font-bold" style={{ color: PURPLE }}>
                 {item}
               </div>
             ))}
           </div>
-          <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
+          <div className="pn-card mt-4 p-4">
             <p className="font-semibold" style={{ color: PURPLE }}>
               Resumo
             </p>
@@ -331,7 +327,7 @@ function LandingPage() {
             </Link>
             <Link
               to="/auth"
-              className="rounded-full px-5 py-2.5 font-bold text-white shadow-none"
+              className="pn-btn rounded-full px-5 py-2.5 font-semibold text-white"
               style={{ background: PURPLE }}
             >
               Começar grátis
@@ -390,13 +386,13 @@ function LandingPage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 to="/auth"
-                className="rounded-full bg-slate-950 px-7 py-4 text-center font-bold text-white shadow-none"
+                className="pn-btn rounded-full bg-slate-950 px-7 py-4 text-center font-semibold text-white"
               >
                 Continuar com Google
               </Link>
               <Link
                 to="/auth"
-                className="rounded-full px-7 py-4 text-center font-bold text-white shadow-none"
+                className="pn-btn rounded-full px-7 py-4 text-center font-semibold text-white"
                 style={{ background: PURPLE }}
               >
                 Criar conta grátis
@@ -505,7 +501,7 @@ function LandingPage() {
                 "Crie a conta e comece. Não pedimos pagamento porque não existe plano pago.",
               ],
             ].map(([title, text], i) => (
-              <article key={title} className="rounded-xl bg-white p-8 shadow-sm">
+              <article key={title} className="pn-card pn-card-hover p-8">
                 <h3 className="mt-4 text-2xl font-semibold">{title}</h3>
                 <p className="mt-3 leading-relaxed text-slate-600">{text}</p>
                 <p className="mt-5 font-semibold" style={{ color: PURPLE }}>
@@ -533,7 +529,7 @@ function LandingPage() {
                 "Quiz, flashcards, jogos, podcast e chat sobre o material.",
               ],
             ].map(([number, title, text]) => (
-              <article key={number} className="rounded-xl bg-white p-8 shadow-sm">
+              <article key={number} className="pn-card pn-card-hover p-8">
                 <span
                   className="flex h-12 w-12 items-center justify-center rounded-full text-xl font-semibold text-white"
                   style={{ background: PURPLE }}
@@ -558,7 +554,7 @@ function LandingPage() {
           </h2>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature) => (
-              <article key={feature.title} className="relative rounded-xl bg-white p-8 shadow-sm">
+              <article key={feature.title} className="relative pn-card pn-card-hover p-8">
                 <span
                   className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EFEEE9]"
                   style={{ color: PURPLE }}
@@ -598,7 +594,7 @@ function LandingPage() {
           </h2>
           <div className="mt-12 space-y-4">
             {faqs.map(([question, answer], i) => (
-              <div key={question} className="overflow-hidden rounded-xl bg-white shadow-sm">
+              <div key={question} className="pn-card overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setFaqOpen(faqOpen === i ? -1 : i)}

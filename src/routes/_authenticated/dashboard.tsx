@@ -1008,7 +1008,7 @@ function Index() {
       {(completedOnboardingSteps < onboardingSteps.length || installPrompt) && (
         <section className="mt-4 grid gap-3 lg:grid-cols-[1.6fr_1fr]">
           {completedOnboardingSteps < onboardingSteps.length && (
-            <article className="min-w-0 rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+            <article className="min-w-0 pn-card pn-card-hover rounded-3xl p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-[#5E548E]">Primeiros passos</p>
@@ -1042,7 +1042,7 @@ function Index() {
             </article>
           )}
           {installPrompt && (
-            <article className="flex min-w-0 flex-col justify-between rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5">
+            <article className="flex min-w-0 flex-col justify-between pn-card pn-card-hover rounded-3xl p-4 sm:p-5">
               <div>
                 <span className="pastel-circle pastel-lavender h-11 w-11">
                   <Download size={19} />
@@ -1068,7 +1068,7 @@ function Index() {
               key={card.label}
               type="button"
               onClick={card.action}
-              className="flex min-h-[96px] items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#D8D3E6] active:scale-[0.99] sm:min-h-[110px] sm:gap-4 sm:px-5"
+              className="flex min-h-[96px] items-center gap-3 pn-card pn-card-hover rounded-3xl px-4 text-left transition hover:border-[#D8D3E6] active:scale-[0.99] sm:min-h-[110px] sm:gap-4 sm:px-5"
             >
               <span className={`pastel-circle ${card.pastel} h-12 w-12 sm:h-14 sm:w-14`}>
                 <card.icon size={24} strokeWidth={1.9} />
@@ -1267,7 +1267,7 @@ function Index() {
 
         {materialsLoading ? (
           <div
-            className="mt-4 overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white"
+            className="mt-4 overflow-hidden pn-card pn-card-hover rounded-3xl"
             aria-label="Carregando notas"
           >
             <p
@@ -1298,7 +1298,7 @@ function Index() {
             ))}
           </div>
         ) : visibleMaterials.length > 0 ? (
-          <ul className="mt-4 overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white">
+          <ul className="mt-4 overflow-hidden pn-card pn-card-hover rounded-3xl">
             {visibleMaterials.map((material) => {
               const progress = dashboardProgress[material.id] ?? 0;
               return (
@@ -1345,7 +1345,7 @@ function Index() {
             })}
           </ul>
         ) : (
-          <div className="mt-4 rounded-3xl border border-[#E5E7EB] bg-white px-5 py-10 text-center sm:px-6 sm:py-14">
+          <div className="mt-4 pn-card pn-card-hover rounded-3xl px-5 py-10 text-center sm:px-6 sm:py-14">
             <p className="text-6xl" aria-hidden="true">
               🍍
             </p>
@@ -1488,7 +1488,7 @@ function Index() {
                               : "document",
                       )
                     }
-                    className="flex min-h-[88px] w-full items-center gap-3 rounded-3xl border border-[#E5E7EB] bg-white px-4 text-left transition hover:border-[#D8D3E6] active:scale-[0.99] sm:gap-4 sm:px-5"
+                    className="flex min-h-[88px] w-full items-center gap-3 pn-card pn-card-hover rounded-3xl px-4 text-left transition hover:border-[#D8D3E6] active:scale-[0.99] sm:gap-4 sm:px-5"
                   >
                     <span className={`pastel-circle ${card.pastel} h-12 w-12 sm:h-14 sm:w-14`}>
                       <card.icon size={24} strokeWidth={1.9} />
